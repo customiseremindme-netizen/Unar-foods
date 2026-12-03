@@ -1,4 +1,5 @@
 import { z } from "zod";
+import { couriersSchema } from "@/lib/shipping/couriers";
 import { emailSchema, linkSchema } from "@/lib/validation/common";
 
 /**
@@ -105,6 +106,7 @@ export const settingsSchemas = {
     packaging_weight_grams: z.number().int().min(0).max(20000).default(0),
     blocked_pincodes: z.array(z.string().regex(/^\d{6}$/)).max(5000).default([]),
     checkout_note: z.string().trim().max(300).default(""),
+    couriers: couriersSchema,
   }),
   maintenance: z.object({
     enabled: z.boolean().default(false),

@@ -56,6 +56,13 @@ export type Database = {
         Update: { "created_at"?: string; "email"?: string; "email_confirmed_at"?: string | null; "id"?: string; "last_sign_in_at"?: string | null; "phone_verified_at"?: string | null; "totp_enabled_at"?: string | null; "updated_at"?: string }
         Relationships: []
       }
+      "b2b_enquiries": {
+        Row: { "admin_notes": string | null; "business_name": string; "business_type": string; "city": string; "contact_name": string; "created_at": string; "email": string; "gstin": string | null; "id": string; "message": string | null; "phone": string; "products": string[]; "quantity": string; "state": string; "status": string; "updated_at": string }
+        ComputedFields: never
+        Insert: { "admin_notes"?: string | null; "business_name": string; "business_type": string; "city": string; "contact_name": string; "created_at"?: string; "email": string; "gstin"?: string | null; "id"?: string; "message"?: string | null; "phone": string; "products"?: string[]; "quantity": string; "state": string; "status"?: string; "updated_at"?: string }
+        Update: { "admin_notes"?: string | null; "business_name"?: string; "business_type"?: string; "city"?: string; "contact_name"?: string; "created_at"?: string; "email"?: string; "gstin"?: string | null; "id"?: string; "message"?: string | null; "phone"?: string; "products"?: string[]; "quantity"?: string; "state"?: string; "status"?: string; "updated_at"?: string }
+        Relationships: []
+      }
       "banners": {
         Row: { "body": string | null; "created_at": string; "cta_label": string | null; "cta_url": string | null; "ends_at": string | null; "id": string; "image_alt": string | null; "image_url": string | null; "is_active": boolean; "placement": string; "sort_order": number; "starts_at": string | null; "title": string; "updated_at": string }
         ComputedFields: never

@@ -22,6 +22,7 @@ export const ADMIN_NAV: { group: string; items: AdminNavItem[] }[] = [
       { href: "/admin/inventory", label: "Inventory", icon: "boxes", permission: "inventory.read" },
       { href: "/admin/customers", label: "Customers", icon: "users", permission: "customers.read" },
       { href: "/admin/messages", label: "Messages", icon: "mail", permission: "customers.read" },
+      { href: "/admin/b2b", label: "Wholesale enquiries", icon: "building-2", permission: "customers.read" },
       { href: "/admin/reviews", label: "Reviews", icon: "message-square-quote", permission: "reviews.moderate" },
     ],
   },

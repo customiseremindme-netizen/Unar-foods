@@ -1,7 +1,7 @@
 import "server-only";
 import { cache } from "react";
 import { getPublicDb } from "@/lib/db/client";
-import { logError } from "@/lib/monitoring";
+import { storefrontCache } from "@/lib/cache";
 import { reviewMediaUrl } from "@/lib/reviews/media";
 
 export type PublicReview = {
@@ -19,27 +19,30 @@ export type PublicReview = {
 
 export type ReviewStats = { count: number; average: number; /** how many reviews gave 5, 4, 3, 2 and 1 stars */ distribution: [number, number, number, number, number] };
 
-/** Approved reviews only (row level security hides everything else). */
-export const getApprovedReviews = cache(async (): Promise<PublicReview[]> => {
-  const db = getPublicDb();
-  if (!db) return [];
-  const { data, error } = await db
-    .from("reviews")
-    .select("id, product_id, author_name, rating, title, body, is_verified_purchase, admin_reply, created_at, review_media(id, kind, width, height, sort_order)")
-    .eq("status", "approved")
-    .order("created_at", { ascending: false })
-    .limit(200);
-  if (error) {
-    logError("reviews.list", error);
-    return [];
-  }
-  return (data ?? []).map(({ review_media, ...r }) => ({
-    ...r,
-    media: [...(review_media ?? [])]
-      .sort((a, b) => a.sort_order - b.sort_order)
-      .map((m) => ({ id: m.id, kind: m.kind as "image" | "video", url: reviewMediaUrl(m.id, m.kind as "image" | "video"), width: m.width, height: m.height })),
-  }));
-});
+/** Approved reviews only (the access rules hide everything else). Cached briefly. */
+const loadApproved = storefrontCache(
+  "reviews",
+  async (): Promise<PublicReview[]> => {
+    const db = getPublicDb();
+    if (!db) return [];
+    const { data, error } = await db
+      .from("reviews")
+      .select("id, product_id, author_name, rating, title, body, is_verified_purchase, admin_reply, created_at, review_media(id, kind, width, height, sort_order)")
+      .eq("status", "approved")
+      .order("created_at", { ascending: false })
+      .limit(200);
+    if (error) throw error;
+    return (data ?? []).map(({ review_media, ...r }) => ({
+      ...r,
+      media: [...(review_media ?? [])]
+        .sort((a, b) => a.sort_order - b.sort_order)
+        .map((m) => ({ id: m.id, kind: m.kind as "image" | "video", url: reviewMediaUrl(m.id, m.kind as "image" | "video"), width: m.width, height: m.height })),
+    }));
+  },
+  [] as PublicReview[],
+);
+
+export const getApprovedReviews = cache(async (): Promise<PublicReview[]> => loadApproved());
 
 export async function getProductReviews(productId: string): Promise<PublicReview[]> {
   return (await getApprovedReviews()).filter((r) => r.product_id === productId);

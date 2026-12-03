@@ -15,7 +15,7 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
     listCmsPages("post"),
     listCmsPages("page"),
   ]);
-  const staticRoutes = ["", "/shop", "/about", "/faqs", "/contact", "/blog", "/track-order"].map((path) => ({
+  const staticRoutes = ["", "/shop", "/about", "/faqs", "/contact", "/blog", "/track-order", "/wholesale"].map((path) => ({
     url: `${site}${path}`,
     changeFrequency: "weekly" as const,
     priority: path === "" ? 1 : 0.7,

@@ -5,6 +5,36 @@ was run for real — in a browser against a local MySQL/MariaDB database, or
 by the automated tests in `tests/` — not just written. The live Hostinger
 site itself could not be opened or tested from the development session.
 
+## New on 3 December 2026 (all tested locally)
+- **Domain:** the shop runs on **unarfoods.com** (checked live: database,
+  email and Google sign-in OK). Visits to www.unarfoods.com or the old
+  temporary *.hostingersite.com address are now sent to unarfoods.com, so
+  Google sees one site.
+- **Security updates:** Next.js 16.5.0, React 19.3.1, nodemailer 10.6.3,
+  sharp, motion and others; `npm audit` reports 0 known vulnerabilities.
+  (The database driver mysql2 stays at 3.24.4 on purpose: 3.26 refuses
+  MySQL 8's default login over an unencrypted connection and could take the
+  site offline. It has no known vulnerability.)
+- **Courier partners:** Shipping → Courier partners with India Post, DTDC,
+  Blue Dart, ST Courier and The Professional Couriers (add your own), each
+  with a tracking link; picked from a list on every order, customers get the
+  link automatically. The starting links open each courier's own tracking
+  page — check them with **Try link** and add `{awb}` where a courier
+  supports direct links.
+- **Wholesale & bulk (B2B) enquiries:** a /wholesale page (retailers,
+  distributors, cafés, gyms, corporate gifting, events, export) with an
+  enquiry form (business, contact, GSTIN optional, location, products,
+  quantity), spam protection, an email to you, and a dashboard inbox with
+  status, notes and CSV export. Linked from the footer.
+- **Terms & Conditions** rewritten for UNAR (your address, FSSAI licence,
+  payment options, food-safety, reviews, wholesale, grievance officer with
+  the 48-hour / one-month timelines from the Consumer Protection (E-Commerce)
+  Rules 2020, Tiruppur jurisdiction). Replaces the template automatically
+  unless you had already edited it. Not reviewed by a lawyer.
+- **Faster pages:** product, content, review and public-settings reads are
+  kept for up to a minute on the server and cleared the moment you save
+  anything in the dashboard or an order changes stock.
+
 ## New in the November 2026 upgrade (all tested)
 - Both products appear as soon as the database is connected (published,
   shown as *Sold out* until stock is entered), with the full names

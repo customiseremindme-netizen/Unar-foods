@@ -21,6 +21,7 @@ export const RATE_LIMITS = {
   phoneCodeVerify: { limit: 12, windowSeconds: 900 },
   securityChange: { limit: 10, windowSeconds: 600 },
   contact: { limit: 5, windowSeconds: 3600 },
+  b2b: { limit: 5, windowSeconds: 3600 },
   newsletter: { limit: 5, windowSeconds: 3600 },
   review: { limit: 5, windowSeconds: 3600 },
   reviewMedia: { limit: 20, windowSeconds: 3600 },

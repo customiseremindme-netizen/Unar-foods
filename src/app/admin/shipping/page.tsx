@@ -4,6 +4,7 @@ import { getAllSettings } from "@/lib/settings";
 import { Notice, PageHeader } from "@/components/admin/ui";
 import { ZoneManager, type Zone } from "@/components/admin/marketing-managers";
 import { SettingsForm } from "@/components/admin/settings-form";
+import { CourierManager } from "@/components/admin/courier-manager";
 import { ActionButton } from "@/components/admin/forms";
 import { enableCashOnDeliveryAction } from "@/app/admin/_actions/settings";
 import { availablePaymentMethods } from "@/lib/commerce/payment-methods";
@@ -55,10 +56,11 @@ export default async function ShippingPage() {
         <h2 className="font-sans text-[1.05rem] font-semibold tracking-normal text-forest">Shipping zones</h2>
         <ZoneManager zones={(zones ?? []) as Zone[]} />
       </section>
+      <CourierManager initial={settings.shipping.couriers} />
       <SettingsForm
         settingKey="shipping"
         title="Shipping options"
-        initial={settings.shipping}
+        initial={(({ couriers: _couriers, ...rest }) => rest)(settings.shipping)}
         fields={[
           { name: "enabled", label: "Shipping is enabled", type: "boolean", help: "Turn off only if you temporarily stop sending orders (customers then can't check out)." },
           { name: "origin_pincode", label: "Pickup PIN code (where parcels ship from)", type: "text", max: 6 },

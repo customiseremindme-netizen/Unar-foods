@@ -3,7 +3,7 @@ import { cache } from "react";
 import { draftMode } from "next/headers";
 import { getPublicDb, getUserDb } from "@/lib/db/client";
 import { getStaffAccess } from "@/lib/auth/session";
-import { logError } from "@/lib/monitoring";
+import { storefrontCache } from "@/lib/cache";
 
 export type LabelItem = { label: string; approved: boolean };
 export type NutritionRow = { nutrient: string; per_100g: string };
@@ -139,22 +139,25 @@ function mapProduct(row: Row): Product {
   };
 }
 
-/** All published products (row level security hides drafts). */
-export const getPublishedProducts = cache(async (): Promise<Product[]> => {
-  const db = getPublicDb();
-  if (!db) return [];
-  const { data, error } = await db
-    .from("products")
-    .select(PRODUCT_SELECT)
-    .eq("status", "published")
-    .order("sort_order", { ascending: true })
-    .order("created_at", { ascending: true });
-  if (error) {
-    logError("catalog.list", error);
-    return [];
-  }
-  return (data as unknown as Row[]).map(mapProduct);
-});
+/** All published products (row level security hides drafts). Cached briefly; see storefrontCache. */
+const loadPublishedProducts = storefrontCache(
+  "products",
+  async (): Promise<Product[]> => {
+    const db = getPublicDb();
+    if (!db) return [];
+    const { data, error } = await db
+      .from("products")
+      .select(PRODUCT_SELECT)
+      .eq("status", "published")
+      .order("sort_order", { ascending: true })
+      .order("created_at", { ascending: true });
+    if (error) throw error;
+    return (data as unknown as Row[]).map(mapProduct);
+  },
+  [],
+);
+
+export const getPublishedProducts = cache(async (): Promise<Product[]> => loadPublishedProducts());
 
 export const getProductBySlug = cache(async (slug: string): Promise<Product | null> => {
   const products = await getPublishedProducts();
@@ -179,20 +182,19 @@ export const getPreviewProductBySlug = cache(async (slug: string): Promise<Produ
 
 export type Category = { id: string; slug: string; name: string; description: string | null };
 
-export const getCategories = cache(async (): Promise<Category[]> => {
-  const db = getPublicDb();
-  if (!db) return [];
-  const { data, error } = await db
-    .from("categories")
-    .select("id, slug, name, description")
-    .eq("is_active", true)
-    .order("sort_order");
-  if (error) {
-    logError("catalog.categories", error);
-    return [];
-  }
-  return data ?? [];
-});
+const loadCategories = storefrontCache(
+  "categories",
+  async (): Promise<Category[]> => {
+    const db = getPublicDb();
+    if (!db) return [];
+    const { data, error } = await db.from("categories").select("id, slug, name, description").eq("is_active", true).order("sort_order");
+    if (error) throw error;
+    return data ?? [];
+  },
+  [],
+);
+
+export const getCategories = cache(async (): Promise<Category[]> => loadCategories());
 
 export type Availability = "in_stock" | "low_stock" | "out_of_stock" | "unavailable";
 

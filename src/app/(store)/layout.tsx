@@ -108,7 +108,9 @@ export default async function StoreLayout({ children }: { children: React.ReactN
               addressLines: settings.store.address_lines,
               fssai: settings.store.fssai_license,
               shopLinks: settings.navigation.footer_shop,
-              helpLinks: settings.navigation.footer_help,
+              helpLinks: settings.navigation.footer_help.some((l) => l.href === "/wholesale")
+                ? settings.navigation.footer_help
+                : [...settings.navigation.footer_help, { label: "Wholesale & bulk orders", href: "/wholesale" }],
               policyLinks: policies.map((p) => ({ label: p.title, href: `/policies/${p.slug}` })),
               social: {
                 instagram: settings.social.instagram_url,

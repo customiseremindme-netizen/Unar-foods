@@ -7,6 +7,8 @@
 import mysql, { type Pool, type RowDataPacket } from "mysql2/promise";
 import { afterAll, beforeAll, describe, expect, it } from "vitest";
 import { installSchema } from "@/lib/db/install";
+import { OLD_TERMS_TEMPLATE } from "@/lib/db/data-migrations";
+import { TERMS_MD } from "@/lib/db/data/terms";
 import { TABLES } from "@/lib/db/schema";
 
 const url = process.env.TEST_DATABASE_URL;
@@ -99,13 +101,23 @@ describe.skipIf(!url)("automatic database setup", () => {
     // Our Story still shows the old starter picture (published) / the owner's own picture (draft).
     await pool.query("UPDATE cms_sections SET content = JSON_SET(content, '$.image_url', '/images/products/dry-fruits-seeds/05-lifestyle-support-image.webp') WHERE `key` = 'story' AND state = 'published'");
     await pool.query("UPDATE cms_sections SET content = JSON_SET(content, '$.image_url', '/media/owner-photo.webp') WHERE `key` = 'story' AND state = 'draft'");
+    // Terms: the published page still has the old template; the owner already rewrote the draft.
+    await pool.query("UPDATE cms_pages SET body_md = ?, requires_owner_review = 1 WHERE slug = 'terms' AND state = 'published'", [OLD_TERMS_TEMPLATE]);
+    await pool.query("UPDATE cms_pages SET body_md = 'Owner terms', requires_owner_review = 1 WHERE slug = 'terms' AND state = 'draft'");
     await pool.query("DELETE FROM schema_meta WHERE `key` LIKE 'data_migration:%'");
     const [before] = await pool.query<RowDataPacket[]>("SELECT COUNT(*) AS n FROM products");
 
     const results = await Promise.all([installSchema(pool), installSchema(pool)]);
-    expect(results.flatMap((r) => r.dataFixes)).toEqual(["2026-11-01-starter-products", "2026-11-01-home-sections", "2026-11-03-payment-methods", "2026-11-05-home-section-images", "2026-11-05-about-cover-and-share-card"]);
+    expect(results.flatMap((r) => r.dataFixes)).toEqual(["2026-11-01-starter-products", "2026-11-01-home-sections", "2026-11-03-payment-methods", "2026-11-05-home-section-images", "2026-11-05-about-cover-and-share-card", "2026-12-03-terms-and-conditions"]);
     const [story] = await pool.query<RowDataPacket[]>("SELECT state, JSON_UNQUOTE(JSON_EXTRACT(content, '$.image_url')) AS url FROM cms_sections WHERE `key` = 'story' ORDER BY state");
     expect(story.map((r) => `${r.state}:${r.url}`)).toEqual(["draft:/media/owner-photo.webp", "published:/images/site/banana-grove.webp"]);
+
+    const [terms] = await pool.query<RowDataPacket[]>("SELECT state, body_md, requires_owner_review FROM cms_pages WHERE slug = 'terms' ORDER BY state");
+    expect(terms.map((t) => [t.state, t.body_md === TERMS_MD, Number(t.requires_owner_review)])).toEqual([
+      ["draft", false, 1],
+      ["published", true, 0],
+    ]);
+    expect(terms[0].body_md).toBe("Owner terms");
 
     const [products] = await pool.query<RowDataPacket[]>("SELECT id, title, short_title, status, published_at FROM products ORDER BY sort_order");
     expect(products.length).toBe(Number(before[0].n));

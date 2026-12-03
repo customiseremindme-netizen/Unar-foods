@@ -425,6 +425,8 @@ customer**. Switch automatic invoices off in Settings → Emails.
 | Task | Where |
 | --- | --- |
 | New orders | **Orders → To fulfil**. Open an order → *Start processing → Mark packed → Add tracking → Mark shipped → Mark delivered*. Customers get an email at shipped/delivered. |
+| Courier & tracking | Open the order → **Add tracking manually** → pick the **courier partner** (India Post, DTDC, Blue Dart, ST Courier, The Professional Couriers, or your own) and type the tracking number. The customer gets a "Track parcel" link automatically. Manage the list in **Shipping → Courier partners**: add or rename couriers, switch them off, and change their tracking links. If a courier's website can open a parcel straight from its address, put `{awb}` where the number goes (e.g. `https://courier.example/track?awb={awb}`); press **Try link** to check. |
+| Wholesale / bulk enquiries | **Wholesale enquiries** in the dashboard menu. Businesses fill in the form at **unarfoods.com/wholesale**; you also get an email. Call, WhatsApp or email them from the enquiry, then set the status (*Contacted → Quote sent → Won / Closed*) and keep notes. **Download CSV** exports them all. |
 | COD orders | When the courier pays you, open the order → **Mark COD collected** (only then is it counted as revenue). |
 | Refunds | Order page → **Refund** (online payments go back automatically via Razorpay; for COD, pay the customer yourself, then record it). |
 | Stock | **Inventory → Update stock** (every change is logged). |

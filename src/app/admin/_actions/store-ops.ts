@@ -134,3 +134,29 @@ export async function deleteMessageAction(id: string): Promise<ActionResult> {
     return { ok: true, message: "Message deleted." };
   });
 }
+
+// ---------------------------------------------------------------------------
+// Wholesale (B2B) enquiries
+// ---------------------------------------------------------------------------
+export async function updateB2bEnquiryAction(id: string, input: { status: string; admin_notes: string }): Promise<ActionResult> {
+  return runAdminAction("customers.read", async ({ db }) => {
+    z.uuid().parse(id);
+    const data = z
+      .object({ status: z.enum(["new", "contacted", "quoted", "won", "lost"]), admin_notes: z.string().trim().max(4000) })
+      .parse(input);
+    check(await db.from("b2b_enquiries").update({ status: data.status, admin_notes: data.admin_notes || null }).eq("id", id));
+    await logAdminAction({ action: "b2b.update", entityType: "b2b_enquiry", entityId: id, summary: `Wholesale enquiry → ${data.status}` });
+    revalidatePath("/admin/b2b");
+    return { ok: true, message: "Enquiry saved." };
+  });
+}
+
+export async function deleteB2bEnquiryAction(id: string): Promise<ActionResult> {
+  return runAdminAction("customers.read", async ({ db }) => {
+    z.uuid().parse(id);
+    check(await db.from("b2b_enquiries").delete().eq("id", id));
+    await logAdminAction({ action: "b2b.delete", entityType: "b2b_enquiry", entityId: id, summary: "Deleted a wholesale enquiry" });
+    revalidatePath("/admin/b2b");
+    return { ok: true, message: "Enquiry deleted." };
+  });
+}

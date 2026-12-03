@@ -58,7 +58,7 @@ export function organizationJsonLd(settings: PublicSettings, site: string) {
 }
 
 /** About / Contact pages: say what the page is and who it belongs to. */
-export function webPageJsonLd(input: { site: string; path: string; type: "AboutPage" | "ContactPage"; name: string; description?: string | null }) {
+export function webPageJsonLd(input: { site: string; path: string; type: "AboutPage" | "ContactPage" | "WebPage"; name: string; description?: string | null }) {
   return {
     "@context": "https://schema.org",
     "@type": input.type,

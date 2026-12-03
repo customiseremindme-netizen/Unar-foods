@@ -18,6 +18,7 @@ import {
 import { Button } from "@/components/ui/button";
 import { Checkbox, Input, Label, Select, Textarea } from "@/components/ui/field";
 import { paiseToRupeesInput } from "@/lib/money";
+import { courierTrackingUrl } from "@/lib/shipping/couriers";
 import { ActionButton, useAdminAction } from "./forms";
 
 const NEXT_STEPS: Record<string, { status: "processing" | "packed" | "shipped" | "delivered" | "returned"; label: string }[]> = {
@@ -68,13 +69,32 @@ export function FulfillmentPanel({ orderId, fulfillment, canWrite }: { orderId: 
 
 type Shipment = { id: string; carrier: string | null; tracking_number: string | null; tracking_url: string | null; status: string; provider: string };
 
-export function ShipmentForm({ orderId, shipment, onDone }: { orderId: string; shipment?: Shipment; onDone?: () => void }) {
+export type CourierOption = { name: string; tracking_url: string };
+
+export function ShipmentForm({
+  orderId,
+  shipment,
+  couriers = [],
+  onDone,
+}: {
+  orderId: string;
+  shipment?: Shipment;
+  couriers?: CourierOption[];
+  onDone?: () => void;
+}) {
   const { run, pending } = useAdminAction();
-  const [carrier, setCarrier] = useState(shipment?.carrier ?? "");
+  const known = (name: string) => couriers.some((c) => c.name === name);
+  const initialCarrier = shipment?.carrier ?? couriers[0]?.name ?? "";
+  const [choice, setChoice] = useState(initialCarrier && !known(initialCarrier) ? "__other" : initialCarrier);
+  const [otherName, setOtherName] = useState(initialCarrier && !known(initialCarrier) ? initialCarrier : "");
   const [tracking, setTracking] = useState(shipment?.tracking_number ?? "");
   const [url, setUrl] = useState(shipment?.tracking_url ?? "");
   const [status, setStatus] = useState(shipment?.status ?? "shipped");
   const [note, setNote] = useState("");
+  const carrier = choice === "__other" ? otherName : choice;
+  const selected = couriers.find((c) => c.name === choice) ?? null;
+  const autoUrl = selected ? courierTrackingUrl(selected, tracking) : null;
+  const sid = shipment?.id ?? "new";
   return (
     <form
       className="grid gap-3 sm:grid-cols-2"
@@ -92,16 +112,33 @@ export function ShipmentForm({ orderId, shipment, onDone }: { orderId: string; s
       }}
     >
       <div>
-        <Label htmlFor={`carrier-${shipment?.id ?? "new"}`}>Courier</Label>
-        <Input id={`carrier-${shipment?.id ?? "new"}`} value={carrier} onChange={(e) => setCarrier(e.target.value)} placeholder="e.g. India Post, DTDC" />
+        <Label htmlFor={`carrier-${sid}`}>Courier partner</Label>
+        <Select id={`carrier-${sid}`} value={choice} onChange={(e) => setChoice(e.target.value)}>
+          {couriers.map((c) => (
+            <option key={c.name} value={c.name}>
+              {c.name}
+            </option>
+          ))}
+          <option value="__other">Other courier…</option>
+        </Select>
+        {choice === "__other" ? (
+          <Input
+            aria-label="Courier name"
+            className="mt-2"
+            value={otherName}
+            onChange={(e) => setOtherName(e.target.value)}
+            placeholder="Courier name"
+          />
+        ) : null}
       </div>
       <div>
-        <Label htmlFor={`awb-${shipment?.id ?? "new"}`}>Tracking number / AWB</Label>
-        <Input id={`awb-${shipment?.id ?? "new"}`} value={tracking} onChange={(e) => setTracking(e.target.value)} />
+        <Label htmlFor={`awb-${sid}`}>Tracking number / AWB</Label>
+        <Input id={`awb-${sid}`} value={tracking} onChange={(e) => setTracking(e.target.value)} />
       </div>
       <div className="sm:col-span-2">
-        <Label htmlFor={`url-${shipment?.id ?? "new"}`}>Tracking link (https://…)</Label>
-        <Input id={`url-${shipment?.id ?? "new"}`} value={url} onChange={(e) => setUrl(e.target.value)} />
+        <Label htmlFor={`url-${sid}`}>Tracking link (optional — filled in from the courier when left empty)</Label>
+        <Input id={`url-${sid}`} value={url} onChange={(e) => setUrl(e.target.value)} placeholder={autoUrl ?? "https://…"} />
+        {!url && autoUrl ? <p className="mt-1 text-[0.78rem] text-muted">Customers will get: {autoUrl}</p> : null}
       </div>
       <div>
         <Label htmlFor={`status-${shipment?.id ?? "new"}`}>Shipment status</Label>
@@ -126,7 +163,7 @@ export function ShipmentForm({ orderId, shipment, onDone }: { orderId: string; s
   );
 }
 
-export function ShipmentActions({ shipment, orderId, shiprocket }: { shipment: Shipment; orderId: string; shiprocket: boolean }) {
+export function ShipmentActions({ shipment, orderId, shiprocket, couriers }: { shipment: Shipment; orderId: string; shiprocket: boolean; couriers?: CourierOption[] }) {
   const [editing, setEditing] = useState(false);
   return (
     <div className="mt-3 flex flex-wrap gap-2">
@@ -140,14 +177,14 @@ export function ShipmentActions({ shipment, orderId, shiprocket }: { shipment: S
       ) : null}
       {editing ? (
         <div className="mt-3 w-full rounded-xl bg-cream/60 p-4">
-          <ShipmentForm orderId={orderId} shipment={shipment} onDone={() => setEditing(false)} />
+          <ShipmentForm orderId={orderId} shipment={shipment} couriers={couriers} onDone={() => setEditing(false)} />
         </div>
       ) : null}
     </div>
   );
 }
 
-export function NewShipment({ orderId, shiprocket }: { orderId: string; shiprocket: boolean }) {
+export function NewShipment({ orderId, shiprocket, couriers }: { orderId: string; shiprocket: boolean; couriers?: CourierOption[] }) {
   const [open, setOpen] = useState(false);
   return (
     <div className="space-y-3">
@@ -161,7 +198,7 @@ export function NewShipment({ orderId, shiprocket }: { orderId: string; shiprock
           </ActionButton>
         ) : null}
       </div>
-      {open ? <ShipmentForm orderId={orderId} onDone={() => setOpen(false)} /> : null}
+      {open ? <ShipmentForm orderId={orderId} couriers={couriers} onDone={() => setOpen(false)} /> : null}
     </div>
   );
 }

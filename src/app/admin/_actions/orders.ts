@@ -10,7 +10,8 @@ import { createRazorpayRefund, isRazorpayConfigured, RazorpayError } from "@/lib
 import { isPhonePeConfigured, PhonePeError, refundPhonePePayment } from "@/lib/payments/phonepe";
 import { confirmManualUpiPayment, reconcileOrderPayment } from "@/lib/commerce/payments";
 import { notifyOrder, trackingExtra, type OrderTemplate } from "@/lib/notifications/order-notifications";
-import { getAllSettings } from "@/lib/settings";
+import { getAllSettings, getSetting } from "@/lib/settings";
+import { courierTrackingUrl, findCourier } from "@/lib/shipping/couriers";
 import { syncShiprocketShipment } from "@/lib/shipping/tracking-sync";
 import {
   createShiprocketOrder,
@@ -100,6 +101,10 @@ export async function saveShipmentAction(input: {
   return runAdminAction("orders.write", async ({ db }) => {
     const orderId = id.parse(input.orderId);
     const s = shipmentSchema.parse(input.shipment);
+    // No link typed in: use the courier partner's tracking link (Dashboard → Shipping).
+    if (!s.tracking_url && s.carrier) {
+      s.tracking_url = courierTrackingUrl(findCourier((await getSetting("shipping")).couriers, s.carrier), s.tracking_number);
+    }
     const timestamps = {
       shipped_at: ["shipped", "in_transit", "out_for_delivery", "delivered"].includes(s.status) ? new Date().toISOString() : null,
       delivered_at: s.status === "delivered" ? new Date().toISOString() : null,

@@ -13,6 +13,7 @@ import { findUserById } from "@/lib/auth/accounts";
 import { sendEmail } from "@/lib/email/send";
 import { testShiprocketConnection } from "@/lib/shipping/shiprocket";
 import { getSetting } from "@/lib/settings";
+import { courierSchema } from "@/lib/shipping/couriers";
 
 const SETTING_KEYS = Object.keys(settingsSchemas) as [SettingsKey, ...SettingsKey[]];
 const TEMPLATE_KEYS = ["order_placed", "payment_confirmed", "order_shipped", "order_delivered", "order_cancelled", "refund_issued"];
@@ -26,6 +27,10 @@ export async function saveSettingAction(key: SettingsKey, value: unknown): Promi
   return runAdminAction(permission, async ({ db, user }) => {
     z.enum(SETTING_KEYS).parse(key);
     const schema = settingsSchemas[key] as unknown as z.ZodType;
+    // The shipping options form doesn't carry the courier list: keep the saved one.
+    if (key === "shipping" && value && typeof value === "object" && (value as Record<string, unknown>).couriers === undefined) {
+      value = { ...(value as Record<string, unknown>), couriers: (await getSetting("shipping")).couriers };
+    }
     const parsed = schema.parse(value) as Record<string, unknown>;
     if (key === "notifications") {
       const templates = (parsed.templates ?? {}) as Record<string, unknown>;
@@ -127,5 +132,30 @@ export async function testShiprocketAction(): Promise<ActionResult> {
     await logAdminAction({ action: "integrations.test_shiprocket", entityType: "integration", entityId: "shiprocket", summary: `Shiprocket test: ${result.ok ? "ok" : "failed"}` });
     if (!result.ok) throw new UserFacingError(result.message);
     return { ok: true, message: result.message };
+  });
+}
+
+// ---------------------------------------------------------------------------
+// Courier partners (Dashboard → Shipping)
+// ---------------------------------------------------------------------------
+export async function saveCouriersAction(couriers: unknown): Promise<ActionResult> {
+  return runAdminAction("shipping.write", async ({ db, user }) => {
+    const list = z.array(courierSchema).max(30).parse(couriers);
+    const ids = new Set<string>();
+    for (const c of list) {
+      if (ids.has(c.id)) throw new UserFacingError(`Two couriers are both called “${c.name}”. Give each a different name.`);
+      ids.add(c.id);
+    }
+    const shipping = await getSetting("shipping");
+    const value = settingsSchemas.shipping.parse({ ...shipping, couriers: list });
+    check(
+      await db
+        .from("settings")
+        .upsert({ key: "shipping", value: value as never, is_public: PUBLIC_SETTINGS.includes("shipping"), updated_by: user.id, updated_at: new Date().toISOString() }),
+    );
+    await logAdminAction({ action: "settings.couriers", entityType: "settings", entityId: "shipping", summary: `Saved ${list.length} courier partner(s)` });
+    revalidateStorefront();
+    revalidatePath("/admin", "layout");
+    return { ok: true, message: "Courier partners saved." };
   });
 }

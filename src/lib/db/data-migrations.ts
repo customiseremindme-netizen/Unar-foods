@@ -3,6 +3,10 @@ import initialData from "./data/initial-data.json";
 import { prepareInsertRow } from "./rows";
 import { TABLES } from "./schema";
 import { keyName } from "./ddl";
+import { TERMS_MD } from "./data/terms";
+
+/** The starter Terms & Conditions template (2026-10), replaced once by the finished terms. */
+export const OLD_TERMS_TEMPLATE = "**These terms are a template. The business owner must review and complete them before launch. They have not been reviewed by a lawyer.**\n\n## About us\n\nThis website is operated by UNAR, 107 A2-4, Sulochana Villa, SAPS Cinema Theatre Thottam, Trichy Road, Palladam, Tiruppur - 641664, Tamil Nadu, India.\n\n## Products and prices\n\nAll prices are in Indian Rupees (₹) and include applicable taxes unless stated otherwise. Product images on this website may show label artwork; the product you receive is the packed product described on its page. We try to keep information accurate, but if we find an error in a price or description after you order, we will contact you before processing the order.\n\n## Orders\n\nAn order is confirmed when payment is successfully received (or, for Cash on Delivery where available, when the order is placed). We may decline or cancel orders in the circumstances described in our Cancellation Policy.\n\n## Payments\n\nOnline payments are processed securely by Razorpay. By paying online you also agree to Razorpay's terms.\n\n## Delivery, returns and refunds\n\nPlease see our Shipping Policy, Refunds & Returns policy and Cancellation Policy.\n\n## Allergens and dietary information\n\nIngredient and allergen information is shown on each product page and printed on each pack. Please read it carefully before consuming, especially if you have food allergies.\n\n## Accounts\n\nYou are responsible for keeping your account password confidential and for activity under your account.\n\n## Governing law\n\nThese terms are governed by the laws of India. Courts at **[CITY]** shall have jurisdiction.\n\n## Contact\n\nEmail unarfoods@gmail.com or call/WhatsApp 9994657693.";
 
 /**
  * Versioned data fixes for databases that were set up earlier.
@@ -182,6 +186,17 @@ export const DATA_MIGRATIONS: DataMigration[] = [
       await conn.query(
         "UPDATE settings SET value = JSON_SET(value, '$.og_image_url', ?) WHERE `key` = 'seo' AND JSON_UNQUOTE(JSON_EXTRACT(value, '$.og_image_url')) IN (?, ?)",
         ["/images/site/share-card.jpg", "/images/products/dry-fruits-seeds/01-main-hero-pouch.webp", "/images/products/nuts-front.webp"],
+      );
+    },
+  },
+  {
+    id: "2026-12-03-terms-and-conditions",
+    description: "Replace the starter Terms & Conditions template with the finished terms, unless the owner already edited them",
+    async run(conn) {
+      // Only the rows that still hold the untouched starter template.
+      await conn.query(
+        "UPDATE cms_pages SET body_md = ?, requires_owner_review = 0, published_at = IF(state = 'published', UTC_TIMESTAMP(3), published_at) WHERE kind = 'policy' AND slug = 'terms' AND body_md = ?",
+        [TERMS_MD, OLD_TERMS_TEMPLATE],
       );
     },
   },

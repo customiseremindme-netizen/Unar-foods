@@ -57,7 +57,7 @@ async function accessToken(env: PhonePeEnv): Promise<string> {
   return body.access_token;
 }
 
-async function call<T>(env: PhonePeEnv, method: "GET" | "POST", path: string, body?: unknown): Promise<T> {
+async function call<T>(env: PhonePeEnv, method: "GET" | "POST", path: string, body?: unknown, retried = false): Promise<T> {
   const token = await accessToken(env);
   const res = await fetch(`${env.apiBaseUrl}${path}`, {
     method,
@@ -67,6 +67,11 @@ async function call<T>(env: PhonePeEnv, method: "GET" | "POST", path: string, bo
     signal: AbortSignal.timeout(15000),
   });
   const json = (await res.json().catch(() => ({}))) as T & { code?: string; message?: string };
+  // PhonePe can revoke a token before its expiry: forget it and sign in again once.
+  if (res.status === 401 && !retried) {
+    if (globalForPhonePe.__phonepeToken?.value === token) globalForPhonePe.__phonepeToken = undefined;
+    return call<T>(env, method, path, body, true);
+  }
   if (!res.ok) throw new PhonePeError(json.message ?? `PhonePe error ${res.status}`, res.status, json.code);
   return json;
 }

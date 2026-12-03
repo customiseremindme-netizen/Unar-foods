@@ -6,7 +6,32 @@ import { NextResponse, type NextRequest } from "next/server";
  * those load (the Razorpay payment window) may run. A script slipped into a
  * page by an attacker has no nonce, so the browser refuses it.
  */
+/**
+ * One address for the shop: visits to www.<domain> or to the temporary
+ * *.hostingersite.com address are sent to the main domain (set in
+ * NEXT_PUBLIC_SITE_URL), so search engines and customers see one site.
+ */
+export function canonicalRedirect(host: string | null, siteUrl: string | undefined): string | null {
+  if (!host || !siteUrl || !/^https:\/\//i.test(siteUrl)) return null;
+  let canonical: string;
+  try {
+    canonical = new URL(siteUrl).host.toLowerCase();
+  } catch {
+    return null;
+  }
+  const h = host.toLowerCase().split(",")[0].trim();
+  if (h === canonical) return null;
+  const sameSite = h === `www.${canonical}` || canonical === `www.${h}`;
+  const temporary = h.endsWith(".hostingersite.com") && !canonical.endsWith(".hostingersite.com");
+  return sameSite || temporary ? canonical : null;
+}
+
 export function proxy(request: NextRequest) {
+  const target = canonicalRedirect(request.headers.get("host"), process.env.NEXT_PUBLIC_SITE_URL);
+  if (target && process.env.NODE_ENV === "production") {
+    const url = new URL(request.nextUrl.pathname + request.nextUrl.search, `https://${target}`);
+    return NextResponse.redirect(url, 301);
+  }
   const bytes = new Uint8Array(16);
   crypto.getRandomValues(bytes);
   const nonce = btoa(String.fromCharCode(...bytes));

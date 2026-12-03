@@ -176,6 +176,7 @@ export const RULES: Record<string, TableRules> = {
 
   subscribers: managedBy("marketing.write"),
   contact_messages: managedBy("customers.read"),
+  b2b_enquiries: managedBy("customers.read"),
 
   settings: {
     read: (ctx, a) => anyOf(c(`${a}.is_public = 1`), ctx.kind === "user" && ctx.isStaff),

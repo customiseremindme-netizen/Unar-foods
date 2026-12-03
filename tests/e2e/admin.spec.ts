@@ -94,7 +94,7 @@ test.describe("admin dashboard", () => {
     await page.goto(`/admin/orders?q=${orderNumber}`);
     await page.getByRole("link", { name: orderNumber }).click();
     await page.getByRole("button", { name: "Add tracking manually" }).click();
-    await page.fill("#carrier-new", "India Post");
+    await page.selectOption("#carrier-new", "India Post");
     await page.fill("#awb-new", "EM000000001IN");
     await page.getByRole("button", { name: "Add shipment" }).click();
     await expect(page.locator("main")).toContainText("EM000000001IN");

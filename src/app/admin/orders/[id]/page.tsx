@@ -52,7 +52,9 @@ export default async function AdminOrderPage({ params }: { params: Promise<{ id:
   const waLink = waTo
     ? `https://wa.me/${waTo}?text=${encodeURIComponent(`Hi ${String(order.customer_name).split(" ")[0]}, this is UNAR about your order ${order.order_number}. `)}`
     : null;
-  const upiId = order.payment_method === "upi_manual" ? (await getAllSettings()).checkout.upi_id : "";
+  const allSettings = await getAllSettings();
+  const upiId = order.payment_method === "upi_manual" ? allSettings.checkout.upi_id : "";
+  const couriers = allSettings.shipping.couriers.filter((c) => c.active).map((c) => ({ name: c.name, tracking_url: c.tracking_url }));
   const canCancel = access.permissions.has("orders.cancel");
   const canRefund = access.permissions.has("orders.refund");
   const st = orderStatusLabel(order);
@@ -181,13 +183,13 @@ export default async function AdminOrderPage({ params }: { params: Promise<{ id:
                       ))}
                     </ol>
                   ) : null}
-                  {canWrite ? <ShipmentActions shipment={s} orderId={order.id} shiprocket={shiprocket} /> : null}
+                  {canWrite ? <ShipmentActions shipment={s} orderId={order.id} shiprocket={shiprocket} couriers={couriers} /> : null}
                 </li>
               ))}
             </ul>
             {canWrite && order.status === "placed" ? (
               <div className="mt-4">
-                <NewShipment orderId={order.id} shiprocket={shiprocket} />
+                <NewShipment orderId={order.id} shiprocket={shiprocket} couriers={couriers} />
               </div>
             ) : null}
           </Card>

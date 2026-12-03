@@ -886,6 +886,31 @@ export const TABLES: Record<string, Table> = {
     primaryKey: ["id"],
   },
 
+  // Wholesale / bulk (B2B) enquiries from the /wholesale page
+  b2b_enquiries: {
+    columns: {
+      id: pk(),
+      business_name: str(160),
+      contact_name: str(120),
+      email: str(254),
+      phone: str(20),
+      gstin: str(15, { nullable: true }),
+      business_type: str(40),
+      city: str(80),
+      state: str(80),
+      products: json(() => [], { tsType: "string[]" }),
+      quantity: str(60),
+      message: text({ nullable: true }),
+      status: str(20, { default: "new" }),
+      admin_notes: text({ nullable: true }),
+      created_at: createdAt(),
+      updated_at: updatedAt(),
+    },
+    primaryKey: ["id"],
+    indexes: [["status", "created_at"], ["email"]],
+    checks: ["`status` IN ('new','contacted','quoted','won','lost')"],
+  },
+
   // ---------------------------------------------------------------------------
   // Settings, audit, integrations
   // ---------------------------------------------------------------------------
