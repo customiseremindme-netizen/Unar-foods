@@ -14,7 +14,7 @@ export function ContactForm() {
   const v = state.values ?? {};
   return (
     <form action={action} className="grid gap-5 sm:grid-cols-2" noValidate>
-      <div aria-hidden="true" className="absolute -left-[9999px] h-0 overflow-hidden">
+      <div aria-hidden="true" className="hidden">
         <input name="hp_check" tabIndex={-1} autoComplete="off" />
       </div>
       {state.message ? (

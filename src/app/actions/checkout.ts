@@ -147,7 +147,6 @@ export async function placeOrderAction(payload: unknown): Promise<PlaceOrderResu
     return { ok: false, message: "Please check the highlighted fields.", errors: toFieldErrors(parsed.error) };
   }
   const input = parsed.data;
-  if (input.website) return { ok: false, message: "We couldn't place your order. Please try again." };
 
   if (!(await checkRateLimit("checkout", await getClientIp()))) {
     return { ok: false, message: "Too many attempts. Please wait a few minutes and try again." };

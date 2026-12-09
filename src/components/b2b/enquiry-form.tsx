@@ -18,7 +18,7 @@ export function B2bEnquiryForm({ products }: { products: string[] }) {
   const picked = new Set((v.products ?? "").split("|").filter(Boolean));
   return (
     <form action={action} className="grid gap-5 sm:grid-cols-2" noValidate>
-      <div aria-hidden="true" className="absolute -left-[9999px] h-0 overflow-hidden">
+      <div aria-hidden="true" className="hidden">
         <input name="hp_check" tabIndex={-1} autoComplete="off" />
       </div>
       {state.message ? (

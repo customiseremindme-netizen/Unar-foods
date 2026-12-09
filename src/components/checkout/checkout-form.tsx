@@ -220,7 +220,6 @@ export function CheckoutForm({
   const [whatsapp, setWhatsapp] = useState(false);
   const [saveAddress, setSaveAddress] = useState(savedAddresses.length === 0);
   const [recovery, setRecovery] = useState(false);
-  const [website, setWebsite] = useState("");
 
   const [quote, setQuote] = useState<QuoteSummary | null>(null);
   const [quoting, setQuoting] = useState(false);
@@ -277,9 +276,8 @@ export function CheckoutForm({
       whatsapp_updates: whatsappUpdates && whatsapp,
       save_address: signedIn && selectedAddress === "new" && saveAddress,
       recovery_consent: recovery,
-      website,
     }),
-    [email, phone, shipping, billingSame, billing, paymentMethod, note, terms, marketing, whatsapp, whatsappUpdates, signedIn, selectedAddress, saveAddress, recovery, website],
+    [email, phone, shipping, billingSame, billing, paymentMethod, note, terms, marketing, whatsapp, whatsappUpdates, signedIn, selectedAddress, saveAddress, recovery],
   );
 
   async function startPayment(options: RazorpayCheckoutOptions) {
@@ -372,10 +370,6 @@ export function CheckoutForm({
 
   return (
     <form onSubmit={submit} noValidate className="grid gap-10 lg:grid-cols-12 lg:gap-14">
-      <div aria-hidden="true" className="absolute -left-[9999px] h-0 overflow-hidden">
-        <input name="hp_check" tabIndex={-1} autoComplete="off" value={website} onChange={(e) => setWebsite(e.target.value)} />
-      </div>
-
       <div className="space-y-10 lg:col-span-7">
         {message ? <FormMessage tone="error">{message}</FormMessage> : null}
 

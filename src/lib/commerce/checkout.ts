@@ -27,8 +27,6 @@ export const checkoutSchema = z
     whatsapp_updates: z.boolean().optional(),
     save_address: z.boolean(),
     recovery_consent: z.boolean().optional(),
-    // Honeypot: real customers never fill this hidden field.
-    website: z.string().max(0).optional(),
   })
   .superRefine((value, ctx) => {
     if (!value.billing_same && !value.billing) {

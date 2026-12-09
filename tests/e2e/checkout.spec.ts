@@ -15,6 +15,25 @@ test.describe("checkout", () => {
     await expect(page.locator("main")).toContainText(/Cash on Delivery/i);
   });
 
+  test("browser autofill can't block an order (no hidden spam-trap on checkout)", async ({ page }) => {
+    await addProductToCart(page);
+    await fillCheckout(page, { method: "cod" });
+    // Phone autofill fills every text box it can find; there must be no hidden one here.
+    await expect(page.locator('main form input[name="hp_check"]')).toHaveCount(0);
+    for (const box of await page.locator("main form input:not([type=checkbox]):not([type=radio]):not([type=hidden])").all()) {
+      expect(await box.isVisible(), `hidden text box ${await box.getAttribute("name")}`).toBe(true);
+    }
+    await page.getByRole("button", { name: /Place order/i }).click();
+    await page.waitForURL(/\/orders\/UNAR-\d+/);
+  });
+
+  test("other forms keep their spam-trap out of reach of autofill", async ({ page }) => {
+    await page.goto("/contact");
+    const trap = page.locator('input[name="hp_check"]');
+    await expect(trap).toHaveCount(1);
+    expect(await trap.evaluate((el) => getComputedStyle(el.parentElement!).display)).toBe("none");
+  });
+
   test("successful online payment is verified on the server", async ({ page }) => {
     await addProductToCart(page);
     await setPaymentMode(page, "success");

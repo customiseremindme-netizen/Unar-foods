@@ -39,7 +39,7 @@ const enquirySchema = z.object({
     .max(2000, "Please keep this under 2000 characters")
     .transform((v) => v || undefined)
     .optional(),
-  website: z.string().max(0).optional(),
+  website: z.string().max(500).optional(), // spam trap: filled only by bots
 });
 
 const FIELDS = ["business_name", "contact_name", "email", "phone", "gstin", "business_type", "city", "state", "quantity", "message"];

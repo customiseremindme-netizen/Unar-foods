@@ -29,7 +29,7 @@ function typed(formData: FormData, keys: string[]): Record<string, string> {
 const newsletterSchema = z.object({
   email: emailSchema,
   consent: z.literal(true, { error: "Please tick the box to confirm you want to receive emails" }),
-  website: z.string().max(0).optional(),
+  website: z.string().max(500).optional(), // spam trap: filled only by bots
   source: z.string().max(40).optional(),
 });
 
@@ -108,7 +108,7 @@ const contactSchema = z.object({
     .optional()
     .transform((v) => v || undefined),
   message: z.string().trim().min(10, "Please write at least 10 characters").max(4000, "Please keep your message under 4000 characters"),
-  website: z.string().max(0).optional(),
+  website: z.string().max(500).optional(), // spam trap: filled only by bots
 });
 
 export async function submitContactAction(_prev: FormState, formData: FormData): Promise<FormState> {
@@ -170,7 +170,7 @@ const reviewSchema = z.object({
     .transform((v) => v || undefined),
   body: z.string().trim().min(10, "Please write at least 10 characters").max(2000, "Please keep your review under 2000 characters"),
   author_name: nameSchema.max(60, "Use 60 characters or fewer"),
-  website: z.string().max(0).optional(),
+  website: z.string().max(500).optional(), // spam trap: filled only by bots
 });
 
 export async function submitReviewAction(_prev: FormState, formData: FormData): Promise<FormState> {

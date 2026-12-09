@@ -163,7 +163,7 @@ export function ReviewForm({
     <form action={action} className="space-y-5" noValidate>
       <input type="hidden" name="product_id" value={productId} />
       <input type="hidden" name="rating" value={rating || ""} />
-      <div aria-hidden="true" className="absolute -left-[9999px] h-0 overflow-hidden">
+      <div aria-hidden="true" className="hidden">
         <input name="hp_check" tabIndex={-1} autoComplete="off" />
       </div>
       <fieldset>

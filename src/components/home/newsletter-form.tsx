@@ -15,7 +15,7 @@ export function NewsletterForm({ consentText, source }: { consentText: string; s
   return (
     <form action={action} className="space-y-4" noValidate>
       <input type="hidden" name="source" value={source} />
-      <div aria-hidden="true" className="absolute -left-[9999px] h-0 overflow-hidden">
+      <div aria-hidden="true" className="hidden">
         <label htmlFor={`website-${source}`}>Leave this field empty</label>
         <input id={`website-${source}`} name="hp_check" tabIndex={-1} autoComplete="off" />
       </div>
