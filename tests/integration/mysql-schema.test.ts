@@ -17,7 +17,7 @@ describe.skipIf(!url)("automatic database setup", () => {
   let pool: Pool;
 
   beforeAll(async () => {
-    pool = mysql.createPool({ uri: url!, connectionLimit: 4, dateStrings: true, timezone: "Z" });
+    pool = mysql.createPool({ uri: url!, connectionLimit: 4, dateStrings: true, timezone: "Z", allowPublicKeyRetrieval: true /* local test databases only */ });
     // start from an empty database
     const [tables] = await pool.query<RowDataPacket[]>("SELECT TABLE_NAME AS t FROM information_schema.TABLES WHERE TABLE_SCHEMA = DATABASE()");
     await pool.query("SET FOREIGN_KEY_CHECKS = 0");

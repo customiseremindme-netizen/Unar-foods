@@ -43,7 +43,7 @@ describe.skipIf(!url)("data access rules", () => {
   let otherOrderId = "";
 
   beforeAll(async () => {
-    pool = mysql.createPool({ uri: url!, connectionLimit: 8, dateStrings: true, timezone: "Z" });
+    pool = mysql.createPool({ uri: url!, connectionLimit: 8, dateStrings: true, timezone: "Z", allowPublicKeyRetrieval: true /* local test databases only */ });
     const [tables] = await pool.query<mysql.RowDataPacket[]>("SELECT TABLE_NAME AS t FROM information_schema.TABLES WHERE TABLE_SCHEMA = DATABASE()");
     await pool.query("SET FOREIGN_KEY_CHECKS = 0");
     for (const row of tables) await pool.query(`DROP TABLE \`${row.t}\``);

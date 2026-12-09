@@ -47,6 +47,25 @@ export function isBuildPhase(): boolean {
   return process.env.NEXT_PHASE === "phase-production-build";
 }
 
+const LOOPBACK = new Set(["localhost", "127.0.0.1", "::1", "[::1]"]);
+
+/**
+ * Connection security.
+ * - DB_SSL=true: encrypt the connection with TLS and check the server's
+ *   certificate (DB_SSL_CA may hold a PEM CA certificate for a private CA).
+ * - MySQL 8 password logins (caching_sha2_password) without TLS need the
+ *   server's public key. Fetching it over the network could let someone in
+ *   between steal the password, so it is only allowed when the database is
+ *   on this same machine (DB_HOST=localhost, as on Hostinger) or when
+ *   DB_ALLOW_PUBLIC_KEY_RETRIEVAL=true is set on purpose.
+ */
+export function connectionSecurity(host: string): { ssl?: { rejectUnauthorized: true; minVersion: "TLSv1.2"; ca?: string }; allowPublicKeyRetrieval: boolean } {
+  const on = (name: string) => /^(1|true|yes|on|required)$/i.test(read(name) ?? "");
+  const ca = read("DB_SSL_CA")?.replace(/\\n/g, "\n");
+  const ssl = on("DB_SSL") || ca ? { rejectUnauthorized: true as const, minVersion: "TLSv1.2" as const, ...(ca ? { ca } : {}) } : undefined;
+  return { ssl, allowPublicKeyRetrieval: !ssl && (LOOPBACK.has(host.toLowerCase()) || on("DB_ALLOW_PUBLIC_KEY_RETRIEVAL")) };
+}
+
 const globalForDb = globalThis as unknown as { __unarPool?: Pool; __unarPoolKey?: string };
 
 export function getPool(): Pool | null {
@@ -57,6 +76,7 @@ export function getPool(): Pool | null {
   if (globalForDb.__unarPool && globalForDb.__unarPoolKey === key) return globalForDb.__unarPool;
   const pool = mysql.createPool({
     ...cfg,
+    ...connectionSecurity(cfg.host),
     connectionLimit: Number(process.env.DB_POOL_SIZE ?? 8) || 8,
     waitForConnections: true,
     connectTimeout: 8000,

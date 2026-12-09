@@ -2,7 +2,7 @@ import "server-only";
 import mysql, { type RowDataPacket } from "mysql2/promise";
 import { DatabaseNotConfiguredError, getReadyPool } from "./install";
 import { describeSetting } from "@/lib/env";
-import { getDbConfig } from "./pool";
+import { connectionSecurity, getDbConfig } from "./pool";
 
 export type DatabaseHealth = {
   ok: boolean;
@@ -37,7 +37,7 @@ async function explainRefusedLogin(error: unknown): Promise<LoginCheck | undefin
   const other_hosts_tried: Record<string, string> = {};
   for (const host of hosts) {
     try {
-      const conn = await mysql.createConnection({ ...cfg, host, connectTimeout: 5000 });
+      const conn = await mysql.createConnection({ ...cfg, ...connectionSecurity(host), host, connectTimeout: 5000 });
       await conn.end();
       other_hosts_tried[host] = `works — set DB_HOST to ${host} and redeploy`;
     } catch (e) {

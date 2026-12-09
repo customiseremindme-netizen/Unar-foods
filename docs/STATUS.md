@@ -10,11 +10,14 @@ site itself could not be opened or tested from the development session.
   email and Google sign-in OK). Visits to www.unarfoods.com or the old
   temporary *.hostingersite.com address are now sent to unarfoods.com, so
   Google sees one site.
-- **Security updates:** Next.js 16.5.0, React 19.3.1, nodemailer 10.6.3,
-  sharp, motion and others; `npm audit` reports 0 known vulnerabilities.
-  (The database driver mysql2 stays at 3.24.4 on purpose: 3.26 refuses
-  MySQL 8's default login over an unencrypted connection and could take the
-  site offline. It has no known vulnerability.)
+- **Security updates:** Next.js 16.5.0, React 19.3.1, sharp, motion and
+  others. On 9 December 2026 the database driver mysql2 went to 3.26.4
+  (fixes SQL-injection, forged-login and parser advisories), nodemailer to
+  10.6.5, and the build tools' flatted and js-yaml to fixed versions.
+  mysql2 3.26 refuses to fetch MySQL 8's login key over an unencrypted
+  network connection; the site now allows that only for a database on the
+  same machine (`DB_HOST=localhost`, as on Hostinger). For a remote
+  database set `DB_SSL=true` (and `DB_SSL_CA` if it uses a private CA).
 - **Courier partners:** Shipping → Courier partners with India Post, DTDC,
   Blue Dart, ST Courier and The Professional Couriers (add your own), each
   with a tracking link; picked from a list on every order, customers get the

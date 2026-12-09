@@ -288,6 +288,8 @@ Hostinger. **After adding or changing any value, redeploy.**
 same account, so `localhost` normally works. If `/api/health` says the
 database is *unreachable*, use the **MySQL host** shown next to your
 database in hPanel → Databases instead, and redeploy.
+If the database is on a **different server** (not `localhost`), also add
+`DB_SSL` = `true` so the connection is encrypted.
 
 Never add `RAZORPAY_API_BASE_URL`, `PHONEPE_API_BASE_URL`, `GOOGLE_OAUTH_BASE_URL`, `WHATSAPP_API_BASE_URL` or `SHIPROCKET_API_BASE_URL` — they exist only for automated tests (and
 is ignored on the live site anyway). The file `.env.example` in the code
