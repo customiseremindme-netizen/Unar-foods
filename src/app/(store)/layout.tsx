@@ -106,7 +106,6 @@ export default async function StoreLayout({ children }: { children: React.ReactN
               phone: settings.store.phone,
               whatsapp: settings.social.whatsapp_number,
               addressLines: settings.store.address_lines,
-              fssai: settings.store.fssai_license,
               shopLinks: settings.navigation.footer_shop,
               helpLinks: settings.navigation.footer_help.some((l) => l.href === "/wholesale")
                 ? settings.navigation.footer_help

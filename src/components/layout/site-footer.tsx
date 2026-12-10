@@ -15,7 +15,6 @@ export type FooterData = {
   phone: string;
   whatsapp: string;
   addressLines: string[];
-  fssai: string;
   shopLinks: NavLink[];
   helpLinks: NavLink[];
   policyLinks: NavLink[];
@@ -119,7 +118,6 @@ export function SiteFooter({ data }: { data: FooterData }) {
         <div className="container-site flex flex-col gap-4 py-6 text-[0.78rem] text-muted md:flex-row md:items-center md:justify-between">
           <p>
             © {year} {data.storeName}. {data.tagline}
-            {data.fssai ? <span className="ml-2">· FSSAI Lic. No. {data.fssai}</span> : null}
           </p>
           {data.policyLinks.length > 0 ? (
             <ul className="flex flex-wrap gap-x-5 gap-y-2" aria-label="Policies">
@@ -141,7 +139,7 @@ export function SiteFooter({ data }: { data: FooterData }) {
         ) : null}
         <div className="border-t border-line/70">
           <p className="container-site py-4 text-center text-[0.75rem] text-muted">
-            Website designed &amp; developed by{" "}
+            Designed by{" "}
             <a
               href="https://www.designingportal.com"
               target="_blank"

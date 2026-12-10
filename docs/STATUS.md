@@ -292,5 +292,5 @@ Fresh Raw Banana back-label text.
   the owner to confirm: dispatch in 1–2 business days, delivery usually 3–7
   business days, report problems within 48 hours, refunds started within 5–7
   business days. Not reviewed by a lawyer.
-- **Footer credit:** "Website designed & developed by Designing Portal",
+- **Footer credit:** "Designed by Designing Portal" (FSSAI number removed from the footer; still on product pages and in the Terms),
   linking to https://www.designingportal.com.
