@@ -282,3 +282,15 @@ Fresh Raw Banana back-label text.
 - Reports count revenue when payment is received (COD when marked
   collected). They are management figures, not accounting statements.
 - Only one language (English) and INR.
+
+## New on 10 December 2026
+
+- **Store policies finished:** Privacy, Shipping, Refunds & Returns and
+  Cancellation policies replace the templates (Terms were done on 3 December).
+  The update only replaces pages that still hold the template or its
+  `[PLACEHOLDERS]`; pages the owner already rewrote are kept. Choices made for
+  the owner to confirm: dispatch in 1–2 business days, delivery usually 3–7
+  business days, report problems within 48 hours, refunds started within 5–7
+  business days. Not reviewed by a lawyer.
+- **Footer credit:** "Website designed & developed by Designing Portal",
+  linking to https://www.designingportal.com.

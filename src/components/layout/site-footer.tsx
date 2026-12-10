@@ -139,6 +139,19 @@ export function SiteFooter({ data }: { data: FooterData }) {
             {data.paymentsByRazorpay ? <p>Online payments are processed securely by Razorpay.</p> : null}
           </div>
         ) : null}
+        <div className="border-t border-line/70">
+          <p className="container-site py-4 text-center text-[0.75rem] text-muted">
+            Website designed &amp; developed by{" "}
+            <a
+              href="https://www.designingportal.com"
+              target="_blank"
+              rel="noopener"
+              className="font-semibold text-forest underline-offset-4 hover:underline"
+            >
+              Designing Portal
+            </a>
+          </p>
+        </div>
       </div>
     </footer>
   );

@@ -27,9 +27,23 @@ test.describe("storefront", () => {
     expect(jsonLd.join(" ")).not.toContain("aggregateRating");
   });
 
-  test("policy pages are clearly marked for owner review", async ({ page }) => {
-    await page.goto("/policies/refund-policy");
-    await expect(page.locator("body")).toContainText(/owner review/i);
+  test("footer credits Designing Portal", async ({ page }) => {
+    await page.goto("/");
+    const credit = page.locator("footer").getByRole("link", { name: "Designing Portal" });
+    await expect(credit).toHaveAttribute("href", "https://www.designingportal.com");
+  });
+
+  test("store policies are complete, not templates", async ({ page }) => {
+    for (const [slug, text] of [
+      ["refund-policy", "within 48 hours of delivery"],
+      ["shipping-policy", "1–2 business days"],
+      ["cancellation-policy", "free of charge until it is dispatched"],
+      ["privacy-policy", "Grievance Officer"],
+    ]) {
+      await page.goto(`/policies/${slug}`);
+      await expect(page.locator("main")).toContainText(text);
+      await expect(page.locator("main")).not.toContainText(/template|owner review|\[NUMBER\]/i);
+    }
   });
 
   test("unknown pages return 404", async ({ page }) => {
