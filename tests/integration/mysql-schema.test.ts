@@ -7,7 +7,7 @@
 import mysql, { type Pool, type RowDataPacket } from "mysql2/promise";
 import { afterAll, beforeAll, describe, expect, it } from "vitest";
 import { installSchema } from "@/lib/db/install";
-import { OLD_POLICY_TEMPLATES, OLD_TERMS_TEMPLATE } from "@/lib/db/data-migrations";
+import { OLD_POLICY_TEMPLATES, OLD_TERMS_TEMPLATE, REFUND_POLICY_V1 } from "@/lib/db/data-migrations";
 import { POLICIES_MD } from "@/lib/db/data/policies";
 import { TERMS_MD } from "@/lib/db/data/terms";
 import { TABLES } from "@/lib/db/schema";
@@ -106,14 +106,15 @@ describe.skipIf(!url)("automatic database setup", () => {
     await pool.query("UPDATE cms_pages SET body_md = ?, requires_owner_review = 1 WHERE slug = 'terms' AND state = 'published'", [OLD_TERMS_TEMPLATE]);
     await pool.query("UPDATE cms_pages SET body_md = 'Owner terms', requires_owner_review = 1 WHERE slug = 'terms' AND state = 'draft'");
     // Policies: refund still the template; shipping half-filled (placeholders left); privacy rewritten by the owner.
-    await pool.query("UPDATE cms_pages SET body_md = ? WHERE slug = 'refund-policy'", [OLD_POLICY_TEMPLATES["refund-policy"]]);
+    await pool.query("UPDATE cms_pages SET body_md = ? WHERE slug = 'refund-policy' AND state = 'published'", [OLD_POLICY_TEMPLATES["refund-policy"]]);
+    await pool.query("UPDATE cms_pages SET body_md = ? WHERE slug = 'refund-policy' AND state = 'draft'", [REFUND_POLICY_V1]);
     await pool.query("UPDATE cms_pages SET body_md = 'Dispatch in [NUMBER] days' WHERE slug = 'shipping-policy'");
     await pool.query("UPDATE cms_pages SET body_md = 'Owner privacy' WHERE slug = 'privacy-policy'");
     await pool.query("DELETE FROM schema_meta WHERE `key` LIKE 'data_migration:%'");
     const [before] = await pool.query<RowDataPacket[]>("SELECT COUNT(*) AS n FROM products");
 
     const results = await Promise.all([installSchema(pool), installSchema(pool)]);
-    expect(results.flatMap((r) => r.dataFixes)).toEqual(["2026-11-01-starter-products", "2026-11-01-home-sections", "2026-11-03-payment-methods", "2026-11-05-home-section-images", "2026-11-05-about-cover-and-share-card", "2026-12-03-terms-and-conditions", "2026-12-10-store-policies"]);
+    expect(results.flatMap((r) => r.dataFixes)).toEqual(["2026-11-01-starter-products", "2026-11-01-home-sections", "2026-11-03-payment-methods", "2026-11-05-home-section-images", "2026-11-05-about-cover-and-share-card", "2026-12-03-terms-and-conditions", "2026-12-10-store-policies", "2026-12-10-refund-after-check"]);
     const [story] = await pool.query<RowDataPacket[]>("SELECT state, JSON_UNQUOTE(JSON_EXTRACT(content, '$.image_url')) AS url FROM cms_sections WHERE `key` = 'story' ORDER BY state");
     expect(story.map((r) => `${r.state}:${r.url}`)).toEqual(["draft:/media/owner-photo.webp", "published:/images/site/banana-grove.webp"]);
 

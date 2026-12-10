@@ -35,7 +35,7 @@ test.describe("storefront", () => {
 
   test("store policies are complete, not templates", async ({ page }) => {
     for (const [slug, text] of [
-      ["refund-policy", "within 48 hours of delivery"],
+      ["refund-policy", "We check before we refund"],
       ["shipping-policy", "1–2 business days"],
       ["cancellation-policy", "free of charge until it is dispatched"],
       ["privacy-policy", "Grievance Officer"],
