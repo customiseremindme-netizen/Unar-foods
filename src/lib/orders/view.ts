@@ -127,7 +127,7 @@ export function orderStatusLabel(order: Pick<OrderView, "status" | "payment_stat
   if (order.status === "pending_payment") return { label: "Awaiting payment", tone: "banana" };
   if (order.status === "expired") return { label: "Expired — not paid", tone: "muted" };
   if (order.status === "payment_failed") return { label: "Payment failed", tone: "danger" };
-  if (order.status === "cancelled") return { label: "Cancelled", tone: "muted" };
+  if (order.status === "cancelled") return { label: "Cancelled", tone: "danger" };
   if (order.payment_status === "refunded") return { label: "Refunded", tone: "muted" };
   switch (order.fulfillment_status) {
     case "delivered":

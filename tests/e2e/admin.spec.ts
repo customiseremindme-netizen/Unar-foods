@@ -1,11 +1,11 @@
 import { expect, test } from "@playwright/test";
-import { addProductToCart, fillCheckout, loginAsAdmin, PRODUCT_PATH, stubRazorpayCheckout } from "./support/helpers";
+import { addProductToCart, fillCheckout, loginAsAdmin, PRODUCT_PATH, stubRazorpayCheckout, autoConfirm } from "./support/helpers";
 
 test.describe("admin dashboard", () => {
   test("price change in the dashboard appears on the product page", async ({ browser, request }) => {
     const admin = await loginAsAdmin(browser);
     const page = await admin.newPage();
-    page.on("dialog", (d) => d.accept());
+    await autoConfirm(page);
     await page.goto("/admin/products");
     await page.getByRole("link", { name: /Dry Fruits/i }).first().click();
     await page.waitForURL(/\/admin\/products\/[0-9a-f-]{36}/);
@@ -64,7 +64,7 @@ test.describe("admin dashboard", () => {
   test("homepage edits stay in draft until published", async ({ browser, request }) => {
     const admin = await loginAsAdmin(browser);
     const page = await admin.newPage();
-    page.on("dialog", (d) => d.accept());
+    await autoConfirm(page);
     await page.goto("/admin/content");
     await page.getByRole("button", { name: /^1\. Hero banner/ }).click();
     const headline = page.locator('input[id$="-headline"]').first();

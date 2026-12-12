@@ -1,6 +1,6 @@
 import { expect, test } from "@playwright/test";
 import fs from "node:fs";
-import { addProductToCart, fillCheckout, loginAsAdmin, resetRateLimits } from "./support/helpers";
+import { addProductToCart, fillCheckout, loginAsAdmin, resetRateLimits, autoConfirm } from "./support/helpers";
 
 /** Runs SQL against the LOCAL test database (demo data only). */
 async function sql(query: string, params: unknown[] = []) {
@@ -22,7 +22,7 @@ test.describe("products admin (Shopify-style)", () => {
   test("add a product on one page, find it, update its stock, then archive and delete it from the list", async ({ browser }) => {
     const admin = await loginAsAdmin(browser);
     const page = await admin.newPage();
-    page.on("dialog", (d) => d.accept());
+    await autoConfirm(page);
     const name = `Test Pouch ${Date.now()}`;
 
     await page.goto("/admin/products");

@@ -1,6 +1,7 @@
+import { WhatsappIcon } from "@/components/brand/icons";
 import Image from "next/image";
 import Link from "next/link";
-import { CheckCircle2, Clock, ExternalLink, FileText, Package, Truck } from "lucide-react";
+import { CheckCircle2, Clock, ExternalLink, FileText, Package, Truck, XCircle } from "lucide-react";
 import type { OrderView } from "@/lib/orders/view";
 import { orderStatusLabel } from "@/lib/orders/view";
 import { formatINR } from "@/lib/money";
@@ -9,6 +10,9 @@ import { Badge } from "@/components/ui/misc";
 import { RetryPayment } from "./retry-payment";
 import { UpiPay } from "./upi-pay";
 import { paymentMethodLabel } from "@/lib/orders/labels";
+
+/** Updates that mean the order or parcel stopped — shown in red. */
+const STOPPED = new Set(["cancelled", "payment_failed", "returned", "rto", "lost"]);
 
 export type UpiDetails = { link: string; qrSvg: string; upiId: string; payeeName: string };
 
@@ -48,6 +52,7 @@ export function OrderDetail({
   showRetry = true,
   upi = null,
   paymentResult = null,
+  helpWhatsapp = null,
 }: {
   order: OrderView;
   token: string | null;
@@ -55,6 +60,8 @@ export function OrderDetail({
   upi?: UpiDetails | null;
   /** Set when the customer just came back from the payment page. */
   paymentResult?: "failed" | "pending" | "success" | null;
+  /** The shop's WhatsApp number (10 digits); shows a "WhatsApp us about this order" button. */
+  helpWhatsapp?: string | null;
 }) {
   const status = orderStatusLabel(order);
   const paid = ["paid", "partially_refunded", "refunded", "cod_collected"].includes(order.payment_status);
@@ -68,6 +75,17 @@ export function OrderDetail({
         <Badge tone={status.tone}>{status.label}</Badge>
         <span className="text-[0.85rem] text-muted">Placed {formatDateTime(order.placed_at ?? order.created_at)}</span>
       </div>
+
+      {order.status === "cancelled" ? (
+        <div role="status" data-testid="order-cancelled" className="flex items-start gap-3 rounded-2xl border border-danger/30 bg-danger-soft p-5 text-danger">
+          <XCircle className="mt-0.5 size-5 shrink-0" aria-hidden="true" />
+          <div className="text-[0.9rem]">
+            <p className="font-semibold">This order was cancelled{order.cancelled_at ? ` on ${formatDateTime(order.cancelled_at)}` : ""}.</p>
+            {order.cancel_reason ? <p className="mt-1">Reason: {order.cancel_reason}</p> : null}
+            {paid ? <p className="mt-1">Any amount you paid is refunded to your original payment method; banks can take a few working days to show it.</p> : null}
+          </div>
+        </div>
+      ) : null}
 
       {order.status === "pending_payment" && order.payment_method === "upi_manual" ? (
         <div className="rounded-[1.5rem] border border-banana/40 bg-banana-soft/50 p-6">
@@ -200,7 +218,8 @@ export function OrderDetail({
           {order.shipments.map((s) => (
             <div key={s.id} className="mt-4 rounded-2xl bg-cream/60 p-4 text-[0.9rem]">
               <p className="font-semibold text-forest">
-                {s.carrier ?? "Courier"} {s.tracking_number ? `· ${s.tracking_number}` : ""} · {titleCase(s.status)}
+                {s.carrier ?? "Courier"} {s.tracking_number ? `· ${s.tracking_number}` : ""} ·{" "}
+                <span className={STOPPED.has(s.status) ? "text-danger" : undefined}>{titleCase(s.status)}</span>
               </p>
               {s.tracking_url ? (
                 <a href={s.tracking_url} target="_blank" rel="noopener noreferrer" className="mt-1 inline-flex items-center gap-1 text-forest underline">
@@ -211,7 +230,7 @@ export function OrderDetail({
                 <ol className="mt-3 space-y-2 border-l border-sage pl-4">
                   {s.shipment_events.map((e) => (
                     <li key={e.id}>
-                      <span className="font-medium">{titleCase(e.status)}</span>
+                      <span className={`font-medium${STOPPED.has(e.status) ? " text-danger" : ""}`}>{titleCase(e.status)}</span>
                       {e.description ? <span className="text-muted"> — {e.description}</span> : null}
                       {e.location ? <span className="text-muted"> ({e.location})</span> : null}
                       <span className="block text-[0.78rem] text-muted">{formatDateTime(e.occurred_at)}</span>
@@ -232,12 +251,30 @@ export function OrderDetail({
           <ol className="mt-4 space-y-4 border-l border-line pl-5">
             {order.events.map((e) => (
               <li key={e.id} className="relative text-[0.9rem]">
-                <CheckCircle2 className="absolute -left-[1.85rem] top-0.5 size-4 bg-cream text-olive" aria-hidden="true" />
-                <p>{e.message}</p>
+                {STOPPED.has(e.type) ? (
+                  <XCircle className="absolute -left-[1.85rem] top-0.5 size-4 bg-cream text-danger" aria-hidden="true" />
+                ) : (
+                  <CheckCircle2 className="absolute -left-[1.85rem] top-0.5 size-4 bg-cream text-olive" aria-hidden="true" />
+                )}
+                <p className={STOPPED.has(e.type) ? "font-semibold text-danger" : undefined}>{e.message}</p>
                 <p className="text-[0.78rem] text-muted">{formatDateTime(e.created_at)}</p>
               </li>
             ))}
           </ol>
+        </section>
+      ) : null}
+
+      {helpWhatsapp && /^[6-9]\d{9}$/.test(helpWhatsapp) ? (
+        <section className="flex flex-wrap items-center justify-between gap-3 rounded-[1.25rem] border border-line bg-paper px-5 py-4">
+          <p className="text-[0.9rem] text-forest-deep">Need help with this order?</p>
+          <a
+            href={`https://wa.me/91${helpWhatsapp}?text=${encodeURIComponent(`Hi UNAR, I need help with my order ${order.order_number}.`)}`}
+            target="_blank"
+            rel="noopener noreferrer"
+            className="inline-flex h-10 items-center gap-2 rounded-full bg-[#1f8f4e] px-5 text-[0.85rem] font-semibold text-white hover:bg-[#187a41]"
+          >
+            <WhatsappIcon className="size-4" /> WhatsApp us
+          </a>
         </section>
       ) : null}
     </div>

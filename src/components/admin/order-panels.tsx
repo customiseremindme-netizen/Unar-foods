@@ -1,5 +1,6 @@
 "use client";
 
+import { confirmDialog } from "@/components/ui/confirm-dialog";
 import { useState } from "react";
 import {
   addOrderNoteAction,
@@ -236,7 +237,7 @@ export function RefundPanel({ orderId, remainingPaise, method }: { orderId: stri
       className="space-y-3"
       onSubmit={async (e) => {
         e.preventDefault();
-        if (!window.confirm(`Refund ₹${amount}? This cannot be undone.`)) return;
+        if (!(await confirmDialog({ title: `Refund ₹${amount}?`, message: "The money goes back to the customer. This cannot be undone.", confirmLabel: "Issue refund" }))) return;
         await run(() => refundOrderAction({ orderId, amount, reason, restock }));
       }}
     >
@@ -273,7 +274,7 @@ export function CancelPanel({ orderId, paidOnline, canRefund }: { orderId: strin
       className="space-y-3"
       onSubmit={async (e) => {
         e.preventDefault();
-        if (!window.confirm("Cancel this order? The customer will be notified.")) return;
+        if (!(await confirmDialog({ title: "Cancel this order?", message: "The customer will be notified by email. This cannot be undone.", confirmLabel: "Cancel order", cancelLabel: "Keep order" }))) return;
         await run(() => cancelOrderAction({ orderId, reason, restock, refund }));
       }}
     >
@@ -351,7 +352,7 @@ export function UpiConfirmPanel({ orderId, totalLabel, upiId, reference }: { ord
       className="space-y-3 rounded-2xl border border-banana/50 bg-banana-soft/40 p-4"
       onSubmit={async (e) => {
         e.preventDefault();
-        if (!window.confirm(`Confirm that ${totalLabel} has arrived in your UPI account (${upiId || "your UPI ID"}) with reference ${ref}?`)) return;
+        if (!(await confirmDialog({ title: "Payment received?", message: `Confirm that ${totalLabel} has arrived in your UPI account (${upiId || "your UPI ID"}) with reference ${ref}?`, confirmLabel: "Yes, mark as paid", tone: "default" }))) return;
         await run(() => confirmUpiPaymentAction(orderId, ref));
       }}
     >

@@ -1,5 +1,5 @@
 import { expect, test, type Page } from "@playwright/test";
-import { addProductToCart, fillCheckout, loginAsAdmin, priceOf, resetRateLimits } from "./support/helpers";
+import { addProductToCart, fillCheckout, loginAsAdmin, priceOf, resetRateLimits, autoConfirm } from "./support/helpers";
 
 /**
  * The 22 acceptance scenarios from the owner's brief (docs/UPGRADE_BRIEF.md,
@@ -224,7 +224,13 @@ test.describe("brief scenarios — storefront", () => {
     // A mistake keeps what was typed.
     await expect(page.getByText(/valid email/i)).toBeVisible();
     await expect(page.locator("#message")).toHaveValue(`Hello from the test ${stamp}, about an order.`);
+    // The mobile number is required.
+    await expect(page.getByText(/Enter your mobile number/i)).toBeVisible();
     await page.fill("#contact-email", `contact+${stamp}@example.com`);
+    await page.fill("#contact-phone", "98765");
+    await page.getByRole("button", { name: "Send message" }).click();
+    await expect(page.getByText(/valid 10-digit Indian mobile/i)).toBeVisible();
+    await page.fill("#contact-phone", "98765 43210");
     await page.getByRole("button", { name: "Send message" }).click();
     await expect(page.getByText(/received your message/i)).toBeVisible();
 
@@ -451,7 +457,7 @@ test.describe("brief scenarios — admin", () => {
   test("16. admin can upload and reorder product images", async ({ browser }) => {
     const admin = await loginAsAdmin(browser);
     const page = await admin.newPage();
-    page.on("dialog", (d) => d.accept());
+    await autoConfirm(page);
     await page.goto("/admin/products");
     await page.getByRole("link", { name: /Fresh Raw Banana/i }).first().click();
     await page.waitForURL(/\/admin\/products\/[0-9a-f-]{36}/);

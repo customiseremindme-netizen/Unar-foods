@@ -5,6 +5,28 @@ was run for real — in a browser against a local MySQL/MariaDB database, or
 by the automated tests in `tests/` — not just written. The live Hostinger
 site itself could not be opened or tested from the development session.
 
+## New on 12 December 2026 (all tested locally)
+- **Guest orders join the account:** orders placed without signing in now
+  appear under My Account → Orders once the customer signs in with the same
+  **confirmed** email (or a mobile number verified by code). Orders that
+  already belong to another account are never moved.
+- **In-site confirm popups:** every "Are you sure?" (cancel order, refund,
+  delete, remove address…) now uses the site's own popup instead of the
+  browser's grey box.
+- **WhatsApp templates:** "Message on WhatsApp" on each admin order opens
+  ready-written messages (order confirmed, confirm COD, payment reminder,
+  payment received, packed, shipped + tracking, out for delivery, delayed,
+  delivered, confirm address, cancelled, refund issued). Staff can edit the
+  text, then WhatsApp opens with it filled in. Also on Messages, Wholesale
+  enquiries and customer pages; customers get a "WhatsApp us" button on
+  their order page.
+- **Cancelled orders in red** on the customer's order and tracking pages.
+- **Checkout +/-:** quantities can be changed or items removed on the
+  checkout page; prices, stock and totals are re-checked on the server.
+- **Invoice on phones:** unit price / HSN / GST move under each item so
+  columns no longer overlap; the PDF and printed layout are unchanged.
+- **Contact form:** mobile number is now required (10-digit Indian mobile).
+
 ## New on 3 December 2026 (all tested locally)
 - **Domain:** the shop runs on **unarfoods.com** (checked live: database,
   email and Google sign-in OK). Visits to www.unarfoods.com or the old

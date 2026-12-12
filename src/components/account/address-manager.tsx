@@ -1,5 +1,6 @@
 "use client";
 
+import { confirmDialog } from "@/components/ui/confirm-dialog";
 import { useActionState, useState } from "react";
 import { deleteAddressAction, saveAddressAction, setDefaultAddressAction } from "@/app/actions/account";
 import type { FormState } from "@/app/actions/engagement";
@@ -134,8 +135,14 @@ export function AddressManager({ addresses }: { addresses: Address[] }) {
                 ) : null}
                 <form
                   action={deleteAddressAction}
-                  onSubmit={(e) => {
-                    if (!window.confirm("Delete this address?")) e.preventDefault();
+                  onSubmit={async (e) => {
+                    const form = e.currentTarget;
+                    if (form.dataset.confirmed) return;
+                    e.preventDefault();
+                    if (await confirmDialog({ title: "Delete this address?", message: "It will be removed from your saved addresses.", confirmLabel: "Delete address" })) {
+                      form.dataset.confirmed = "1";
+                      form.requestSubmit();
+                    }
                   }}
                 >
                   <input type="hidden" name="id" value={a.id} />

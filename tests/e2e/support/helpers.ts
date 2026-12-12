@@ -100,3 +100,11 @@ export async function resetRateLimits() {
     await db.end();
   }
 }
+
+/** Clicks the confirm button of the website's own "Are you sure?" box whenever it opens. */
+export async function autoConfirm(page: import("@playwright/test").Page) {
+  const box = page.locator("dialog[open]:has(#confirm-title)");
+  await page.addLocatorHandler(box, async () => {
+    await box.locator("button").last().click();
+  }, { noWaitAfter: true });
+}

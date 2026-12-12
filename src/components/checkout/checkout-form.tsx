@@ -4,7 +4,7 @@ import Image from "next/image";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useEffect, useMemo, useState, useTransition, type ChangeEvent, type FormEvent, type ReactNode } from "react";
-import { CreditCard, Lock, QrCode, Smartphone, Tag, Truck, Wallet } from "lucide-react";
+import { CreditCard, Lock, QrCode, Smartphone, Tag, Trash2, Truck, Wallet } from "lucide-react";
 import type { PaymentMethod } from "@/lib/commerce/types";
 import {
   cancelPendingOrderAction,
@@ -16,6 +16,7 @@ import {
 } from "@/app/actions/checkout";
 import { useCart } from "@/components/cart/cart-context";
 import { Button } from "@/components/ui/button";
+import { QuantityStepper } from "@/components/ui/quantity";
 import { Checkbox, Field, FormMessage, Input, Select, Textarea } from "@/components/ui/field";
 import { INDIAN_STATES } from "@/lib/validation/common";
 import { formatINR } from "@/lib/money";
@@ -199,7 +200,7 @@ export function CheckoutForm({
   pricesIncludeTax: boolean;
 }) {
   const router = useRouter();
-  const { state: cartState, refresh } = useCart();
+  const { state: cartState, refresh, update: updateLine, pending: cartPending } = useCart();
   const defaultAddress = savedAddresses.find((a) => a.is_default) ?? savedAddresses[0];
 
   const [email, setEmail] = useState(initialEmail);
@@ -582,22 +583,51 @@ export function CheckoutForm({
           </h2>
           <ul className="mt-5 divide-y divide-line">
             {lines.map((line) => (
-              <li key={line.variantId} className="flex items-center gap-4 py-4">
+              <li key={line.variantId} className="flex items-start gap-4 py-4">
                 <span className="relative size-16 shrink-0 overflow-hidden rounded-xl bg-cream-deep">
                   {line.imageUrl ? <Image src={line.imageUrl} alt="" fill sizes="64px" className="object-cover" /> : null}
-                  <span className="absolute -right-1 -top-1 grid size-5 place-items-center rounded-full bg-forest text-[0.65rem] font-bold text-cream">
-                    {line.quantity}
-                  </span>
                 </span>
                 <span className="min-w-0 flex-1 text-[0.88rem]">
-                  <span className="block font-semibold text-forest">{line.shortTitle}</span>
-                  <span className="text-muted">{line.variantTitle}</span>
+                  <span className="flex items-start justify-between gap-3">
+                    <span className="min-w-0">
+                      <span className="block font-semibold text-forest">{line.shortTitle}</span>
+                      <span className="text-muted">{line.variantTitle}</span>
+                    </span>
+                    <span className="text-[0.9rem] font-semibold tabular-nums">{formatINR(line.lineTotalPaise)}</span>
+                  </span>
                   {line.problem ? <span className="block text-danger">{line.problem}</span> : null}
+                  <span className="mt-2 flex items-center justify-between gap-2">
+                    <QuantityStepper
+                      size="sm"
+                      value={line.quantity}
+                      min={1}
+                      max={Math.max(line.maxQuantity, 1)}
+                      disabled={cartPending || submitting || !line.available || line.maxQuantity === 0}
+                      onChange={(q) => void updateLine(line.variantId, q)}
+                      label={`Quantity of ${line.shortTitle}`}
+                    />
+                    <button
+                      type="button"
+                      onClick={() => void updateLine(line.variantId, 0)}
+                      disabled={cartPending || submitting}
+                      className="inline-flex items-center gap-1 rounded-full px-2 py-1 text-[0.78rem] text-muted hover:text-danger disabled:opacity-40"
+                      aria-label={`Remove ${line.shortTitle}`}
+                    >
+                      <Trash2 className="size-3.5" aria-hidden="true" /> Remove
+                    </button>
+                  </span>
                 </span>
-                <span className="text-[0.9rem] font-semibold tabular-nums">{formatINR(line.lineTotalPaise)}</span>
               </li>
             ))}
           </ul>
+          {cartState && lines.length === 0 ? (
+            <p className="mt-4 rounded-xl bg-cream px-4 py-3 text-[0.88rem] text-forest-deep">
+              Your cart is empty.{" "}
+              <Link href="/shop" className="font-semibold text-forest underline">
+                Continue shopping
+              </Link>
+            </p>
+          ) : null}
           <div className="mt-4">
             <CouponBox />
           </div>

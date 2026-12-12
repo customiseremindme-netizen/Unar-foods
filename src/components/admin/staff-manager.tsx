@@ -1,5 +1,6 @@
 "use client";
 
+import { confirmDialog } from "@/components/ui/confirm-dialog";
 import { useState } from "react";
 import { addStaffAction, changeStaffRoleAction, removeStaffAction } from "@/app/admin/_actions/settings";
 import { ROLE_LABELS, STAFF_ROLES, type StaffRole } from "@/lib/auth/permissions";
@@ -35,7 +36,7 @@ export function StaffRow({ userId, name, email, role, since, isSelf }: { userId:
             disabled={pending}
             onChange={async (e) => {
               const next = e.target.value;
-              if (!window.confirm(`Change ${name}'s role to ${ROLE_LABELS[next as StaffRole]}?`)) return;
+              if (!(await confirmDialog({ title: "Change role?", message: `Change ${name}'s role to ${ROLE_LABELS[next as StaffRole]}?`, confirmLabel: "Change role", tone: "default" }))) return;
               const r = await run(() => changeStaffRoleAction(userId, next));
               if (r.ok) setValue(next);
             }}

@@ -1,5 +1,6 @@
 "use client";
 
+import { confirmDialog } from "@/components/ui/confirm-dialog";
 import { useRouter } from "next/navigation";
 import { useState } from "react";
 import { ExternalLink } from "lucide-react";
@@ -180,7 +181,7 @@ export function PageEditor({ initial, isLive, isOwner }: { initial: EditorPage; 
                   variant="secondary"
                   disabled={pending}
                   onClick={async () => {
-                    if (window.confirm("Hide this page from the website?")) await run(() => unpublishPageAction(p.group_id!));
+                    if (await confirmDialog({ title: "Hide this page?", message: "Visitors will no longer see it on the website.", confirmLabel: "Hide page" })) await run(() => unpublishPageAction(p.group_id!));
                   }}
                 >
                   Unpublish
@@ -194,7 +195,7 @@ export function PageEditor({ initial, isLive, isOwner }: { initial: EditorPage; 
                   className="text-danger"
                   disabled={pending}
                   onClick={async () => {
-                    if (!window.confirm("Delete this page permanently?")) return;
+                    if (!(await confirmDialog({ title: "Delete this page?", message: "It will be deleted permanently.", confirmLabel: "Delete page" }))) return;
                     const r = await run(() => deletePageAction(p.group_id!), { refresh: false });
                     if (r.ok) router.push(p.kind === "post" ? "/admin/content/posts" : "/admin/content/pages");
                   }}

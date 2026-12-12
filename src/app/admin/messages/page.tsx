@@ -1,3 +1,7 @@
+import { WhatsAppComposer } from "@/components/admin/whatsapp-composer";
+import { contactWhatsAppTemplates } from "@/lib/whatsapp-templates";
+import { whatsappNumber } from "@/lib/notifications/whatsapp";
+import { getAllSettings } from "@/lib/settings";
 import Link from "next/link";
 import { requireStaffPage } from "@/lib/auth/session";
 import { getUserDb } from "@/lib/db/client";
@@ -11,6 +15,7 @@ const PAGE_SIZE = 20;
 
 export default async function MessagesPage({ searchParams }: { searchParams: Promise<{ status?: string; page?: string; open?: string }> }) {
   await requireStaffPage("customers.read");
+  const storeName = (await getAllSettings()).store.name;
   const params = await searchParams;
   const status = ["new", "read", "archived"].includes(params.status ?? "") ? params.status! : "inbox";
   const page = Math.max(1, Number(params.page) || 1);
@@ -67,6 +72,17 @@ export default async function MessagesPage({ searchParams }: { searchParams: Pro
                         <a href={`tel:+91${m.phone}`} className="text-forest underline">
                           {m.phone}
                         </a>
+                        {whatsappNumber(m.phone) ? (
+                          <>
+                            {" · "}
+                            <WhatsAppComposer
+                              variant="link"
+                              to={whatsappNumber(m.phone)!}
+                              defaultTemplate="received"
+                              templates={contactWhatsAppTemplates({ name: m.name, subject: m.subject, storeName, kind: "message" })}
+                            />
+                          </>
+                        ) : null}
                       </>
                     ) : null}
                     {" · "}

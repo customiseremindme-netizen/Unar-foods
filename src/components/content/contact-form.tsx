@@ -28,8 +28,8 @@ export function ContactForm() {
       <Field label="Email" htmlFor="contact-email" required error={e.email}>
         <Input id="contact-email" name="email" defaultValue={v.email} type="email" autoComplete="email" aria-invalid={!!e.email} />
       </Field>
-      <Field label="Phone (optional)" htmlFor="contact-phone" error={e.phone}>
-        <Input id="contact-phone" name="phone" defaultValue={v.phone} inputMode="tel" autoComplete="tel" />
+      <Field label="Mobile number" htmlFor="contact-phone" required error={e.phone}>
+        <Input id="contact-phone" name="phone" defaultValue={v.phone} inputMode="tel" autoComplete="tel" required placeholder="10-digit mobile number" />
       </Field>
       <Field label="Subject (optional)" htmlFor="subject" error={e.subject}>
         <Input id="subject" name="subject" defaultValue={v.subject} maxLength={160} />

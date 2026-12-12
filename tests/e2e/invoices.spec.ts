@@ -1,5 +1,5 @@
 import { expect, test } from "@playwright/test";
-import { addProductToCart, fillCheckout, loginAsAdmin, setPaymentMode, stubRazorpayCheckout } from "./support/helpers";
+import { addProductToCart, fillCheckout, loginAsAdmin, setPaymentMode, stubRazorpayCheckout, autoConfirm } from "./support/helpers";
 
 /**
  * Invoices are emailed automatically as a PDF once money is received.
@@ -65,7 +65,7 @@ test.describe("invoices", () => {
 
     const admin = await loginAsAdmin(browser);
     const ap = await admin.newPage();
-    ap.on("dialog", (d) => d.accept());
+    await autoConfirm(ap);
     await ap.goto("/admin/orders");
     await ap.getByRole("link", { name: orderNumber }).first().click();
     await ap.getByRole("button", { name: "Mark COD payment collected" }).click();

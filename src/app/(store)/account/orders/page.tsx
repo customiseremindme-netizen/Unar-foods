@@ -1,4 +1,5 @@
 import { requireUser } from "@/lib/auth/session";
+import { claimGuestOrders } from "@/lib/orders/claim";
 import { getUserDb } from "@/lib/db/client";
 import { OrderList, type OrderListItem } from "@/components/account/order-list";
 import { EmptyState } from "@/components/ui/misc";
@@ -6,6 +7,7 @@ import { ButtonLink } from "@/components/ui/button";
 
 export default async function AccountOrdersPage() {
   const user = await requireUser("/account/orders");
+  await claimGuestOrders(user.id);
   const db = await getUserDb();
   const { data: orders } = await db!
     .from("orders")

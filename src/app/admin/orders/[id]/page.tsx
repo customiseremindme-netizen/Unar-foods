@@ -22,7 +22,9 @@ import {
 } from "@/components/admin/order-panels";
 import { paymentMethodLabel } from "@/lib/orders/labels";
 import { whatsappNumber } from "@/lib/notifications/whatsapp";
-import { WhatsappIcon } from "@/components/brand/icons";
+import { WhatsAppComposer } from "@/components/admin/whatsapp-composer";
+import { orderWhatsAppTemplates } from "@/lib/whatsapp-templates";
+import { getRequestSiteUrl } from "@/lib/site-url";
 import { getAllSettings } from "@/lib/settings";
 
 export const metadata = { title: "Order" };
@@ -47,11 +49,6 @@ export default async function AdminOrderPage({ params }: { params: Promise<{ id:
   if (!order) notFound();
 
   const canWrite = access.permissions.has("orders.write");
-  // Opens WhatsApp (app or web) with a ready-written message to the customer — no setup needed.
-  const waTo = whatsappNumber(order.phone);
-  const waLink = waTo
-    ? `https://wa.me/${waTo}?text=${encodeURIComponent(`Hi ${String(order.customer_name).split(" ")[0]}, this is UNAR about your order ${order.order_number}. `)}`
-    : null;
   const allSettings = await getAllSettings();
   const upiId = order.payment_method === "upi_manual" ? allSettings.checkout.upi_id : "";
   const couriers = allSettings.shipping.couriers.filter((c) => c.active).map((c) => ({ name: c.name, tracking_url: c.tracking_url }));
@@ -64,6 +61,24 @@ export default async function AdminOrderPage({ params }: { params: Promise<{ id:
   const remaining = order.total_paise - order.refunded_paise;
   const events = [...(order.order_events ?? [])].sort((a, b) => b.created_at.localeCompare(a.created_at));
   const shiprocket = isShiprocketConfigured();
+  // WhatsApp (app or web) opens with a ready-written message — no setup needed.
+  const waTo = whatsappNumber(order.phone);
+  const latestShipment = [...(order.shipments ?? [])].sort((a, b) => b.created_at.localeCompare(a.created_at))[0];
+  const waTemplates = waTo
+    ? orderWhatsAppTemplates({ order, shipment: latestShipment, siteUrl: await getRequestSiteUrl(), storeName: allSettings.store.name, upiId })
+    : [];
+  const waDefault =
+    order.status === "cancelled"
+      ? "cancelled"
+      : order.fulfillment_status === "delivered"
+        ? "delivered"
+        : order.fulfillment_status === "shipped"
+          ? "shipped"
+          : order.fulfillment_status === "packed"
+            ? "packed"
+            : order.payment_method === "cod" && order.fulfillment_status === "unfulfilled"
+              ? "cod_confirm"
+              : "confirmed";
 
   return (
     <div className="space-y-6">
@@ -81,11 +96,7 @@ export default async function AdminOrderPage({ params }: { params: Promise<{ id:
             <Link href={`/admin/orders/${order.id}/packing-slip`} target="_blank" className="inline-flex h-10 items-center gap-2 rounded-full border border-line bg-paper px-4 text-[0.85rem] font-semibold text-forest hover:border-forest">
               <Printer className="size-4" aria-hidden="true" /> Packing slip
             </Link>
-            {waLink ? (
-              <a href={waLink} target="_blank" rel="noopener noreferrer" className="inline-flex h-10 items-center gap-2 rounded-full border border-line bg-paper px-4 text-[0.85rem] font-semibold text-forest hover:border-forest">
-                <WhatsappIcon className="size-4" /> Message on WhatsApp
-              </a>
-            ) : null}
+            {waTo ? <WhatsAppComposer to={waTo} templates={waTemplates} defaultTemplate={waDefault} label="Message on WhatsApp" /> : null}
             {paid || order.payment_status === "refunded" ? (
               <Link href={`/invoice/${order.order_number}`} target="_blank" className="inline-flex h-10 items-center gap-2 rounded-full border border-line bg-paper px-4 text-[0.85rem] font-semibold text-forest hover:border-forest">
                 <FileText className="size-4" aria-hidden="true" /> Invoice

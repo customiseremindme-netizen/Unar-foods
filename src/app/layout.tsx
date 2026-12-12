@@ -3,6 +3,7 @@ import { Fraunces, Great_Vibes, Montserrat } from "next/font/google";
 import { getPublicSettings } from "@/lib/settings";
 import { getRequestSiteUrl } from "@/lib/site-url";
 import "./globals.css";
+import { ConfirmHost } from "@/components/ui/confirm-dialog";
 
 /** Pages read the live database, so they are rendered when visitors open them (not while building). */
 export const dynamic = "force-dynamic";
@@ -57,7 +58,10 @@ export const viewport: Viewport = {
 export default function RootLayout({ children }: { children: React.ReactNode }) {
   return (
     <html lang="en-IN" data-scroll-behavior="smooth" className={`${fraunces.variable} ${montserrat.variable} ${greatVibes.variable}`}>
-      <body className="min-h-dvh">{children}</body>
+      <body className="min-h-dvh">
+        {children}
+        <ConfirmHost />
+      </body>
     </html>
   );
 }

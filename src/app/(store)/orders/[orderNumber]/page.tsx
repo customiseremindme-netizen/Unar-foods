@@ -1,3 +1,4 @@
+import { shopWhatsapp } from "@/lib/settings/whatsapp";
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 import { CheckCircle2 } from "lucide-react";
@@ -48,6 +49,7 @@ export default async function OrderPage({
         order={order}
         token={token ?? null}
         upi={upi}
+        helpWhatsapp={await shopWhatsapp()}
         paymentResult={payment === "failed" || payment === "pending" || payment === "success" ? payment : null}
       />
       <div className="mt-12 flex flex-wrap gap-3">

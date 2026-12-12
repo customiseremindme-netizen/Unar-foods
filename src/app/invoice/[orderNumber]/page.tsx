@@ -40,7 +40,7 @@ export default async function InvoicePage({
 
   return (
     <div className="min-h-dvh bg-cream-deep/40 py-8 print:bg-white print:py-0">
-      <div className="no-print mx-auto mb-4 flex max-w-3xl justify-end gap-3 px-4">
+      <div className="no-print mx-auto mb-4 flex max-w-3xl flex-wrap justify-end gap-3 px-4">
         <a
           href={`/invoice/${encodeURIComponent(order.order_number)}/pdf${token ? `?token=${encodeURIComponent(token)}` : ""}`}
           className="inline-flex h-10 items-center rounded-full border border-line bg-paper px-4 text-[0.85rem] font-semibold text-forest hover:border-forest"
@@ -49,7 +49,7 @@ export default async function InvoicePage({
         </a>
         <PrintButton />
       </div>
-      <main className="mx-auto max-w-3xl bg-white p-8 text-[0.85rem] leading-relaxed text-graphite shadow-soft print:max-w-none print:p-0 print:shadow-none sm:p-12">
+      <main className="mx-auto max-w-3xl bg-white p-5 text-[0.85rem] leading-relaxed text-graphite shadow-soft print:max-w-none print:p-0 print:shadow-none sm:p-12">
         <header className="flex flex-wrap items-start justify-between gap-6 border-b border-line pb-6">
           <div className="w-44">
             <Image src={brand.logo_url} alt={brand.logo_alt} width={brand.logo_width} height={brand.logo_height} className="h-auto w-full" priority />
@@ -106,11 +106,11 @@ export default async function InvoicePage({
           <thead>
             <tr className="border-b border-graphite/30 text-left text-[0.72rem] uppercase tracking-[0.1em]">
               <th className="py-2">Item</th>
-              {isTaxInvoice ? <th className="py-2">HSN</th> : null}
-              <th className="py-2 text-right">Qty</th>
-              <th className="py-2 text-right">Unit price</th>
-              {isTaxInvoice ? <th className="py-2 text-right">GST %</th> : null}
-              <th className="py-2 text-right">Amount</th>
+              {isTaxInvoice ? <th className="hidden sm:table-cell print:table-cell py-2">HSN</th> : null}
+              <th className="py-2 pl-3 text-right">Qty</th>
+              <th className="hidden sm:table-cell print:table-cell py-2 text-right">Unit price</th>
+              {isTaxInvoice ? <th className="hidden sm:table-cell print:table-cell py-2 text-right">GST %</th> : null}
+              <th className="py-2 pl-3 text-right">Amount</th>
             </tr>
           </thead>
           <tbody>
@@ -120,19 +120,23 @@ export default async function InvoicePage({
                   {item.title}
                   {item.variant_title ? <span className="text-muted"> ({item.variant_title})</span> : null}
                   {item.sku ? <span className="block text-[0.72rem] text-muted">SKU {item.sku}</span> : null}
+                  <span className="block text-[0.78rem] text-muted tabular-nums sm:hidden print:hidden">
+                    {item.quantity} × {formatINRFixed(item.unit_price_paise)}
+                    {isTaxInvoice ? ` · HSN ${item.hsn_code ?? "—"} · GST ${item.gst_rate ?? "—"}%` : ""}
+                  </span>
                 </td>
-                {isTaxInvoice ? <td className="py-2.5">{item.hsn_code ?? "—"}</td> : null}
-                <td className="py-2.5 text-right">{item.quantity}</td>
-                <td className="py-2.5 text-right tabular-nums">{formatINRFixed(item.unit_price_paise)}</td>
-                {isTaxInvoice ? <td className="py-2.5 text-right">{item.gst_rate ?? "—"}</td> : null}
-                <td className="py-2.5 text-right tabular-nums">{formatINRFixed(item.line_total_paise)}</td>
+                {isTaxInvoice ? <td className="hidden sm:table-cell print:table-cell py-2.5">{item.hsn_code ?? "—"}</td> : null}
+                <td className="py-2.5 pl-3 text-right align-top">{item.quantity}</td>
+                <td className="hidden sm:table-cell print:table-cell py-2.5 pl-3 text-right tabular-nums">{formatINRFixed(item.unit_price_paise)}</td>
+                {isTaxInvoice ? <td className="hidden sm:table-cell print:table-cell py-2.5 pl-3 text-right">{item.gst_rate ?? "—"}</td> : null}
+                <td className="whitespace-nowrap py-2.5 pl-3 text-right align-top tabular-nums">{formatINRFixed(item.line_total_paise)}</td>
               </tr>
             ))}
           </tbody>
         </table>
 
         <div className="mt-6 flex justify-end">
-          <dl className="w-full max-w-xs space-y-1.5">
+          <dl className="w-full space-y-1.5 sm:max-w-xs print:max-w-xs">
             <div className="flex justify-between">
               <dt>Subtotal</dt>
               <dd className="tabular-nums">{formatINRFixed(order.subtotal_paise)}</dd>

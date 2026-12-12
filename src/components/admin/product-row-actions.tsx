@@ -1,5 +1,6 @@
 "use client";
 
+import { confirmDialog } from "@/components/ui/confirm-dialog";
 import { useRouter } from "next/navigation";
 import { useEffect, useRef, useState } from "react";
 import { MoreHorizontal } from "lucide-react";
@@ -88,8 +89,8 @@ export function ProductRowActions({ id, slug, status }: { id: string; slug: stri
               role="menuitem"
               type="button"
               className={`${item} text-danger`}
-              onClick={() => {
-                if (window.confirm("Delete this product permanently? Past orders keep their own copy of the details.")) void act(() => deleteProductAction(id));
+              onClick={async () => {
+                if (await confirmDialog({ title: "Delete product?", message: "Delete this product permanently? Past orders keep their own copy of the details.", confirmLabel: "Delete product" })) void act(() => deleteProductAction(id));
               }}
             >
               Delete

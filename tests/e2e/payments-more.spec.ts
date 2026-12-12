@@ -1,6 +1,6 @@
 import { createHash } from "node:crypto";
 import { expect, test, type Page } from "@playwright/test";
-import { addProductToCart, loginAsAdmin, MOCK_RAZORPAY, resetRateLimits } from "./support/helpers";
+import { addProductToCart, loginAsAdmin, MOCK_RAZORPAY, resetRateLimits, autoConfirm } from "./support/helpers";
 
 /**
  * PhonePe Payment Gateway (against the local PhonePe stand-in) and
@@ -113,7 +113,7 @@ test.describe("UPI to the shop's own UPI ID", () => {
 
     const admin = await loginAsAdmin(browser);
     const ap = await admin.newPage();
-    ap.on("dialog", (d) => d.accept());
+    await autoConfirm(ap);
     await ap.goto("/admin/orders");
     await ap.getByRole("link", { name: orderNumber }).first().click();
     await expect(ap.getByText(new RegExp(`reference ${utr}`)).first()).toBeVisible();
@@ -138,7 +138,7 @@ test.describe("UPI to the shop's own UPI ID", () => {
     }
     const admin = await loginAsAdmin(browser);
     const ap = await admin.newPage();
-    ap.on("dialog", (d) => d.accept());
+    await autoConfirm(ap);
     for (const [i, orderNumber] of orders.entries()) {
       await ap.goto("/admin/orders");
       await ap.getByRole("link", { name: orderNumber }).first().click();

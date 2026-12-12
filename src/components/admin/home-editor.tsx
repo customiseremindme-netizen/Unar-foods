@@ -1,5 +1,6 @@
 "use client";
 
+import { confirmDialog } from "@/components/ui/confirm-dialog";
 import { useState } from "react";
 import { ArrowDown, ArrowUp, ChevronDown, Eye, EyeOff, Plus, Trash2 } from "lucide-react";
 import { discardHomeDraftAction, publishHomeAction, saveHomeDraftAction } from "@/app/admin/_actions/content";
@@ -100,8 +101,8 @@ export function HomeEditor({
                   </button>
                   <button
                     type="button"
-                    onClick={() => {
-                      if (window.confirm(`Remove the “${def.label}” section? (You can discard the draft to undo.)`)) setSections((list) => list.filter((_, j) => j !== i));
+                    onClick={async () => {
+                      if (await confirmDialog({ title: `Remove “${def.label}”?`, message: "You can discard the draft to undo.", confirmLabel: "Remove section" })) setSections((list) => list.filter((_, j) => j !== i));
                     }}
                     className="grid size-9 place-items-center rounded-full text-danger hover:bg-danger-soft"
                     aria-label={`Remove ${def.label}`}
@@ -153,7 +154,7 @@ export function HomeEditor({
           variant="ghost"
           disabled={pending}
           onClick={async () => {
-            if (!window.confirm("Throw away all draft changes and go back to the live homepage?")) return;
+            if (!(await confirmDialog({ title: "Discard draft?", message: "Throw away all draft changes and go back to the live homepage?", confirmLabel: "Discard changes" }))) return;
             const r = await run(() => discardHomeDraftAction());
             if (r.ok) window.location.reload();
           }}
@@ -185,7 +186,7 @@ export function HomeEditor({
           loading={pending}
           onClick={async () => {
             if (dirty && !(await saveDraft())) return;
-            if (!window.confirm("Publish the homepage? Visitors will see these changes immediately.")) return;
+            if (!(await confirmDialog({ title: "Publish the homepage?", message: "Visitors will see these changes immediately.", confirmLabel: "Publish", tone: "default" }))) return;
             await run(() => publishHomeAction());
           }}
         >

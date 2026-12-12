@@ -1,5 +1,6 @@
 "use client";
 
+import { confirmDialog } from "@/components/ui/confirm-dialog";
 import Image from "next/image";
 import { useRef, useState, type ReactNode } from "react";
 import { ArrowDown, ArrowUp, ChevronDown, ExternalLink, GripVertical, ImagePlus, Plus, Trash2, Upload } from "lucide-react";
@@ -305,7 +306,7 @@ export function ProductEditor({
                 className="text-danger"
                 loading={pending}
                 onClick={async () => {
-                  if (!window.confirm(`Delete “${initial.title}” permanently? Its reviews and stock history are deleted too. Past orders keep their own copy.`)) return;
+                  if (!(await confirmDialog({ title: "Delete product?", message: `Delete “${initial.title}” permanently? Its reviews and stock history are deleted too. Past orders keep their own copy.`, confirmLabel: "Delete product" }))) return;
                   const r = await run(() => deleteProductAction(initial.id), { refresh: false });
                   if (r.ok) router.push("/admin/products");
                 }}
@@ -565,8 +566,8 @@ function VariantsCard({
                     label={`Remove size ${i + 1}`}
                     danger
                     disabled={variants.length === 1}
-                    onClick={() => {
-                      if (window.confirm("Remove this size? If it has been ordered before, untick “Available” instead.")) onChange(variants.filter((_, j) => j !== i));
+                    onClick={async () => {
+                      if (await confirmDialog({ title: "Remove this size?", message: "If it has been ordered before, untick “Available” instead.", confirmLabel: "Remove size" })) onChange(variants.filter((_, j) => j !== i));
                     }}
                   >
                     <Trash2 className="size-4" aria-hidden="true" />

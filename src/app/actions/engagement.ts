@@ -7,7 +7,7 @@ import { getAllSettings } from "@/lib/settings";
 import { checkRateLimit } from "@/lib/security/rate-limit";
 import { getClientIp } from "@/lib/security/request";
 import { randomToken } from "@/lib/security/tokens";
-import { emailSchema, nameSchema, toFieldErrors, type FieldErrors } from "@/lib/validation/common";
+import { emailSchema, nameSchema, phoneSchema, toFieldErrors, type FieldErrors } from "@/lib/validation/common";
 import { sendEmail } from "@/lib/email/send";
 import { escapeHtml } from "@/lib/email/templates";
 import { logError } from "@/lib/monitoring";
@@ -94,13 +94,7 @@ export async function unsubscribeAction(_prev: FormState, formData: FormData): P
 const contactSchema = z.object({
   name: nameSchema,
   email: emailSchema,
-  phone: z
-    .string()
-    .trim()
-    .max(20)
-    .optional()
-    .transform((v) => v || undefined)
-    .refine((v) => !v || /^[+\d\s-]{8,20}$/.test(v), "Enter a valid phone number"),
+  phone: z.string().trim().min(1, "Enter your mobile number").max(20).pipe(phoneSchema),
   subject: z
     .string()
     .trim()

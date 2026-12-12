@@ -1,5 +1,6 @@
 "use client";
 
+import { confirmDialog } from "@/components/ui/confirm-dialog";
 import Image from "next/image";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
@@ -55,7 +56,7 @@ export function ProductsTable({ rows, canWrite }: { rows: ProductRow[]; canWrite
 
   const bulk = async (op: "published" | "draft" | "archived" | "delete") => {
     const ids = [...selected];
-    if (op === "delete" && !window.confirm(`Delete ${ids.length} product(s) permanently? Their reviews and stock history are deleted too. Past orders keep their own copy. Live products must be archived first.`)) return;
+    if (op === "delete" && !(await confirmDialog({ title: `Delete ${ids.length} product(s)?`, message: "Their reviews and stock history are deleted too. Past orders keep their own copy. Live products must be archived first.", confirmLabel: "Delete" }))) return;
     const r = await run(() => bulkProductsAction(ids, op));
     if (r.ok) setSelected(new Set());
   };

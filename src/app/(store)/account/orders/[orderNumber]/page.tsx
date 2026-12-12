@@ -1,13 +1,16 @@
+import { shopWhatsapp } from "@/lib/settings/whatsapp";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { requireUser } from "@/lib/auth/session";
+import { claimGuestOrders } from "@/lib/orders/claim";
 import { getOrderForViewer } from "@/lib/orders/view";
 import { OrderDetail } from "@/components/orders/order-detail";
 import { upiDetailsFor } from "@/lib/orders/upi-details";
 
 export default async function AccountOrderPage({ params }: { params: Promise<{ orderNumber: string }> }) {
   const { orderNumber } = await params;
-  await requireUser(`/account/orders/${orderNumber}`);
+  const user = await requireUser(`/account/orders/${orderNumber}`);
+  await claimGuestOrders(user.id);
   const order = await getOrderForViewer(decodeURIComponent(orderNumber), null);
   if (!order) notFound();
   return (
@@ -16,7 +19,7 @@ export default async function AccountOrderPage({ params }: { params: Promise<{ o
         ← All orders
       </Link>
       <h1 className="mb-8 mt-4 text-[2.2rem]">Order {order.order_number}</h1>
-      <OrderDetail order={order} token={null} upi={await upiDetailsFor(order)} />
+      <OrderDetail order={order} token={null} upi={await upiDetailsFor(order)} helpWhatsapp={await shopWhatsapp()} />
     </div>
   );
 }

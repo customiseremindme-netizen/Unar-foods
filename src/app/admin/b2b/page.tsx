@@ -1,3 +1,7 @@
+import { WhatsAppComposer } from "@/components/admin/whatsapp-composer";
+import { contactWhatsAppTemplates } from "@/lib/whatsapp-templates";
+import { whatsappNumber } from "@/lib/notifications/whatsapp";
+import { getAllSettings } from "@/lib/settings";
 import Link from "next/link";
 import { requireStaffPage } from "@/lib/auth/session";
 import { getUserDb } from "@/lib/db/client";
@@ -12,6 +16,7 @@ const PAGE_SIZE = 20;
 
 export default async function B2bPage({ searchParams }: { searchParams: Promise<{ status?: string; page?: string }> }) {
   await requireStaffPage("customers.read");
+  const storeName = (await getAllSettings()).store.name;
   const params = await searchParams;
   const status = B2B_STATUSES.some((s) => s.value === params.status) ? params.status! : "open";
   const page = Math.max(1, Number(params.page) || 1);
@@ -72,9 +77,14 @@ export default async function B2bPage({ searchParams }: { searchParams: Promise<
                           {r.phone}
                         </a>{" "}
                         ·{" "}
-                        <a href={`https://wa.me/91${r.phone}`} target="_blank" rel="noopener noreferrer" className="text-forest underline">
-                          WhatsApp
-                        </a>
+                        {whatsappNumber(r.phone) ? (
+                          <WhatsAppComposer
+                            variant="link"
+                            to={whatsappNumber(r.phone)!}
+                            defaultTemplate="received"
+                            templates={contactWhatsAppTemplates({ name: r.contact_name, company: r.business_name, storeName, kind: "wholesale" })}
+                          />
+                        ) : null}
                       </dd>
                     </div>
                     <div>

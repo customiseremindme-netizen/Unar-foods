@@ -1,5 +1,6 @@
 "use client";
 
+import { confirmDialog } from "@/components/ui/confirm-dialog";
 import { useRouter } from "next/navigation";
 import { createContext, useContext, useEffect, useState, useTransition, type ReactNode } from "react";
 import { Button, type ButtonProps } from "@/components/ui/button";
@@ -97,7 +98,7 @@ export function ActionButton({
       type="button"
       loading={pending}
       onClick={async () => {
-        if (confirm && !window.confirm(confirm)) return;
+        if (confirm && !(await confirmDialog(confirm))) return;
         await run(action, { successMessage });
       }}
       {...props}

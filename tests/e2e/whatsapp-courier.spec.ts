@@ -1,5 +1,5 @@
 import { expect, test, type Page } from "@playwright/test";
-import { addProductToCart, loginAsAdmin, MOCK_RAZORPAY, resetRateLimits } from "./support/helpers";
+import { addProductToCart, loginAsAdmin, MOCK_RAZORPAY, resetRateLimits, autoConfirm } from "./support/helpers";
 
 /**
  * WhatsApp order updates (local stand-in for Meta's WhatsApp Cloud API) and
@@ -61,7 +61,7 @@ test.describe("WhatsApp updates and courier tracking", () => {
     const orderNumber = await codOrder(page, true);
     const admin = await loginAsAdmin(browser);
     const ap = await admin.newPage();
-    ap.on("dialog", (d) => d.accept());
+    await autoConfirm(ap);
     await ap.goto("/admin/orders");
     await ap.getByRole("link", { name: orderNumber }).first().click();
     await expect(ap.getByRole("link", { name: "Message on WhatsApp" })).toHaveAttribute("href", /^https:\/\/wa\.me\/919876543210\?text=/);

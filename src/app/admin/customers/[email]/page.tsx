@@ -1,3 +1,7 @@
+import { WhatsAppComposer } from "@/components/admin/whatsapp-composer";
+import { contactWhatsAppTemplates } from "@/lib/whatsapp-templates";
+import { whatsappNumber } from "@/lib/notifications/whatsapp";
+import { getAllSettings } from "@/lib/settings";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { requireStaffPage } from "@/lib/auth/session";
@@ -13,6 +17,7 @@ export const metadata = { title: "Customer" };
 
 export default async function CustomerPage({ params }: { params: Promise<{ email: string }> }) {
   const { access } = await requireStaffPage("customers.read");
+  const storeName = (await getAllSettings()).store.name;
   const parsed = emailSchema.safeParse(decodeURIComponent((await params).email));
   if (!parsed.success) notFound();
   const email = parsed.data;
@@ -57,6 +62,9 @@ export default async function CustomerPage({ params }: { params: Promise<{ email
               <a href={`tel:+91${phone}`} className="text-forest underline">
                 +91 {phone}
               </a>
+            ) : null}
+            {whatsappNumber(phone) ? (
+              <WhatsAppComposer variant="link" to={whatsappNumber(phone)!} templates={contactWhatsAppTemplates({ name, storeName, kind: "customer" })} />
             ) : null}
           </span>
         }

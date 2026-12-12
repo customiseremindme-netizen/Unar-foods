@@ -49,7 +49,8 @@ export function TrackOrderForm({ initialOrder }: { initialOrder: string }) {
           {state.order.shipments.map((s, idx) => (
             <div key={idx} className="mt-5 rounded-2xl bg-cream/60 p-4 text-[0.9rem]">
               <p className="font-semibold text-forest">
-                {s.carrier ?? "Courier"} {s.trackingNumber ? `· ${s.trackingNumber}` : ""} · {titleCase(s.status)}
+                {s.carrier ?? "Courier"} {s.trackingNumber ? `· ${s.trackingNumber}` : ""} ·{" "}
+                <span className={["cancelled", "returned", "rto", "lost"].includes(s.status) ? "text-danger" : undefined}>{titleCase(s.status)}</span>
               </p>
               {s.trackingUrl ? (
                 <a href={s.trackingUrl} target="_blank" rel="noopener noreferrer" className="mt-1 inline-flex items-center gap-1 text-forest underline">
