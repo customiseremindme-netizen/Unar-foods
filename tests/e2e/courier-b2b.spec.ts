@@ -68,7 +68,7 @@ test.describe("courier partners, wholesale enquiries and terms", () => {
     await expect(item).toContainText("Monthly supply for two stores.");
     await expect(item).toContainText("9876543210");
     await item.locator("select").selectOption("quoted");
-    await item.locator("textarea").fill("Sent price list");
+    await item.locator("textarea[id^=b2b-notes]").fill("Sent price list");
     await item.getByRole("button", { name: "Save" }).click();
     await expect(ap.getByText("Enquiry saved.")).toBeVisible();
     await ap.goto("/admin/b2b?status=quoted");

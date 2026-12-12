@@ -64,7 +64,9 @@ test.describe("WhatsApp updates and courier tracking", () => {
     await autoConfirm(ap);
     await ap.goto("/admin/orders");
     await ap.getByRole("link", { name: orderNumber }).first().click();
-    await expect(ap.getByRole("link", { name: "Message on WhatsApp" })).toHaveAttribute("href", /^https:\/\/wa\.me\/919876543210\?text=/);
+    await ap.getByRole("button", { name: "Message on WhatsApp" }).click();
+    await expect(ap.getByRole("dialog", { name: "Send on WhatsApp" }).getByRole("link", { name: "Open WhatsApp" })).toHaveAttribute("href", /^https:\/\/wa\.me\/919876543210\?text=/);
+    await ap.keyboard.press("Escape");
     await ap.getByRole("button", { name: "Create in Shiprocket" }).click();
     await expect(ap.getByText(/Order created in Shiprocket/i)).toBeVisible();
     const state = (await (await fetch(`${MOCK_RAZORPAY}/__shiprocket_state`)).json()) as { shipments: { shipment_id: number; awb: string }[] };
