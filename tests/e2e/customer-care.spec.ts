@@ -141,6 +141,28 @@ test.describe("customer care", () => {
     await expect(page).toHaveURL(/\/checkout/);
   });
 
+  test("customers can choose the pack size, and each size has its own price", async ({ page }) => {
+    await page.goto("/shop");
+    await expect(page.getByRole("link", { name: "+ 1 more size" })).toBeVisible();
+    await page.goto("/products/banana-chewy-dry-fruits-seeds");
+    const sizes = page.getByRole("group", { name: "Choose size" });
+    await expect(sizes.getByRole("listitem")).toHaveCount(2);
+    await expect(sizes.getByRole("listitem", { name: /^100 g/ })).toHaveAttribute("aria-current", "true");
+    const price = page.locator("#product-title ~ div").first().locator("> *").first();
+    await expect(price).toContainText("₹169");
+    await expect(price).toContainText("₹199");
+    await sizes.getByRole("listitem", { name: /^200 g/ }).click();
+    await expect(page).toHaveURL(/\?size=UNAR-BC-NUTS-200/);
+    await expect(price).toContainText("₹309");
+    await expect(price).toContainText("₹399");
+    await expect(page.locator("main")).toContainText("UNAR-BC-NUTS-200");
+    await page.getByRole("button", { name: /Add to cart: /i }).first().click();
+    const drawer = page.getByRole("dialog");
+    await expect(drawer.getByText("Your cart")).toBeVisible();
+    await expect(drawer).toContainText("200 g");
+    await expect(drawer).toContainText("₹309");
+  });
+
   test.describe("guest orders", () => {
     test.skip(!mailpit, "Set E2E_MAILPIT_URL to run the email tests");
 

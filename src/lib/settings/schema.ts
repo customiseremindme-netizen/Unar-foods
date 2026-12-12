@@ -17,8 +17,8 @@ export const settingsSchemas = {
     legal_name: z.string().trim().max(160).default(""),
     tagline: z.string().trim().max(120).default("One Healthy Habit a Day"),
     email: z.union([emailSchema, z.literal("")]).default("unarfoods@gmail.com"),
-    phone: z.string().trim().max(20).default("9994657693"),
-    whatsapp: z.string().trim().max(20).default("9994657693"),
+    phone: z.string().trim().max(20).default("9080533719"),
+    whatsapp: z.string().trim().max(20).default("9080533719"),
     address_lines: z.array(z.string().trim().max(160)).max(6).default([]),
     city: z.string().trim().max(80).default(""),
     state: z.string().trim().max(80).default("Tamil Nadu"),
@@ -147,7 +147,7 @@ export const settingsSchemas = {
     whatsapp_tpl_order_cancelled: z.string().trim().max(60).regex(/^[a-z0-9_]*$/, "Use the template name exactly as in WhatsApp Manager (lowercase, digits, _)").default(""),
     /** Shop staff mobile numbers that get a WhatsApp message for every new order. */
     whatsapp_admin_numbers: z
-      .array(z.string().trim().regex(/^(\+?91[\s-]?)?[6-9]\d{9}$/, "Use a 10-digit Indian mobile number, e.g. 9994657693"))
+      .array(z.string().trim().regex(/^(\+?91[\s-]?)?[6-9]\d{9}$/, "Use a 10-digit Indian mobile number, e.g. 9080533719"))
       .max(5)
       .default([]),
     /** Approved "Authentication" template for sign-in codes; empty = mobile sign-in is off. */

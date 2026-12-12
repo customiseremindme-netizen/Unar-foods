@@ -11,6 +11,7 @@ import { ButtonLink } from "@/components/ui/button";
 import { WishlistButton } from "@/components/wishlist/wishlist";
 import { getRequestSiteUrl } from "@/lib/site-url";
 import { formatDate } from "@/lib/utils";
+import { formatINR } from "@/lib/money";
 import { Badge, Breadcrumbs, Price, Stars, VegMark } from "@/components/ui/misc";
 import { Markdown } from "@/components/ui/markdown";
 import { ProductGallery, ReviewMediaStrip } from "@/components/product/gallery";
@@ -55,8 +56,10 @@ function DetailBlock({ title, children, id }: { title: string; children: ReactNo
   );
 }
 
-export default async function ProductPage({ params }: { params: Params }) {
+export default async function ProductPage({ params, searchParams }: { params: Params; searchParams: Promise<{ size?: string | string[] }> }) {
   const { slug } = await params;
+  const sizeParam = (await searchParams).size;
+  const size = (Array.isArray(sizeParam) ? sizeParam[0] : sizeParam)?.trim().toLowerCase();
   const product = (await getProductBySlug(slug)) ?? (await getPreviewProductBySlug(slug));
   if (!product) notFound();
 
@@ -68,7 +71,8 @@ export default async function ProductPage({ params }: { params: Params }) {
     getSessionUser(),
   ]);
   const stats = reviewStats(reviews);
-  const variant = product.defaultVariant;
+  // ?size=<SKU> picks a pack size; otherwise the first size in stock.
+  const variant = (size ? product.variants.find((v) => v.sku.toLowerCase() === size) : undefined) ?? product.defaultVariant;
   const availability = variantAvailability(variant);
   const soldOut = availability === "out_of_stock" || availability === "unavailable";
   const maxQuantity = variant ? Math.min(variant.stock, settings.checkout.max_quantity_per_item) : 0;
@@ -91,7 +95,7 @@ export default async function ProductPage({ params }: { params: Params }) {
 
   return (
     <>
-      <JsonLd data={productJsonLd({ product, site, brand: settings.store.name, stats, reviews })} />
+      <JsonLd data={productJsonLd({ product, variant, site, brand: settings.store.name, stats, reviews })} />
       <JsonLd data={breadcrumbJsonLd(site, crumbs)} />
 
       <div className="container-site pb-8 pt-8 lg:pt-10">
@@ -126,6 +130,37 @@ export default async function ProductPage({ params }: { params: Params }) {
               <Badge tone="muted">Sold out</Badge>
             )}
           </div>
+          {variant && product.variants.length > 1 ? (
+            <fieldset className="mt-5">
+              <legend className="mb-2 text-[0.85rem] font-semibold text-forest">Choose size</legend>
+              <div className="flex flex-wrap gap-2" role="list">
+                {product.variants.map((v) => {
+                  const selected = v.id === variant.id;
+                  const out = v.stock <= 0;
+                  return (
+                    <Link
+                      key={v.id}
+                      role="listitem"
+                      href={`/products/${product.slug}?size=${encodeURIComponent(v.sku)}`}
+                      scroll={false}
+                      replace
+                      aria-current={selected ? "true" : undefined}
+                      aria-label={`${v.title}, ${formatINR(v.price_paise)}${out ? ", sold out" : ""}`}
+                      className={`inline-flex min-w-24 flex-col rounded-2xl border px-4 py-2.5 text-left transition-colors ${
+                        selected ? "border-forest bg-forest text-cream" : "border-line bg-paper text-forest hover:border-forest"
+                      }`}
+                    >
+                      <span className="text-[0.92rem] font-semibold">{v.title}</span>
+                      <span className={`text-[0.78rem] tabular-nums ${selected ? "text-cream/85" : "text-muted"}`}>
+                        {formatINR(v.price_paise)}
+                        {out ? " · Sold out" : ""}
+                      </span>
+                    </Link>
+                  );
+                })}
+              </div>
+            </fieldset>
+          ) : null}
           {variant ? (
             <p className="mt-2 text-[0.8rem] text-muted">
               {variant.mrp_paise === variant.price_paise ? "Price shown is the MRP · " : ""}
@@ -136,7 +171,7 @@ export default async function ProductPage({ params }: { params: Params }) {
             <dl className="mt-4 flex flex-wrap gap-x-6 gap-y-1 text-[0.85rem]">
               <div className="flex gap-1.5">
                 <dt className="text-muted">Net weight:</dt>
-                <dd className="font-semibold text-forest">{variant.weight_grams > 0 ? `${variant.weight_grams} g` : variant.title}</dd>
+                <dd className="font-semibold text-forest">{variant.title || `${variant.weight_grams} g`}</dd>
               </div>
               <div className="flex gap-1.5">
                 <dt className="text-muted">SKU:</dt>
@@ -163,7 +198,7 @@ export default async function ProductPage({ params }: { params: Params }) {
           ) : null}
 
           <div id="buy-box" className="mt-8 rounded-[1.75rem] border border-line bg-paper p-5 sm:p-6">
-            <BuyBox variantId={variant?.id ?? null} maxQuantity={maxQuantity} productName={product.title} soldOut={soldOut} />
+            <BuyBox key={variant?.id ?? "none"} variantId={variant?.id ?? null} maxQuantity={maxQuantity} productName={product.title} soldOut={soldOut} />
             <ul className="mt-5 grid gap-2.5 border-t border-line pt-5 text-[0.82rem] text-muted">
               <li className="flex items-center gap-2.5">
                 <ShieldCheck className="size-4 text-olive" aria-hidden="true" /> Secure checkout
@@ -346,6 +381,7 @@ export default async function ProductPage({ params }: { params: Params }) {
       </section>
 
       <StickyBuyBar
+        key={variant?.id ?? "none"}
         targetId="buy-box"
         variantId={variant?.id ?? null}
         soldOut={soldOut || maxQuantity < 1}

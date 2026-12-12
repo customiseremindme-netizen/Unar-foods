@@ -11,7 +11,7 @@ Tick each item as you go.
 ## 1. Business details — Dashboard → Settings → Business details
 Copied from your packaging; please confirm each one:
 - [ ] Address: *107 A2-4, Sulochana Villa, SAPS Cinema Theatre Thottam, Trichy Road, Palladam, Tiruppur – 641664*
-- [ ] Phone / WhatsApp: *9994657693*
+- [ ] Phone / WhatsApp: *9080533719*
 - [ ] Email: *unarfoods@gmail.com* (consider a domain email like orders@… from your Hostinger email)
 - [ ] FSSAI licence number: *22426493000447* (also shown in the footer)
 - [ ] Registered business name for invoices (empty — fill in)

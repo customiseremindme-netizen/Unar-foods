@@ -6,6 +6,16 @@ by the automated tests in `tests/` — not just written. The live Hostinger
 site itself could not be opened or tested from the development session.
 
 ## New on 12 December 2026 (all tested locally)
+- **Pack sizes on the website:** products with more than one size (e.g.
+  100 g and 200 g) now show a "Choose size" picker; each size has its own
+  price, MRP, stock and SKU, and the cart gets the size chosen. Shop cards
+  say "+ 1 more size". The page opens on the first size that is in stock.
+- **Prices set (one-time update on the next deploy):** Dry Fruits & Seeds
+  100 g ₹169 (MRP ₹199), 200 g ₹309 (MRP ₹399); Fresh Raw Banana 100 g ₹129
+  (MRP ₹169). Those sizes are switched on. **Stock for a new size starts at
+  0 — add stock to the 200 g size in Admin → Inventory.**
+- **Phone / WhatsApp number** changed to **90805 33719** in Settings and on
+  every policy page (one-time update on the next deploy).
 - **Guest orders join the account:** orders placed without signing in now
   appear under My Account → Orders once the customer signs in with the same
   **confirmed** email (or a mobile number verified by code). Orders that

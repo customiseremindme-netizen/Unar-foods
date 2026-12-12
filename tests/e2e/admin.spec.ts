@@ -55,9 +55,9 @@ test.describe("admin dashboard", () => {
     await expect(sp.locator("body")).toContainText("Shipping");
     await sp.getByPlaceholder("Coupon code").fill(code);
     await sp.getByRole("button", { name: "Apply" }).click();
-    // 10% of the ₹149 pack, calculated by the server.
+    // 10% of the ₹169 pack, calculated by the server.
     await expect(sp.locator("body")).toContainText(`Discount (${code})`);
-    await expect(sp.locator("body")).toContainText("₹14.90");
+    await expect(sp.locator("body")).toContainText("₹16.90");
     await shopper.close();
   });
 

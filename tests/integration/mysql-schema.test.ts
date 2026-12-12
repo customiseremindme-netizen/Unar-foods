@@ -114,7 +114,7 @@ describe.skipIf(!url)("automatic database setup", () => {
     const [before] = await pool.query<RowDataPacket[]>("SELECT COUNT(*) AS n FROM products");
 
     const results = await Promise.all([installSchema(pool), installSchema(pool)]);
-    expect(results.flatMap((r) => r.dataFixes)).toEqual(["2026-11-01-starter-products", "2026-11-01-home-sections", "2026-11-03-payment-methods", "2026-11-05-home-section-images", "2026-11-05-about-cover-and-share-card", "2026-12-03-terms-and-conditions", "2026-12-10-store-policies", "2026-12-10-refund-after-check"]);
+    expect(results.flatMap((r) => r.dataFixes)).toEqual(["2026-11-01-starter-products", "2026-11-01-home-sections", "2026-11-03-payment-methods", "2026-11-05-home-section-images", "2026-11-05-about-cover-and-share-card", "2026-12-03-terms-and-conditions", "2026-12-10-store-policies", "2026-12-10-refund-after-check", "2026-12-12-contact-number", "2026-12-12-pack-prices"]);
     const [story] = await pool.query<RowDataPacket[]>("SELECT state, JSON_UNQUOTE(JSON_EXTRACT(content, '$.image_url')) AS url FROM cms_sections WHERE `key` = 'story' ORDER BY state");
     expect(story.map((r) => `${r.state}:${r.url}`)).toEqual(["draft:/media/owner-photo.webp", "published:/images/site/banana-grove.webp"]);
 
@@ -153,6 +153,41 @@ describe.skipIf(!url)("automatic database setup", () => {
     const [after] = await pool.query<RowDataPacket[]>("SELECT status FROM products WHERE id = ?", [raw]);
     expect(after[0].status).toBe("archived");
     await pool.query("UPDATE products SET status = 'published', title = 'UNAR Dehydrated Banana Chewy — Fresh Raw Banana' WHERE id = ?", [raw]);
+  });
+
+  it("changes the shop's number and sets the owner's prices for each pack size", async () => {
+    const dry = "2b7f3a10-5c1e-4f7e-8a51-6f0d9b1c2e01";
+    const raw = "2b7f3a10-5c1e-4f7e-8a51-6f0d9b1c2e02";
+    await pool.query("UPDATE settings SET value = JSON_SET(value, '$.phone', '9994657693', '$.whatsapp', '+91 99946 57693', '$.email', 'unarfoods@gmail.com') WHERE `key` = 'store'");
+    await pool.query("UPDATE settings SET value = JSON_SET(value, '$.whatsapp_number', '9994657693') WHERE `key` = 'social'");
+    await pool.query("UPDATE cms_pages SET body_md = 'Call / WhatsApp **+91 99946 57693** or 9994657693.' WHERE slug = 'terms' AND state = 'draft'");
+    // The owner's test prices, plus a 200 g size added in the dashboard (not yet available, no weight set).
+    await pool.query("UPDATE product_variants SET mrp_paise = 100, price_paise = 100 WHERE product_id IN (?, ?)", [dry, raw]);
+    await pool.query(
+      "INSERT INTO product_variants (id, product_id, title, sku, weight_grams, mrp_paise, price_paise, stock, is_active, sort_order) VALUES (UUID(), ?, '200 gm', 'UNAR-BC-NUTS-200', 0, 100, 100, 0, 0, 1)",
+      [dry],
+    );
+    await pool.query("DELETE FROM schema_meta WHERE `key` IN ('data_migration:2026-12-12-contact-number', 'data_migration:2026-12-12-pack-prices')");
+
+    const result = await installSchema(pool);
+    expect(result.dataFixes).toEqual(["2026-12-12-contact-number", "2026-12-12-pack-prices"]);
+
+    const [settings] = await pool.query<RowDataPacket[]>("SELECT `key`, value FROM settings WHERE `key` IN ('store', 'social') ORDER BY `key`");
+    const parse = (v: unknown) => (typeof v === "string" ? JSON.parse(v) : v) as Record<string, string>;
+    expect(parse(settings[0].value).whatsapp_number).toBe("9080533719");
+    expect(parse(settings[1].value)).toMatchObject({ phone: "9080533719", whatsapp: "9080533719", email: "unarfoods@gmail.com" });
+    const [terms] = await pool.query<RowDataPacket[]>("SELECT body_md FROM cms_pages WHERE slug = 'terms' AND state = 'draft'");
+    expect(terms[0].body_md).toBe("Call / WhatsApp **+91 90805 33719** or 9080533719.");
+    const [policies] = await pool.query<RowDataPacket[]>("SELECT COUNT(*) AS n FROM cms_pages WHERE body_md LIKE '%99946%57693%' OR body_md LIKE '%9994657693%'");
+    expect(Number(policies[0].n)).toBe(0);
+
+    const [variants] = await pool.query<RowDataPacket[]>("SELECT product_id, title, mrp_paise, price_paise, is_active FROM product_variants WHERE product_id IN (?, ?) ORDER BY product_id, sort_order", [dry, raw]);
+    expect(variants.map((v) => [v.product_id === dry ? "dry" : "raw", v.title, Number(v.mrp_paise), Number(v.price_paise), Number(v.is_active)])).toEqual([
+      ["dry", "100 g", 19900, 16900, 1],
+      ["dry", "200 gm", 39900, 30900, 1],
+      ["raw", "100 g", 16900, 12900, 1],
+    ]);
+    await pool.query("DELETE FROM product_variants WHERE sku = 'UNAR-BC-NUTS-200'");
   });
 
   it("lets a database with the old payment rule accept the new payment methods", async () => {

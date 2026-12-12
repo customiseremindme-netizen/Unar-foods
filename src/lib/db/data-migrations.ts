@@ -38,6 +38,16 @@ export type DataMigration = { id: string; description: string; run: (conn: PoolC
 const DRY_FRUITS = "2b7f3a10-5c1e-4f7e-8a51-6f0d9b1c2e01";
 const FRESH_RAW = "2b7f3a10-5c1e-4f7e-8a51-6f0d9b1c2e02";
 
+const OLD_PHONE = "9994657693";
+const NEW_PHONE = "9080533719";
+
+/** [product id, pack size in grams, MRP in paise, selling price in paise] — as given by the owner on 12 Dec 2026. */
+const PACK_PRICES: [string, number, number, number][] = [
+  [DRY_FRUITS, 100, 19900, 16900],
+  [DRY_FRUITS, 200, 39900, 30900],
+  [FRESH_RAW, 100, 16900, 12900],
+];
+
 /** UPDATE one column only while it still holds the old starter value. */
 async function replaceIfUnchanged(conn: PoolConnection, table: string, id: string, column: string, from: string | null, to: string) {
   if (from === null) {
@@ -233,6 +243,44 @@ export const DATA_MIGRATIONS: DataMigration[] = [
         "UPDATE cms_pages SET body_md = ?, published_at = IF(state = 'published', UTC_TIMESTAMP(3), published_at) WHERE kind = 'policy' AND slug = 'refund-policy' AND body_md = ?",
         [POLICIES_MD["refund-policy"], REFUND_POLICY_V1],
       );
+    },
+  },
+  {
+    id: "2026-12-12-contact-number",
+    description: "Change the shop's phone / WhatsApp number from 99946 57693 to 90805 33719 in settings and on the policy pages",
+    async run(conn) {
+      const [rows] = await conn.query("SELECT `key`, value FROM settings WHERE `key` IN ('store', 'social')");
+      for (const row of rows as { key: string; value: unknown }[]) {
+        const value = (typeof row.value === "string" ? JSON.parse(row.value) : row.value) as Record<string, unknown> | null;
+        if (!value || typeof value !== "object") continue;
+        let changed = false;
+        for (const field of ["phone", "whatsapp", "whatsapp_number"]) {
+          const v = value[field];
+          if (typeof v === "string" && v.replace(/\D/g, "").replace(/^(91|0)(?=\d{10}$)/, "") === OLD_PHONE) {
+            value[field] = NEW_PHONE;
+            changed = true;
+          }
+        }
+        if (changed) await conn.query("UPDATE settings SET value = ? WHERE `key` = ?", [JSON.stringify(value), row.key]);
+      }
+      await conn.query(
+        "UPDATE cms_pages SET body_md = REPLACE(REPLACE(body_md, '99946 57693', '90805 33719'), ?, ?) WHERE body_md LIKE '%99946 57693%' OR body_md LIKE ?",
+        [OLD_PHONE, NEW_PHONE, `%${OLD_PHONE}%`],
+      );
+    },
+  },
+  {
+    id: "2026-12-12-pack-prices",
+    description: "Set the owner's prices (100 g Dry Fruits & Seeds 169/199, 200 g 309/399, 100 g Fresh Raw Banana 129/169) and make those sizes available",
+    async run(conn) {
+      // A size is matched by its shipping weight or by its name ("200 g", "200g", "200 gm"…).
+      const sizeMatch = "(weight_grams = ? OR REPLACE(LOWER(title), ' ', '') LIKE ?)";
+      for (const [productId, grams, mrp, price] of PACK_PRICES) {
+        await conn.query(
+          `UPDATE product_variants SET mrp_paise = ?, price_paise = ?, is_active = 1 WHERE product_id = ? AND ${sizeMatch}`,
+          [mrp, price, productId, grams, `${grams}g%`],
+        );
+      }
     },
   },
 ];

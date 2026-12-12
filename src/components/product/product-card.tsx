@@ -111,7 +111,14 @@ export function ProductCard({
           {variant ? (
             <div>
               <Price pricePaise={variant.price_paise} mrpPaise={variant.mrp_paise} />
-              <p className="text-[0.75rem] text-muted">{variant.title}</p>
+              <p className="text-[0.75rem] text-muted">
+                {variant.title}
+                {product.variants.length > 1 ? (
+                  <Link href={`/products/${product.slug}`} className="ml-1 font-semibold text-forest underline underline-offset-2">
+                    + {product.variants.length - 1} more size{product.variants.length > 2 ? "s" : ""}
+                  </Link>
+                ) : null}
+              </p>
             </div>
           ) : (
             <span className="text-muted">Currently unavailable</span>

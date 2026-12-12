@@ -1,5 +1,5 @@
 import type { PublicSettings } from "@/lib/settings";
-import type { Product } from "@/lib/data/catalog";
+import type { Product, ProductVariant } from "@/lib/data/catalog";
 import type { ReviewStats, PublicReview } from "@/lib/data/reviews";
 
 /** Renders structured data safely (prevents breaking out of the script tag). */
@@ -106,13 +106,27 @@ export function breadcrumbJsonLd(site: string, items: { name: string; href: stri
  */
 export function productJsonLd(input: {
   product: Product;
+  /** The size being shown (defaults to the product's default size). */
+  variant?: ProductVariant | null;
   site: string;
   brand: string;
   stats: ReviewStats | null;
   reviews: PublicReview[];
 }) {
   const { product, site } = input;
-  const variant = product.defaultVariant;
+  const variant = input.variant ?? product.defaultVariant;
+  const offerFor = (v: ProductVariant) => ({
+    "@type": "Offer",
+    url: `${site}/products/${product.slug}${product.variants.length > 1 ? `?size=${encodeURIComponent(v.sku)}` : ""}`,
+    sku: v.sku,
+    name: v.title,
+    priceCurrency: "INR",
+    price: (v.price_paise / 100).toFixed(2),
+    availability: v.stock > 0 ? "https://schema.org/InStock" : "https://schema.org/OutOfStock",
+    itemCondition: "https://schema.org/NewCondition",
+    seller: { "@type": "Organization", name: input.brand },
+    eligibleRegion: { "@type": "Country", name: "IN" },
+  });
   return {
     "@context": "https://schema.org",
     "@type": "Product",
@@ -133,20 +147,20 @@ export function productJsonLd(input: {
         .filter((n) => n.nutrient && n.per_100g)
         .map((n) => ({ "@type": "PropertyValue", name: `${n.nutrient} (per 100 g)`, value: n.per_100g })),
     ].filter(Boolean),
-    ...(variant
+    ...(product.variants.length > 1
       ? {
           offers: {
-            "@type": "Offer",
-            url: `${site}/products/${product.slug}`,
+            "@type": "AggregateOffer",
             priceCurrency: "INR",
-            price: (variant.price_paise / 100).toFixed(2),
-            availability: variant.stock > 0 ? "https://schema.org/InStock" : "https://schema.org/OutOfStock",
-            itemCondition: "https://schema.org/NewCondition",
-            seller: { "@type": "Organization", name: input.brand },
-            eligibleRegion: { "@type": "Country", name: "IN" },
+            lowPrice: (Math.min(...product.variants.map((v) => v.price_paise)) / 100).toFixed(2),
+            highPrice: (Math.max(...product.variants.map((v) => v.price_paise)) / 100).toFixed(2),
+            offerCount: product.variants.length,
+            offers: product.variants.map(offerFor),
           },
         }
-      : {}),
+      : variant
+        ? { offers: offerFor(variant) }
+        : {}),
     ...(input.stats
       ? {
           aggregateRating: {

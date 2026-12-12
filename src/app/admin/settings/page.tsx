@@ -251,7 +251,7 @@ export default async function SettingsPage() {
             label: "WhatsApp me about every new order — your mobile number(s), one per line",
             type: "lines",
             rows: 2,
-            placeholder: "9994657693",
+            placeholder: "9080533719",
             help: "Up to 5 numbers. Uses the template below. These numbers must be different from the shop's WhatsApp sending number.",
           },
           {

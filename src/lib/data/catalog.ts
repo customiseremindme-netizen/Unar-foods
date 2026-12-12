@@ -131,7 +131,8 @@ function mapProduct(row: Row): Product {
     updated_at: row.updated_at as string,
     images,
     variants,
-    defaultVariant: variants[0] ?? null,
+    // The first size that is in stock, so a sold-out size doesn't hide one that can be bought.
+    defaultVariant: variants.find((v) => v.stock > 0) ?? variants[0] ?? null,
     categories: (row.product_categories ?? [])
       .map((pc) => pc.categories)
       .filter((c): c is { slug: string; name: string; is_active: boolean } => !!c && c.is_active)

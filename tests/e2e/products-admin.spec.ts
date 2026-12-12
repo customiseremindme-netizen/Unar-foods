@@ -78,7 +78,7 @@ test.describe("products admin (Shopify-style)", () => {
     await sql("INSERT INTO coupons (id, code, discount_type, discount_value, is_active) VALUES (UUID(), ?, 'free_shipping', 0, 1)", [code]);
     await addProductToCart(page);
     await fillCheckout(page, { method: "cod" });
-    // Demo zone: ₹60, free above ₹499; one pack is ₹149 or less.
+    // Demo zone: ₹60, free above ₹499; one pack is ₹169 or less.
     await expect(page.getByText(/Add ₹[\d,]+ more for free delivery/)).toBeVisible();
     await expect(page.locator("dd", { hasText: "₹60" })).toBeVisible();
     await page.getByPlaceholder("Coupon code").fill(code);
