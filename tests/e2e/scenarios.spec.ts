@@ -182,13 +182,13 @@ test.describe("brief scenarios — storefront", () => {
 
   test("11 + 12. add to cart works and cart totals are accurate", async ({ page }) => {
     await page.goto(DRY);
-    const dryPrice = priceOf((await page.locator("#product-title ~ div").first().textContent()) ?? "");
+    const dryPrice = priceOf((await page.locator("#product-title ~ div").first().locator("> *").first().textContent()) ?? "");
     await page.getByRole("button", { name: "Increase quantity" }).first().click();
     await page.getByRole("button", { name: /Add to cart: /i }).first().click();
     await expect(page.getByRole("dialog").getByText("Your cart")).toBeVisible();
     await page.keyboard.press("Escape");
     await page.goto(RAW);
-    const rawPrice = priceOf((await page.locator("#product-title ~ div").first().textContent()) ?? "");
+    const rawPrice = priceOf((await page.locator("#product-title ~ div").first().locator("> *").first().textContent()) ?? "");
     await page.getByRole("button", { name: /Add to cart: /i }).first().click();
     await expect(page.getByRole("dialog").getByText("Your cart")).toBeVisible();
     expect(dryPrice).toBeGreaterThan(0);
