@@ -49,6 +49,47 @@ export function courierTrackingUrl(courier: Pick<Courier, "tracking_url"> | null
   return template;
 }
 
+function normaliseLink(url: string): string {
+  return url.trim().replace(/\/+$/, "").toLowerCase();
+}
+
+function escapeRegex(s: string): string {
+  return s.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
+}
+
+/**
+ * True when a saved link is simply one of the courier partners' own links
+ * (filled in automatically), not a link someone typed in by hand. Such links
+ * are worked out again from the courier and tracking number on every save, so
+ * switching the courier also switches the link.
+ */
+export function isCourierLink(url: string | null | undefined, couriers: Pick<Courier, "tracking_url">[]): boolean {
+  const saved = url?.trim() ? normaliseLink(url) : "";
+  if (!saved) return false;
+  return couriers.some((c) => {
+    const template = c.tracking_url?.trim();
+    if (!template) return false;
+    if (!template.includes("{awb}")) return normaliseLink(template) === saved;
+    const pattern = escapeRegex(normaliseLink(template)).replaceAll(escapeRegex("{awb}"), "[^/?#&]+");
+    return new RegExp(`^${pattern}$`).test(saved);
+  });
+}
+
+/**
+ * The tracking link to save for a shipment: a link typed in by hand is kept;
+ * otherwise it comes from the chosen courier partner and the tracking number.
+ */
+export function shipmentTrackingUrl(input: {
+  typedUrl: string | null | undefined;
+  carrier: string | null | undefined;
+  trackingNumber: string | null | undefined;
+  couriers: Courier[];
+}): string | null {
+  const typed = input.typedUrl?.trim() || "";
+  if (typed && !isCourierLink(typed, input.couriers)) return typed;
+  return courierTrackingUrl(findCourier(input.couriers, input.carrier), input.trackingNumber);
+}
+
 /** Finds a courier by its exact name (as saved on a shipment). */
 export function findCourier(couriers: Courier[], name: string | null | undefined): Courier | null {
   const n = name?.trim().toLowerCase();

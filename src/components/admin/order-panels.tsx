@@ -19,7 +19,7 @@ import {
 import { Button } from "@/components/ui/button";
 import { Checkbox, Input, Label, Select, Textarea } from "@/components/ui/field";
 import { paiseToRupeesInput } from "@/lib/money";
-import { courierTrackingUrl } from "@/lib/shipping/couriers";
+import { courierTrackingUrl, isCourierLink } from "@/lib/shipping/couriers";
 import { ActionButton, useAdminAction } from "./forms";
 
 const NEXT_STEPS: Record<string, { status: "processing" | "packed" | "shipped" | "delivered" | "returned"; label: string }[]> = {
@@ -89,7 +89,9 @@ export function ShipmentForm({
   const [choice, setChoice] = useState(initialCarrier && !known(initialCarrier) ? "__other" : initialCarrier);
   const [otherName, setOtherName] = useState(initialCarrier && !known(initialCarrier) ? initialCarrier : "");
   const [tracking, setTracking] = useState(shipment?.tracking_number ?? "");
-  const [url, setUrl] = useState(shipment?.tracking_url ?? "");
+  // A saved link that is just a courier partner's own link is left empty here, so it
+  // follows the courier chosen below; only a link typed in by hand is shown and kept.
+  const [url, setUrl] = useState(shipment?.tracking_url && !isCourierLink(shipment.tracking_url, couriers) ? shipment.tracking_url : "");
   const [status, setStatus] = useState(shipment?.status ?? "shipped");
   const [note, setNote] = useState("");
   const carrier = choice === "__other" ? otherName : choice;
@@ -137,7 +139,7 @@ export function ShipmentForm({
         <Input id={`awb-${sid}`} value={tracking} onChange={(e) => setTracking(e.target.value)} />
       </div>
       <div className="sm:col-span-2">
-        <Label htmlFor={`url-${sid}`}>Tracking link (optional — filled in from the courier when left empty)</Label>
+        <Label htmlFor={`url-${sid}`}>Tracking link (optional — leave empty to use the courier&apos;s link)</Label>
         <Input id={`url-${sid}`} value={url} onChange={(e) => setUrl(e.target.value)} placeholder={autoUrl ?? "https://…"} />
         {!url && autoUrl ? <p className="mt-1 text-[0.78rem] text-muted">Customers will get: {autoUrl}</p> : null}
       </div>

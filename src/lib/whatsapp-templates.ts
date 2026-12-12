@@ -41,7 +41,15 @@ export function orderWhatsAppTemplates(input: {
   const courier = shipment?.carrier?.trim();
   const awb = shipment?.tracking_number?.trim();
   const link = shipment?.tracking_url?.trim();
-  const trackLines = [courier ? `Courier: ${courier}` : "", awb ? `Tracking number: ${awb}` : "", link ? `Track here: ${link}` : `Track here: ${trackPage}`]
+  // Opens a page on the shop's site with the number large and a "Copy" button —
+  // WhatsApp itself can only copy a whole message, not just the number.
+  const copyPage = awb && /^[A-Za-z0-9-]{4,40}$/.test(awb) ? `${siteUrl}/track/${encodeURIComponent(awb)}${courier ? `?c=${encodeURIComponent(courier)}` : ""}` : "";
+  const trackLines = [
+    courier ? `Courier: ${courier}` : "",
+    awb ? `Tracking number: ${awb}` : "",
+    copyPage ? `Copy tracking number: ${copyPage}` : "",
+    link ? `Track here: ${link}` : `Track here: ${trackPage}`,
+  ]
     .filter(Boolean)
     .join("\n");
   const isCod = order.payment_method === "cod";
