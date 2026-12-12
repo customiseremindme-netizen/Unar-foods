@@ -1,3 +1,4 @@
+import { isKnownPincode, pincodeStateProblem } from "./pincode";
 import { z } from "zod";
 
 export const INDIAN_STATES = [
@@ -59,7 +60,8 @@ export const phoneSchema = z
 export const pincodeSchema = z
   .string()
   .trim()
-  .regex(/^[1-9]\d{5}$/, "Enter a valid 6-digit PIN code");
+  .regex(/^[1-9]\d{5}$/, "Enter a valid 6-digit PIN code")
+  .refine(isKnownPincode, "This PIN code doesn't exist. Please check it.");
 
 export const emailSchema = z
   .string()
@@ -77,7 +79,7 @@ export const nameSchema = z
 
 export const stateSchema = z.enum(INDIAN_STATES, { error: "Select your state" });
 
-export const addressSchema = z.object({
+export const addressFields = z.object({
   full_name: nameSchema,
   phone: phoneSchema,
   line1: z.string().trim().min(3, "Enter your house / flat / street").max(200),
@@ -87,6 +89,14 @@ export const addressSchema = z.object({
   state: stateSchema,
   pincode: pincodeSchema,
 });
+
+/** Adds "PIN code must belong to the chosen state" to an address schema. */
+export function checkPincodeState(a: { pincode: string; state: string }, ctx: z.RefinementCtx) {
+  const problem = pincodeStateProblem(a.pincode, a.state);
+  if (problem) ctx.addIssue({ code: "custom", path: ["pincode"], message: problem });
+}
+
+export const addressSchema = addressFields.superRefine(checkPincodeState);
 
 export type AddressInput = z.infer<typeof addressSchema>;
 

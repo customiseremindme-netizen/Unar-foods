@@ -26,6 +26,13 @@ site itself could not be opened or tested from the development session.
 - **Invoice on phones:** unit price / HSN / GST move under each item so
   columns no longer overlap; the PDF and printed layout are unchanged.
 - **Contact form:** mobile number is now required (10-digit Indian mobile).
+- **WhatsApp in every box** of the admin order page (Fulfilment, each
+  shipment with its own tracking number, Customer, Payment, Refund, Cancel,
+  Timeline), each opening the message for that step.
+- **PIN codes checked:** a PIN code must exist in India and belong to the
+  chosen state (e.g. 555555 or a Karnataka PIN with Tamil Nadu is refused)
+  at checkout, saved addresses, the cart shipping estimate and the product
+  page delivery check. Checkout fills in the state from the PIN code.
 
 ## New on 3 December 2026 (all tested locally)
 - **Domain:** the shop runs on **unarfoods.com** (checked live: database,

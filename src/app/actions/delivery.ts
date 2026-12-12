@@ -1,5 +1,7 @@
 "use server";
 
+import { isKnownPincode } from "@/lib/validation/pincode";
+
 import { getPublicSettings } from "@/lib/settings";
 import { loadActiveZones } from "@/lib/commerce/checkout";
 import { quoteShipping } from "@/lib/commerce/shipping";
@@ -17,6 +19,7 @@ export type DeliveryCheck = { ok: boolean; message: string; details?: string[] }
 export async function checkDeliveryAction(_prev: DeliveryCheck | null, formData: FormData): Promise<DeliveryCheck> {
   const pincode = String(formData.get("pincode") ?? "").trim();
   if (!/^[1-9]\d{5}$/.test(pincode)) return { ok: false, message: "Enter a valid 6-digit PIN code." };
+  if (!isKnownPincode(pincode)) return { ok: false, message: "This PIN code doesn't exist. Please check it." };
   if (!(await checkRateLimit("deliveryCheck", await getClientIp()))) return { ok: false, message: "Too many checks. Please try again in a few minutes." };
 
   const [settings, zones] = await Promise.all([getPublicSettings(), loadActiveZones()]);

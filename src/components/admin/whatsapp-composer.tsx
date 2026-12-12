@@ -1,6 +1,6 @@
 "use client";
 
-import { useRef, useState } from "react";
+import { useId, useRef, useState } from "react";
 import { X } from "lucide-react";
 import { WhatsappIcon } from "@/components/brand/icons";
 import type { WaTemplate } from "@/lib/whatsapp-templates";
@@ -22,9 +22,10 @@ export function WhatsAppComposer({
   templates: WaTemplate[];
   defaultTemplate?: string;
   label?: string;
-  variant?: "button" | "link";
+  variant?: "button" | "link" | "small";
 }) {
   const ref = useRef<HTMLDialogElement>(null);
+  const titleId = useId();
   const initial = templates.find((t) => t.id === defaultTemplate) ?? templates[0];
   const [selected, setSelected] = useState(initial?.id ?? "");
   const [text, setText] = useState(initial?.text ?? "");
@@ -44,14 +45,16 @@ export function WhatsAppComposer({
         className={
           variant === "link"
             ? "inline-flex items-center gap-1 text-forest underline"
-            : "inline-flex h-10 items-center gap-2 rounded-full border border-line bg-paper px-4 text-[0.85rem] font-semibold text-forest hover:border-forest"
+            : variant === "small"
+              ? "inline-flex h-8 items-center gap-1.5 rounded-full border border-[#1f8f4e]/40 bg-white px-3 text-[0.78rem] font-semibold text-[#187a41] hover:border-[#1f8f4e] hover:bg-[#1f8f4e]/5"
+              : "inline-flex h-10 items-center gap-2 rounded-full border border-line bg-paper px-4 text-[0.85rem] font-semibold text-forest hover:border-forest"
         }
       >
         <WhatsappIcon className="size-4" /> {label}
       </button>
       <dialog
         ref={ref}
-        aria-labelledby="wa-title"
+        aria-labelledby={titleId}
         onClick={(e) => {
           if (e.target === e.currentTarget) e.currentTarget.close();
         }}
@@ -60,7 +63,7 @@ export function WhatsAppComposer({
         <div className="space-y-4 p-5 sm:p-6">
           <div className="flex items-start justify-between gap-3">
             <div>
-              <h2 id="wa-title" className="font-display text-[1.25rem] text-forest">
+              <h2 id={titleId} className="font-display text-[1.25rem] text-forest">
                 Send on WhatsApp
               </h2>
               <p className="text-[0.8rem] text-muted">To +{to.replace(/^91/, "91 ")}</p>

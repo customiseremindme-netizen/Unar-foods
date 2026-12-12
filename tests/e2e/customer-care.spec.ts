@@ -99,7 +99,46 @@ test.describe("customer care", () => {
     await box.locator("textarea").fill(`Hello about ${orderNumber}`);
     const href = await box.getByRole("link", { name: "Open WhatsApp" }).getAttribute("href");
     expect(href).toBe(`https://wa.me/919876543210?text=${encodeURIComponent(`Hello about ${orderNumber}`)}`);
+    await ap.keyboard.press("Escape");
+
+    // Each box has its own WhatsApp button; a shipment's message carries its tracking number.
+    await expect(ap.getByRole("button", { name: "Send update on WhatsApp" })).toBeVisible();
+    await expect(ap.getByRole("button", { name: "WhatsApp", exact: true })).not.toHaveCount(0);
+    await ap.getByRole("button", { name: "Add tracking manually" }).click();
+    await ap.selectOption("#carrier-new", "India Post");
+    await ap.fill("#awb-new", "EM123456789IN");
+    await ap.getByRole("button", { name: "Add shipment" }).click();
+    await expect(ap.locator("main")).toContainText("EM123456789IN");
+    await ap.getByRole("button", { name: "Send on WhatsApp" }).click();
+    const shipBox = ap.getByRole("dialog", { name: "Send on WhatsApp" });
+    await expect(shipBox.getByRole("radio", { name: "Shipped + tracking" })).toHaveAttribute("aria-checked", "true");
+    await expect(shipBox.locator("textarea")).toHaveValue(/Courier: India Post\nTracking number: EM123456789IN/);
     await admin.close();
+  });
+
+  test("wrong PIN codes are refused and the state fills in from the PIN code", async ({ page }) => {
+    await addProductToCart(page);
+    // Cart shipping estimate (the case from the screenshot).
+    await page.goto("/cart");
+    await page.fill("#estimate-pin", "555555");
+    await page.selectOption("#estimate-state", "Tamil Nadu");
+    await page.getByRole("button", { name: "Check" }).click();
+    await expect(page.locator("main")).toContainText("This PIN code doesn't exist");
+
+    await page.goto("/checkout");
+    await page.fill("#shipping-pincode", "641664");
+    await expect(page.locator("#shipping-state")).toHaveValue("Tamil Nadu");
+    await page.fill("#shipping-pincode", "560001");
+    await expect(page.locator("#shipping-pincode-error")).toContainText("PIN code 560001 is in Karnataka, not Tamil Nadu");
+    await page.fill("#shipping-pincode", "555555");
+    await expect(page.locator("#shipping-pincode-error")).toContainText("This PIN code doesn't exist");
+
+    // The server refuses it too.
+    await fillCheckout(page, { method: "cod" });
+    await page.fill("#shipping-pincode", "555555");
+    await page.getByRole("button", { name: /Place order/i }).click();
+    await expect(page.locator("#shipping-pincode-error")).toContainText("doesn't exist");
+    await expect(page).toHaveURL(/\/checkout/);
   });
 
   test.describe("guest orders", () => {

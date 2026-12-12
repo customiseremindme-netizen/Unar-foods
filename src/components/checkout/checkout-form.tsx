@@ -19,6 +19,7 @@ import { Button } from "@/components/ui/button";
 import { QuantityStepper } from "@/components/ui/quantity";
 import { Checkbox, Field, FormMessage, Input, Select, Textarea } from "@/components/ui/field";
 import { INDIAN_STATES } from "@/lib/validation/common";
+import { pincodeStateProblem, suggestedStateForPincode } from "@/lib/validation/pincode";
 import { formatINR } from "@/lib/money";
 import { cn } from "@/lib/utils";
 import { payWithRazorpay } from "./razorpay";
@@ -70,6 +71,8 @@ function AddressFields({
   const err = (key: string) => errors[`${prefix}.${key}`];
   const id = (key: string) => `${prefix}-${key}`;
   const aria = (key: string) => ({ "aria-invalid": !!err(key), "aria-describedby": err(key) ? `${id(key)}-error` : undefined });
+  // Checked as soon as all 6 digits are typed, so a wrong PIN code is caught before paying.
+  const pinError = err("pincode") || (value.pincode.length === 6 ? (pincodeStateProblem(value.pincode, value.state) ?? undefined) : undefined);
   return (
     <div className="grid gap-4 sm:grid-cols-2">
       <Field label="Full name" htmlFor={id("full_name")} required error={err("full_name")} className="sm:col-span-2">
@@ -78,14 +81,20 @@ function AddressFields({
       <Field label="Mobile number" htmlFor={id("phone")} required error={err("phone")} hint="10-digit number for delivery updates">
         <Input id={id("phone")} value={value.phone} onChange={set("phone")} inputMode="tel" autoComplete={`${prefix} tel-national`} {...aria("phone")} />
       </Field>
-      <Field label="PIN code" htmlFor={id("pincode")} required error={err("pincode")}>
+      <Field label="PIN code" htmlFor={id("pincode")} required error={pinError}>
         <Input
           id={id("pincode")}
           value={value.pincode}
-          onChange={(e) => onChange({ ...value, pincode: e.target.value.replace(/\D/g, "").slice(0, 6) })}
+          onChange={(e) => {
+            const pincode = e.target.value.replace(/\D/g, "").slice(0, 6);
+            const state = !value.state && pincode.length === 6 ? (suggestedStateForPincode(pincode) ?? "") : value.state;
+            onChange({ ...value, pincode, state });
+          }}
           inputMode="numeric"
+          maxLength={6}
           autoComplete={`${prefix} postal-code`}
-          {...aria("pincode")}
+          aria-invalid={!!pinError}
+          aria-describedby={pinError ? `${id("pincode")}-error` : undefined}
         />
       </Field>
       <Field label="House / flat, building, street" htmlFor={id("line1")} required error={err("line1")} className="sm:col-span-2">

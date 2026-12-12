@@ -9,6 +9,7 @@ import { checkRateLimit } from "@/lib/security/rate-limit";
 import { getClientIp } from "@/lib/security/request";
 import { getSessionUser } from "@/lib/auth/session";
 import { pincodeSchema, stateSchema } from "@/lib/validation/common";
+import { pincodeStateProblem } from "@/lib/validation/pincode";
 import { logError } from "@/lib/monitoring";
 
 export type CartSummary = {
@@ -119,9 +120,11 @@ export type ShippingEstimate = { ok: boolean; message: string | null; shipping: 
 
 export async function estimateShippingAction(pincode: string, state: string): Promise<ShippingEstimate> {
   const parsed = pincodeSchema.safeParse(pincode);
-  if (!parsed.success) return { ok: false, message: "Enter a valid 6-digit PIN code.", shipping: null, totalPaise: null };
+  if (!parsed.success) return { ok: false, message: parsed.error.issues[0]?.message ?? "Enter a valid 6-digit PIN code.", shipping: null, totalPaise: null };
   const parsedState = stateSchema.safeParse(state);
   if (!parsedState.success) return { ok: false, message: "Select your state.", shipping: null, totalPaise: null };
+  const pinProblem = pincodeStateProblem(parsed.data, parsedState.data);
+  if (pinProblem) return { ok: false, message: pinProblem, shipping: null, totalPaise: null };
   if (!(await allowed())) return { ok: false, message: "Too many requests. Please wait a moment.", shipping: null, totalPaise: null };
   const cart = await resolveCart({ create: false });
   if (!cart) return { ok: false, message: "Your cart is empty.", shipping: null, totalPaise: null };

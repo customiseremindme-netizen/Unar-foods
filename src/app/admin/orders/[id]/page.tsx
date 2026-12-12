@@ -79,6 +79,24 @@ export default async function AdminOrderPage({ params }: { params: Promise<{ id:
             : order.payment_method === "cod" && order.fulfillment_status === "unfulfilled"
               ? "cod_confirm"
               : "confirmed";
+  const siteUrl = await getRequestSiteUrl();
+  type Shp = NonNullable<typeof latestShipment>;
+  const waButton = (defaultTemplate: string, label = "WhatsApp", shipment?: Shp) =>
+    waTo ? (
+      <WhatsAppComposer
+        variant="small"
+        to={waTo}
+        label={label}
+        defaultTemplate={defaultTemplate}
+        templates={shipment ? orderWhatsAppTemplates({ order, shipment, siteUrl, storeName: allSettings.store.name, upiId }) : waTemplates}
+      />
+    ) : null;
+  const fulfilmentWa =
+    latestShipment && ["unfulfilled", "processing", "packed"].includes(order.fulfillment_status)
+      ? "shipped"
+      : ({ unfulfilled: order.payment_method === "cod" ? "cod_confirm" : "confirmed", processing: "confirmed", packed: "packed", shipped: "shipped", delivered: "delivered" } as Record<string, string>)[order.fulfillment_status] ?? "greeting";
+  const paymentWa =
+    order.refunded_paise > 0 ? "refunded" : order.payment_method === "cod" ? "cod_confirm" : paid ? "paid" : order.status === "cancelled" || order.status === "expired" ? "greeting" : "payment_reminder";
 
   return (
     <div className="space-y-6">
@@ -166,12 +184,12 @@ export default async function AdminOrderPage({ params }: { params: Promise<{ id:
           </Card>
 
           {order.status === "placed" ? (
-            <Card title="Fulfilment" description={`Current status: ${titleCase(order.fulfillment_status)}`}>
+            <Card title="Fulfilment" description={`Current status: ${titleCase(order.fulfillment_status)}`} actions={waButton(fulfilmentWa, "Send update on WhatsApp")}>
               <FulfillmentPanel orderId={order.id} fulfillment={order.fulfillment_status} canWrite={canWrite} />
             </Card>
           ) : null}
 
-          <Card title="Shipments & tracking">
+          <Card title="Shipments & tracking" actions={latestShipment ? waButton("shipped", "Share tracking on WhatsApp", latestShipment) : null}>
             {(order.shipments ?? []).length === 0 ? <p className="mb-3 text-[0.86rem] text-muted">No shipments yet.</p> : null}
             <ul className="space-y-4">
               {(order.shipments ?? []).map((s) => (
@@ -180,11 +198,14 @@ export default async function AdminOrderPage({ params }: { params: Promise<{ id:
                     {s.carrier ?? "Courier"} {s.tracking_number ? `· ${s.tracking_number}` : ""} · {titleCase(s.status)}
                     {s.provider === "shiprocket" ? <Badge tone="sage" className="ml-2">Shiprocket</Badge> : null}
                   </p>
-                  {s.tracking_url ? (
-                    <a href={s.tracking_url} target="_blank" rel="noopener noreferrer" className="inline-flex items-center gap-1 text-forest underline">
-                      Tracking link <ExternalLink className="size-3" aria-hidden="true" />
-                    </a>
-                  ) : null}
+                  <div className="mt-1 flex flex-wrap items-center gap-3">
+                    {s.tracking_url ? (
+                      <a href={s.tracking_url} target="_blank" rel="noopener noreferrer" className="inline-flex items-center gap-1 text-forest underline">
+                        Tracking link <ExternalLink className="size-3" aria-hidden="true" />
+                      </a>
+                    ) : null}
+                    {waButton(s.status === "delivered" ? "delivered" : s.status === "out_for_delivery" ? "out_for_delivery" : "shipped", "Send on WhatsApp", s)}
+                  </div>
                   {(s.shipment_events ?? []).length > 0 ? (
                     <ol className="mt-2 space-y-1 border-l border-sage pl-3 text-[0.8rem] text-muted">
                       {[...s.shipment_events].sort((a, b) => b.occurred_at.localeCompare(a.occurred_at)).slice(0, 6).map((e) => (
@@ -205,7 +226,7 @@ export default async function AdminOrderPage({ params }: { params: Promise<{ id:
             ) : null}
           </Card>
 
-          <Card title="Timeline">
+          <Card title="Timeline" actions={waButton("greeting", "WhatsApp")}>
             {canWrite ? (
               <div className="mb-5">
                 <NotePanel orderId={order.id} />
@@ -228,7 +249,7 @@ export default async function AdminOrderPage({ params }: { params: Promise<{ id:
         </div>
 
         <div className="space-y-6">
-          <Card title="Customer">
+          <Card title="Customer" actions={waButton("address", "WhatsApp")}>
             <p className="font-semibold text-forest">{order.customer_name}</p>
             <p className="text-[0.86rem]">
               <a href={`mailto:${order.email}`} className="underline">{order.email}</a>
@@ -264,7 +285,7 @@ export default async function AdminOrderPage({ params }: { params: Promise<{ id:
             </div>
           </Card>
 
-          <Card title="Payment">
+          <Card title="Payment" actions={waButton(paymentWa, "WhatsApp")}>
             <p className="text-[0.86rem]">
               {paymentMethodLabel(order.payment_method)} · <strong>{titleCase(order.payment_status)}</strong>
             </p>
@@ -296,13 +317,13 @@ export default async function AdminOrderPage({ params }: { params: Promise<{ id:
           </Card>
 
           {canRefund && paid && remaining > 0 ? (
-            <Card title="Refund">
+            <Card title="Refund" actions={order.refunded_paise > 0 ? waButton("refunded", "WhatsApp") : null}>
               <RefundPanel orderId={order.id} remainingPaise={remaining} method={order.payment_method} />
             </Card>
           ) : null}
 
           {canCancel && (order.status === "placed" || order.status === "pending_payment") && !["shipped", "delivered", "returned"].includes(order.fulfillment_status) ? (
-            <Card title="Cancel order">
+            <Card title="Cancel order" actions={waButton("cancelled", "WhatsApp")}>
               <CancelPanel orderId={order.id} paidOnline={(order.payment_method === "razorpay" || order.payment_method === "phonepe") && paid} canRefund={canRefund} />
             </Card>
           ) : null}

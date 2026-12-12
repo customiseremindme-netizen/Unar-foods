@@ -4,7 +4,7 @@ import { revalidatePath } from "next/cache";
 import { z } from "zod";
 import { getUserDb } from "@/lib/db/client";
 import { getSessionUser } from "@/lib/auth/session";
-import { addressSchema, nameSchema, phoneSchema, toFieldErrors } from "@/lib/validation/common";
+import { addressFields, checkPincodeState, nameSchema, phoneSchema, toFieldErrors } from "@/lib/validation/common";
 import { logError } from "@/lib/monitoring";
 import type { FormState } from "./engagement";
 
@@ -45,10 +45,12 @@ export async function updateProfileAction(_prev: FormState, formData: FormData):
   return { ok: true, message: "Your details have been saved." };
 }
 
-const addressFormSchema = addressSchema.extend({
-  label: z.string().trim().max(40).optional().transform((v) => v || undefined),
-  is_default: z.boolean(),
-});
+const addressFormSchema = addressFields
+  .extend({
+    label: z.string().trim().max(40).optional().transform((v) => v || undefined),
+    is_default: z.boolean(),
+  })
+  .superRefine(checkPincodeState);
 
 export async function saveAddressAction(_prev: FormState, formData: FormData): Promise<FormState> {
   const session = await requireSession();
