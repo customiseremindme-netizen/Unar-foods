@@ -5,6 +5,18 @@ was run for real — in a browser against a local MySQL/MariaDB database, or
 by the automated tests in `tests/` — not just written. The live Hostinger
 site itself could not be opened or tested from the development session.
 
+## New on 17 December 2026 (tested locally)
+- **Delivery zones set to the owner's rates** (one-time update on the next
+  deploy; edit them later in Admin → Shipping):
+  - Tamil Nadu & Puducherry: ₹60, free from ₹600.
+  - South India (Kerala, Karnataka, Andhra Pradesh, Telangana): ₹70, free
+    from ₹900.
+  - North / Rest of India (every other state and union territory): ₹210,
+    free from ₹1,499.
+  The zones in use before are switched off (not deleted), and Cash on
+  Delivery stays on or off as it was. Every Indian state and UT is in
+  exactly one zone.
+
 ## New on 12 December 2026 (all tested locally)
 - **Pack sizes on the website:** products with more than one size (e.g.
   100 g and 200 g) now show a "Choose size" picker; each size has its own

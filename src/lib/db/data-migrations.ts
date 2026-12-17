@@ -41,6 +41,47 @@ const FRESH_RAW = "2b7f3a10-5c1e-4f7e-8a51-6f0d9b1c2e02";
 const OLD_PHONE = "9994657693";
 const NEW_PHONE = "9080533719";
 
+/** Delivery zones as given by the owner on 17 Dec 2026 (amounts in paise). Together they cover every state and UT. */
+export const SHIPPING_ZONES: { id: string; name: string; states: string[]; rate: number; freeFrom: number; notes: string }[] = [
+  {
+    id: "5a1d0c3e-7b2f-4e61-9c0a-1f2e3d4c5b01",
+    name: "Tamil Nadu & Puducherry",
+    states: ["Tamil Nadu", "Puducherry"],
+    rate: 6000,
+    freeFrom: 60000,
+    notes: "₹60 delivery; free on orders of ₹600 and above.",
+  },
+  {
+    id: "5a1d0c3e-7b2f-4e61-9c0a-1f2e3d4c5b02",
+    name: "South India",
+    states: ["Kerala", "Karnataka", "Andhra Pradesh", "Telangana"],
+    rate: 7000,
+    freeFrom: 90000,
+    notes: "₹70 delivery; free on orders of ₹900 and above.",
+  },
+  {
+    id: "5a1d0c3e-7b2f-4e61-9c0a-1f2e3d4c5b03",
+    name: "North / Rest of India",
+    states: [
+      // West
+      "Maharashtra", "Gujarat", "Goa", "Rajasthan", "Dadra and Nagar Haveli and Daman and Diu",
+      // North
+      "Delhi", "Haryana", "Punjab", "Uttar Pradesh", "Uttarakhand", "Himachal Pradesh", "Jammu and Kashmir", "Ladakh", "Chandigarh",
+      // Central
+      "Madhya Pradesh", "Chhattisgarh",
+      // East
+      "West Bengal", "Bihar", "Jharkhand", "Odisha",
+      // North East
+      "Assam", "Arunachal Pradesh", "Manipur", "Meghalaya", "Mizoram", "Nagaland", "Sikkim", "Tripura",
+      // Islands
+      "Andaman and Nicobar Islands", "Lakshadweep",
+    ],
+    rate: 21000,
+    freeFrom: 149900,
+    notes: "₹210 delivery; free on orders of ₹1,499 and above.",
+  },
+];
+
 /** [product id, pack size in grams, MRP in paise, selling price in paise] — as given by the owner on 12 Dec 2026. */
 const PACK_PRICES: [string, number, number, number][] = [
   [DRY_FRUITS, 100, 19900, 16900],
@@ -279,6 +320,27 @@ export const DATA_MIGRATIONS: DataMigration[] = [
         await conn.query(
           `UPDATE product_variants SET mrp_paise = ?, price_paise = ?, is_active = 1 WHERE product_id = ? AND ${sizeMatch}`,
           [mrp, price, productId, grams, `${grams}g%`],
+        );
+      }
+    },
+  },
+  {
+    id: "2026-12-17-shipping-zones",
+    description: "Owner's delivery zones: Tamil Nadu & Puducherry ₹60 (free from ₹600), South India ₹70 (free from ₹900), rest of India ₹210 (free from ₹1,499)",
+    async run(conn) {
+      // Keep the owner's Cash on Delivery choice from the zones in use today.
+      const [cod] = await conn.query("SELECT MAX(cod_available) AS on_active, (SELECT MAX(cod_available) FROM shipping_zones) AS on_any FROM shipping_zones WHERE is_active = 1");
+      const row = (cod as { on_active: number | null; on_any: number | null }[])[0];
+      const codAvailable = Number(row?.on_active ?? row?.on_any ?? 0) ? 1 : 0;
+      const ids = SHIPPING_ZONES.map((z) => z.id);
+      await conn.query(`UPDATE shipping_zones SET is_active = 0 WHERE id NOT IN (${ids.map(() => "?").join(", ")})`, ids);
+      for (const [i, z] of SHIPPING_ZONES.entries()) {
+        await conn.query(
+          `INSERT INTO shipping_zones (id, name, is_active, sort_order, match_type, states, pincode_prefixes, rate_type, flat_rate_paise, free_shipping_threshold_paise, cod_available, notes)
+           VALUES (?, ?, 1, ?, 'states', ?, '[]', 'flat', ?, ?, ?, ?)
+           ON DUPLICATE KEY UPDATE name = VALUES(name), is_active = 1, sort_order = VALUES(sort_order), match_type = 'states', states = VALUES(states),
+             rate_type = 'flat', flat_rate_paise = VALUES(flat_rate_paise), free_shipping_threshold_paise = VALUES(free_shipping_threshold_paise), cod_available = VALUES(cod_available), notes = VALUES(notes)`,
+          [z.id, z.name, i, JSON.stringify(z.states), z.rate, z.freeFrom, codAvailable, z.notes],
         );
       }
     },

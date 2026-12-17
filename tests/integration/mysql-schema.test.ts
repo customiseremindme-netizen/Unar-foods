@@ -114,7 +114,7 @@ describe.skipIf(!url)("automatic database setup", () => {
     const [before] = await pool.query<RowDataPacket[]>("SELECT COUNT(*) AS n FROM products");
 
     const results = await Promise.all([installSchema(pool), installSchema(pool)]);
-    expect(results.flatMap((r) => r.dataFixes)).toEqual(["2026-11-01-starter-products", "2026-11-01-home-sections", "2026-11-03-payment-methods", "2026-11-05-home-section-images", "2026-11-05-about-cover-and-share-card", "2026-12-03-terms-and-conditions", "2026-12-10-store-policies", "2026-12-10-refund-after-check", "2026-12-12-contact-number", "2026-12-12-pack-prices"]);
+    expect(results.flatMap((r) => r.dataFixes)).toEqual(["2026-11-01-starter-products", "2026-11-01-home-sections", "2026-11-03-payment-methods", "2026-11-05-home-section-images", "2026-11-05-about-cover-and-share-card", "2026-12-03-terms-and-conditions", "2026-12-10-store-policies", "2026-12-10-refund-after-check", "2026-12-12-contact-number", "2026-12-12-pack-prices", "2026-12-17-shipping-zones"]);
     const [story] = await pool.query<RowDataPacket[]>("SELECT state, JSON_UNQUOTE(JSON_EXTRACT(content, '$.image_url')) AS url FROM cms_sections WHERE `key` = 'story' ORDER BY state");
     expect(story.map((r) => `${r.state}:${r.url}`)).toEqual(["draft:/media/owner-photo.webp", "published:/images/site/banana-grove.webp"]);
 
@@ -181,13 +181,33 @@ describe.skipIf(!url)("automatic database setup", () => {
     const [policies] = await pool.query<RowDataPacket[]>("SELECT COUNT(*) AS n FROM cms_pages WHERE body_md LIKE '%99946%57693%' OR body_md LIKE '%9994657693%'");
     expect(Number(policies[0].n)).toBe(0);
 
-    const [variants] = await pool.query<RowDataPacket[]>("SELECT product_id, title, mrp_paise, price_paise, is_active FROM product_variants WHERE product_id IN (?, ?) ORDER BY product_id, sort_order", [dry, raw]);
+    const [variants] = await pool.query<RowDataPacket[]>("SELECT product_id, title, mrp_paise, price_paise, is_active FROM product_variants WHERE product_id IN (?, ?) ORDER BY product_id, price_paise", [dry, raw]);
     expect(variants.map((v) => [v.product_id === dry ? "dry" : "raw", v.title, Number(v.mrp_paise), Number(v.price_paise), Number(v.is_active)])).toEqual([
       ["dry", "100 g", 19900, 16900, 1],
       ["dry", "200 gm", 39900, 30900, 1],
       ["raw", "100 g", 16900, 12900, 1],
     ]);
     await pool.query("DELETE FROM product_variants WHERE sku = 'UNAR-BC-NUTS-200'");
+  });
+
+  it("replaces the delivery zones with the owner's three zones, keeping Cash on Delivery as it was", async () => {
+    // The owner's zone in use today: all India, ₹150, free from ₹1,500, COD on.
+    await pool.query("UPDATE shipping_zones SET is_active = 0");
+    await pool.query("UPDATE shipping_zones SET is_active = 1, flat_rate_paise = 15000, free_shipping_threshold_paise = 150000, cod_available = 1 WHERE id = '222bfb5e-24bf-4c10-86b0-d5c16fe4f80d'");
+    await pool.query("DELETE FROM schema_meta WHERE `key` = 'data_migration:2026-12-17-shipping-zones'");
+    expect((await installSchema(pool)).dataFixes).toEqual(["2026-12-17-shipping-zones"]);
+
+    const [zones] = await pool.query<RowDataPacket[]>("SELECT name, states, flat_rate_paise, free_shipping_threshold_paise, cod_available, match_type FROM shipping_zones WHERE is_active = 1 ORDER BY sort_order");
+    expect(zones.map((z) => [z.name, z.match_type, Number(z.flat_rate_paise), Number(z.free_shipping_threshold_paise), Number(z.cod_available)])).toEqual([
+      ["Tamil Nadu & Puducherry", "states", 6000, 60000, 1],
+      ["South India", "states", 7000, 90000, 1],
+      ["North / Rest of India", "states", 21000, 149900, 1],
+    ]);
+    const states = (v: unknown) => (typeof v === "string" ? JSON.parse(v) : v) as string[];
+    expect(states(zones[0].states)).toEqual(["Tamil Nadu", "Puducherry"]);
+    expect(zones.flatMap((z) => states(z.states))).toHaveLength(36);
+    const [old] = await pool.query<RowDataPacket[]>("SELECT is_active FROM shipping_zones WHERE id = '222bfb5e-24bf-4c10-86b0-d5c16fe4f80d'");
+    expect(Number(old[0].is_active)).toBe(0);
   });
 
   it("lets a database with the old payment rule accept the new payment methods", async () => {
