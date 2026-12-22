@@ -64,7 +64,6 @@ test.describe("admin dashboard", () => {
   test("homepage edits stay in draft until published", async ({ browser, request }) => {
     const admin = await loginAsAdmin(browser);
     const page = await admin.newPage();
-    await autoConfirm(page);
     await page.goto("/admin/content");
     await page.getByRole("button", { name: /^1\. Hero banner/ }).click();
     const headline = page.locator('input[id$="-headline"]').first();
@@ -74,8 +73,11 @@ test.describe("admin dashboard", () => {
     await page.getByRole("button", { name: "Save draft" }).click();
     await expect(page.getByText(/Draft saved/)).toBeVisible();
     expect(await (await request.get("/")).text()).not.toContain(marker);
+    // Confirm in the site's own pop-up and check the draft really went back to the live text,
+    // so test markers never pile up in the headline.
     await page.getByRole("button", { name: "Discard draft" }).click();
-    await page.waitForLoadState("load");
+    await page.getByRole("button", { name: "Discard changes" }).click();
+    await expect(page.getByText(/live homepage matches this draft/i)).toBeVisible();
     await admin.close();
   });
 

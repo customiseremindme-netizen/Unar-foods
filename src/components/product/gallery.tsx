@@ -70,6 +70,10 @@ export function ProductGallery({ images, labels = [], productName }: { images: G
   const count = images.length;
   const current = images[index];
 
+  // Only the photo on show is downloaded straight away; its neighbours follow once it has
+  // loaded (so swiping stays instant), and photos already loaded stay in place.
+  const neighbour = (i: number) => i === (index + 1) % count || i === (index - 1 + count) % count;
+  const shouldLoad = (i: number, id: string) => i === index || loaded.has(id) || (loaded.has(current?.id ?? "") && neighbour(i));
   const go = useCallback((delta: number) => setIndex((i) => (i + delta + count) % count), [count]);
   const { justSwiped, ...swipe } = useSwipe((d) => go(d), count > 1);
   const markLoaded = (id: string) => setLoaded((s) => (s.has(id) ? s : new Set(s).add(id)));
@@ -118,17 +122,19 @@ export function ProductGallery({ images, labels = [], productName }: { images: G
                 className="absolute inset-0 transition-transform duration-300 ease-out motion-reduce:transition-none"
                 style={i === index && zoomOrigin ? { transform: "scale(1.6)", transformOrigin: zoomOrigin } : undefined}
               >
-                <Image
-                  src={img.url}
-                  alt={img.alt || productName}
-                  fill
-                  priority={i === 0}
-                  loading={i === 0 ? undefined : i === index ? "eager" : "lazy"}
-                  sizes="(min-width: 1024px) 45vw, 100vw"
-                  className="object-contain"
-                  draggable={false}
-                  onLoad={() => markLoaded(img.id)}
-                />
+                {shouldLoad(i, img.id) ? (
+                  <Image
+                    src={img.url}
+                    alt={img.alt || productName}
+                    fill
+                    priority={i === 0}
+                    loading={i === 0 || i === index ? "eager" : "lazy"}
+                    sizes="(min-width: 1024px) 45vw, 100vw"
+                    className="object-contain"
+                    draggable={false}
+                    onLoad={() => markLoaded(img.id)}
+                  />
+                ) : null}
               </div>
             </div>
           ))}

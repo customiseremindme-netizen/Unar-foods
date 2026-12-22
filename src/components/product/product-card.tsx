@@ -47,7 +47,7 @@ export function ProductCard({
               alt={image.alt || name}
               fill
               priority={priority}
-              sizes="(min-width: 1024px) 40vw, (min-width: 640px) 50vw, 100vw"
+              sizes="(min-width: 1024px) 40vw, (min-width: 640px) 50vw, 90vw"
               className="object-contain transition-transform duration-[1.2s] ease-[var(--ease-out-soft)] group-hover:scale-[1.03] motion-reduce:transition-none"
             />
             {hoverImage ? (
@@ -56,8 +56,8 @@ export function ProductCard({
                 alt=""
                 aria-hidden="true"
                 fill
-                sizes="(min-width: 1024px) 40vw, (min-width: 640px) 50vw, 100vw"
-                className="object-contain opacity-0 transition-opacity duration-700 group-hover:opacity-100"
+                sizes="(min-width: 1024px) 40vw, (min-width: 640px) 50vw, 90vw"
+                className="hidden object-contain opacity-0 transition-opacity duration-700 group-hover:opacity-100 [@media(hover:hover)]:block"
               />
             ) : null}
           </>

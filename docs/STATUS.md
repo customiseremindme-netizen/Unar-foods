@@ -5,6 +5,32 @@ was run for real — in a browser against a local MySQL/MariaDB database, or
 by the automated tests in `tests/` — not just written. The live Hostinger
 site itself could not be opened or tested from the development session.
 
+## New on 22 December 2026 (tested locally)
+- **Product pages fixed on the live site:** real browsers got "Something went
+  wrong" on product pages because the host couldn't find script files whose
+  names contain brackets/parentheses (e.g. `app/(store)/products/[slug]/page`)
+  when the path arrived URL-encoded. Browser script names now use plain
+  characters only (`next.config.ts`, webpack `output.filename`). This also
+  covers order, invoice and admin edit pages.
+- **Faster first load:**
+  - Fonts are self-hosted, trimmed copies (Latin + ₹), about 70 KB in total
+    instead of ~330 KB. The heading font is fixed at the style the site always
+    used. The unused script font (Great Vibes) was removed. Licences are in
+    `src/app/fonts/`.
+  - The homepage no longer downloads the hero photo twice.
+  - Product cards skip the hover photo on phones.
+  - The product gallery loads the photo on show first, then its neighbours,
+    instead of all five at once.
+  - Photos are cached for 30 days instead of 4 hours.
+  - Added `favicon.ico`, so those requests no longer make the server build a
+    "not found" page.
+- **Security check:** nothing exposed (.env, .git, config files). Admin pages
+  and every admin action check staff permission. Webhooks and the cron job
+  check signatures or secrets in constant time. Logins are rate-limited.
+  Passwords are hashed with scrypt. Cookies are httpOnly and secure. The CSP
+  uses a per-request nonce. No secrets are in browser code. Setup is closed.
+  `npm audit` reports 0 issues (one build-only helper was updated).
+
 ## New on 17 December 2026 (tested locally)
 - **Delivery zones set to the owner's rates** (one-time update on the next
   deploy; edit them later in Admin → Shipping):

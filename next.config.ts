@@ -21,9 +21,25 @@ const nextConfig: NextConfig = {
   // visitors open them (the database is not available while building).
   cacheComponents: false,
   poweredByHeader: false,
+  // Browser script files are named after their page folder, e.g.
+  // "app/(store)/products/[slug]/page". On the live host, real browsers' requests
+  // for paths with encoded brackets/parentheses came back "not found", which broke
+  // every product page. Plain characters in file names avoid that entirely.
+  webpack(config, { isServer, dev }) {
+    if (!isServer && !dev) {
+      const safe = (name: string) => name.replace(/[()[\]]/g, "_");
+      config.output.filename = (data: { chunk?: { name?: string | null; id?: string | number | null } }) =>
+        `static/chunks/${safe(String(data.chunk?.name ?? data.chunk?.id ?? "chunk"))}-[contenthash].js`;
+      config.output.chunkFilename = (data: { chunk?: { name?: string | null; id?: string | number | null } }) =>
+        `static/chunks/${safe(String(data.chunk?.name ?? data.chunk?.id ?? "chunk"))}.[contenthash].js`;
+    }
+    return config;
+  },
   images: {
     formats: ["image/avif", "image/webp"],
     qualities: [70, 75, 85],
+    // Photo URLs never change once published (uploads get a new id), so keep them 30 days.
+    minimumCacheTTL: 2592000,
   },
   serverExternalPackages: ["sharp", "nodemailer", "mysql2"],
   experimental: {

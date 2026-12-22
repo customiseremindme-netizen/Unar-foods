@@ -29,7 +29,6 @@
 
   --font-display: var(--font-fraunces), "Iowan Old Style", Georgia, serif;
   --font-sans: var(--font-montserrat), ui-sans-serif, system-ui, sans-serif;
-  --font-script: var(--font-great-vibes), cursive;
 
   --ease-leaf: cubic-bezier(0.22, 0.61, 0.36, 1);
   --ease-out-soft: cubic-bezier(0.16, 1, 0.3, 1);
@@ -98,7 +97,6 @@
     font-weight: 450;
     line-height: 1.12;
     letter-spacing: -0.012em;
-    font-variation-settings: "SOFT" 50, "opsz" 72;
     text-wrap: balance;
   }
   p {

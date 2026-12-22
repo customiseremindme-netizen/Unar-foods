@@ -1,5 +1,5 @@
 import type { Metadata, Viewport } from "next";
-import { Fraunces, Great_Vibes, Montserrat } from "next/font/google";
+import localFont from "next/font/local";
 import { getPublicSettings } from "@/lib/settings";
 import { getRequestSiteUrl } from "@/lib/site-url";
 import "./globals.css";
@@ -8,25 +8,26 @@ import { ConfirmHost } from "@/components/ui/confirm-dialog";
 /** Pages read the live database, so they are rendered when visitors open them (not while building). */
 export const dynamic = "force-dynamic";
 
-const fraunces = Fraunces({
-  subsets: ["latin"],
+/*
+ * Self-hosted, trimmed copies of Fraunces and Montserrat (SIL Open Font License),
+ * cut to the Latin letters plus the ₹ sign. Fraunces is fixed at the heading style
+ * the site always used (soft 50, optical size 72), so each font is one small file
+ * instead of two or three large ones per page.
+ */
+const fraunces = localFont({
+  src: "./fonts/fraunces-unar.woff2",
   variable: "--font-fraunces",
-  axes: ["opsz", "SOFT"],
+  weight: "300 700",
   display: "swap",
+  fallback: ["Iowan Old Style", "Georgia", "serif"],
 });
 
-const montserrat = Montserrat({
-  subsets: ["latin"],
+const montserrat = localFont({
+  src: "./fonts/montserrat-unar.woff2",
   variable: "--font-montserrat",
+  weight: "100 900",
   display: "swap",
-});
-
-const greatVibes = Great_Vibes({
-  subsets: ["latin"],
-  weight: "400",
-  variable: "--font-great-vibes",
-  display: "swap",
-  preload: false,
+  fallback: ["system-ui", "Segoe UI", "Arial", "sans-serif"],
 });
 
 export async function generateMetadata(): Promise<Metadata> {
@@ -57,7 +58,7 @@ export const viewport: Viewport = {
 
 export default function RootLayout({ children }: { children: React.ReactNode }) {
   return (
-    <html lang="en-IN" data-scroll-behavior="smooth" className={`${fraunces.variable} ${montserrat.variable} ${greatVibes.variable}`}>
+    <html lang="en-IN" data-scroll-behavior="smooth" className={`${fraunces.variable} ${montserrat.variable}`}>
       <body className="min-h-dvh">
         {children}
         <ConfirmHost />
