@@ -173,6 +173,50 @@ const LABEL_NUTRITION: Record<string, { rows: [string, string, string, string][]
   },
 };
 
+/** Policy wording changes for "we don't accept Cash on Delivery": [old text, new text]. */
+export const NO_COD_POLICY_EDITS: [string, string][] = [
+  [
+    "Your order is confirmed when we receive your payment, or, for Cash on Delivery, when your order is placed and accepted.",
+    "Your order is confirmed when we receive your payment."
+  ],
+  [
+    ", payment by UPI to our own UPI ID, and Cash on Delivery where available.",
+    " and payment by UPI to our own UPI ID. We do not accept Cash on Delivery: every order is paid for online before it is dispatched."
+  ],
+  [
+    "\n- **Cash on Delivery:** please keep the exact amount ready. We may limit or switch off Cash on Delivery for some locations, order values or customers, for example after repeated refused deliveries.",
+    ""
+  ],
+  [
+    "for Cash on Delivery and UPI-to-our-ID orders we refund",
+    "for UPI-to-our-ID orders we refund"
+  ],
+  [
+    "There are no hidden charges at your doorstep — for Cash on Delivery you pay only the order total shown at checkout.",
+    "There are no charges at your doorstep: every order is paid for online at checkout (we don't offer Cash on Delivery)."
+  ],
+  [
+    "- Online and UPI orders are dispatched after the payment is confirmed. Cash on Delivery orders are dispatched after the order is placed and, where needed, confirmed with you by phone or WhatsApp.",
+    "- Orders are dispatched after the payment is confirmed."
+  ],
+  [
+    " We may switch off Cash on Delivery for addresses or customers with repeated refused deliveries.",
+    ""
+  ],
+  [
+    "**UPI to our UPI ID and Cash on Delivery:**",
+    "**UPI to our UPI ID:**"
+  ],
+  [
+    "- **Online payments** are refunded in full to the original payment method,\n- **UPI-to-our-UPI-ID** payments are refunded in full to your UPI ID or bank account, and\n- **Cash on Delivery** orders are simply cancelled — there is nothing to pay.",
+    "- **Online payments** are refunded in full to the original payment method, and\n- **UPI-to-our-UPI-ID** payments are refunded in full to your UPI ID or bank account."
+  ],
+  [
+    "For a Cash on Delivery order, please don't refuse the parcel without a good reason — repeated refused deliveries may mean Cash on Delivery is switched off for your account or address. ",
+    ""
+  ]
+];
+
 export const DATA_MIGRATIONS: DataMigration[] = [
   {
     id: "2026-11-01-starter-products",
@@ -508,6 +552,18 @@ export const DATA_MIGRATIONS: DataMigration[] = [
       const newText =
         "After dispatch, orders usually arrive within:\n\n- **Tamil Nadu & Puducherry:** 2–3 working days\n- **South India** (Kerala, Karnataka, Andhra Pradesh, Telangana): 3–5 working days\n- **North India and the rest of India:** 5–7 working days\n\nRemote areas can take longer.";
       await conn.query("UPDATE cms_pages SET body_md = REPLACE(body_md, ?, ?) WHERE slug = 'shipping-policy' AND body_md LIKE CONCAT('%', ?, '%')", [oldText, newText, oldText]);
+    },
+  },
+  {
+    id: "2026-12-24-no-cash-on-delivery",
+    description: "Switch off Cash on Delivery (the shop only takes online payments) and remove it from the policies",
+    async run(conn) {
+      await conn.query("UPDATE settings SET value = JSON_SET(value, '$.cod_enabled', false) WHERE `key` = 'checkout'");
+      await conn.query("UPDATE shipping_zones SET cod_available = 0");
+      // Exact-text replacements: any sentence the owner has reworded is left alone.
+      for (const [oldText, newText] of NO_COD_POLICY_EDITS) {
+        await conn.query("UPDATE cms_pages SET body_md = REPLACE(body_md, ?, ?) WHERE kind = 'policy' AND body_md LIKE CONCAT('%', ?, '%')", [oldText, newText, oldText]);
+      }
     },
   },
 ];

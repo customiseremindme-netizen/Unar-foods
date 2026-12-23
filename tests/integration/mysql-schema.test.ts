@@ -114,7 +114,7 @@ describe.skipIf(!url)("automatic database setup", () => {
     const [before] = await pool.query<RowDataPacket[]>("SELECT COUNT(*) AS n FROM products");
 
     const results = await Promise.all([installSchema(pool), installSchema(pool)]);
-    expect(results.flatMap((r) => r.dataFixes)).toEqual(["2026-11-01-starter-products", "2026-11-01-home-sections", "2026-11-03-payment-methods", "2026-11-05-home-section-images", "2026-11-05-about-cover-and-share-card", "2026-12-03-terms-and-conditions", "2026-12-10-store-policies", "2026-12-10-refund-after-check", "2026-12-12-contact-number", "2026-12-12-pack-prices", "2026-12-17-shipping-zones", "2026-12-23-photo-alt-text", "2026-12-23-seo-text", "2026-12-23-brand-palette", "2026-12-23-label-nutrition", "2026-12-24-delivery-times"]);
+    expect(results.flatMap((r) => r.dataFixes)).toEqual(["2026-11-01-starter-products", "2026-11-01-home-sections", "2026-11-03-payment-methods", "2026-11-05-home-section-images", "2026-11-05-about-cover-and-share-card", "2026-12-03-terms-and-conditions", "2026-12-10-store-policies", "2026-12-10-refund-after-check", "2026-12-12-contact-number", "2026-12-12-pack-prices", "2026-12-17-shipping-zones", "2026-12-23-photo-alt-text", "2026-12-23-seo-text", "2026-12-23-brand-palette", "2026-12-23-label-nutrition", "2026-12-24-delivery-times", "2026-12-24-no-cash-on-delivery"]);
     const [story] = await pool.query<RowDataPacket[]>("SELECT state, JSON_UNQUOTE(JSON_EXTRACT(content, '$.image_url')) AS url FROM cms_sections WHERE `key` = 'story' ORDER BY state");
     expect(story.map((r) => `${r.state}:${r.url}`)).toEqual(["draft:/media/owner-photo.webp", "published:/images/site/banana-grove.webp"]);
 
@@ -254,6 +254,23 @@ describe.skipIf(!url)("automatic database setup", () => {
     for (const page of pages) {
       expect(page.body_md).toContain("**South India** (Kerala, Karnataka, Andhra Pradesh, Telangana): 3–5 working days");
       expect(page.body_md).not.toContain("3–7 business days");
+    }
+  });
+
+  it("switches off Cash on Delivery and takes it out of the policies", async () => {
+    await pool.query("UPDATE shipping_zones SET cod_available = 1");
+    await pool.query("UPDATE settings SET value = JSON_SET(value, '$.cod_enabled', true) WHERE `key` = 'checkout'");
+    await pool.query("DELETE FROM schema_meta WHERE `key` = 'data_migration:2026-12-24-no-cash-on-delivery'");
+    expect((await installSchema(pool)).dataFixes).toEqual(["2026-12-24-no-cash-on-delivery"]);
+    const [settings] = await pool.query<RowDataPacket[]>("SELECT value FROM settings WHERE `key` = 'checkout'");
+    const checkout = typeof settings[0].value === "string" ? JSON.parse(settings[0].value) : settings[0].value;
+    expect(checkout.cod_enabled).toBe(false);
+    const [zones] = await pool.query<RowDataPacket[]>("SELECT COUNT(*) AS n FROM shipping_zones WHERE cod_available = 1");
+    expect(Number(zones[0].n)).toBe(0);
+    const [pages] = await pool.query<RowDataPacket[]>("SELECT slug, body_md FROM cms_pages WHERE kind = 'policy' AND body_md LIKE '%Cash on Delivery%'");
+    // The only mentions left say that we don't take it.
+    for (const page of pages) {
+      for (const line of String(page.body_md).split("\n").filter((l) => l.includes("Cash on Delivery"))) expect(line).toMatch(/do not accept Cash on Delivery|don't offer Cash on Delivery/);
     }
   });
 
