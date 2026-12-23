@@ -1,6 +1,6 @@
 "use server";
 
-import { isKnownPincode } from "@/lib/validation/pincode";
+import { isKnownPincode, statesForPincode, suggestedStateForPincode } from "@/lib/validation/pincode";
 
 import { getPublicSettings } from "@/lib/settings";
 import { loadActiveZones } from "@/lib/commerce/checkout";
@@ -23,15 +23,25 @@ export async function checkDeliveryAction(_prev: DeliveryCheck | null, formData:
   if (!(await checkRateLimit("deliveryCheck", await getClientIp()))) return { ok: false, message: "Too many checks. Please try again in a few minutes." };
 
   const [settings, zones] = await Promise.all([getPublicSettings(), loadActiveZones()]);
-  const quote = quoteShipping({
-    zones,
-    shippingEnabled: settings.shipping.enabled && zones.length > 0,
-    blockedPincodes: settings.shipping.blocked_pincodes,
-    destination: { pincode },
-    weightGrams: 100 + settings.shipping.packaging_weight_grams,
-    subtotalAfterDiscountPaise: 0,
-    freeShipping: false,
-  });
+  const quoteFor = (state?: string) =>
+    quoteShipping({
+      zones,
+      shippingEnabled: settings.shipping.enabled && zones.length > 0,
+      blockedPincodes: settings.shipping.blocked_pincodes,
+      destination: { pincode, state },
+      weightGrams: 100 + settings.shipping.packaging_weight_grams,
+      subtotalAfterDiscountPaise: 0,
+      freeShipping: false,
+    });
+  // Zones are set up by state, so work out the state from the PIN code, as checkout would.
+  // A few PIN ranges are shared by two states: use the state they give the same result for,
+  // or else the main state for that range.
+  const quoteKey = (q: ReturnType<typeof quoteFor>) => (q.status === "ok" ? `${q.paise}|${q.freeShippingThresholdPaise}|${q.deliveryEstimate}|${q.codAvailable}` : q.status);
+  const states = statesForPincode(pincode);
+  const byState = states.map((st) => quoteFor(st));
+  const sameEverywhere = byState.length > 0 && byState.every((q) => quoteKey(q) === quoteKey(byState[0]));
+  const likely = suggestedStateForPincode(pincode);
+  const quote = sameEverywhere ? byState[0] : likely ? quoteFor(likely) : quoteFor();
   if (quote.status === "disabled") return { ok: false, message: "Delivery details will be confirmed at checkout." };
   if (quote.status === "unserviceable") {
     // Zones by state need the full address, which we only have at checkout.

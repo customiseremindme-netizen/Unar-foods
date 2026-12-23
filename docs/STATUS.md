@@ -7,7 +7,7 @@ site itself could not be opened or tested from the development session.
 
 ## New on 24 December 2026 (tested locally)
 
-- **Delivery times:** Tamil Nadu & Puducherry 2–3 working days, South India 3–5, North / Rest of India 5–7, shown with the delivery charge in the cart and at checkout, in llms.txt, and in the Shipping Policy's "How long delivery takes" section (only replaced if that paragraph was still the original wording). Editable per zone in Admin → Shipping.
+- **Delivery times:** Tamil Nadu & Puducherry 2–3 working days, South India 3–5, North / Rest of India 5–7, shown with the delivery charge in the cart and at checkout, in llms.txt, and in the Shipping Policy's "How long delivery takes" section (only replaced if that paragraph was still the original wording). Editable per zone in Admin → Shipping. The product page "Check delivery" box now works out the state from the PIN code, so it shows the zone's charge, free-delivery amount and delivery time instead of "enter your full address at checkout".
 
 ## New on 23 December 2026 (tested locally)
 

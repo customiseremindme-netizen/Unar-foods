@@ -209,6 +209,13 @@ test.describe("brief scenarios — storefront", () => {
     await page.fill("#pdp-pincode", "641664");
     await page.getByRole("button", { name: "Check", exact: true }).click();
     await expect(page.getByText(/we deliver to 641664/i)).toBeVisible();
+    // Zones are by state: the state comes from the PIN code, so each zone's delivery time shows.
+    for (const [pin, eta] of [["641603", "2–3 working days"], ["560001", "3–5 working days"], ["110001", "5–7 working days"]]) {
+      await page.fill("#pdp-pincode", pin);
+      await page.getByRole("button", { name: "Check", exact: true }).click();
+      await expect(page.getByText(new RegExp(`we deliver to ${pin}`, "i"))).toBeVisible();
+      await expect(page.getByText(`Estimated delivery: ${eta}`)).toBeVisible();
+    }
     await page.fill("#pdp-pincode", "12");
     await page.getByRole("button", { name: "Check", exact: true }).click();
     await expect(page.getByText(/valid 6-digit PIN/i)).toBeVisible();
