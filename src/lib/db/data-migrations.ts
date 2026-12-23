@@ -492,6 +492,24 @@ export const DATA_MIGRATIONS: DataMigration[] = [
       );
     },
   },
+  {
+    id: "2026-12-24-delivery-times",
+    description: "Delivery times per zone (2–3, 3–5 and 5–7 working days) in checkout and the Shipping Policy",
+    async run(conn) {
+      const times: [string, string][] = [
+        [SHIPPING_ZONES[0].id, "2–3 working days"],
+        [SHIPPING_ZONES[1].id, "3–5 working days"],
+        [SHIPPING_ZONES[2].id, "5–7 working days"],
+      ];
+      for (const [id, eta] of times) await conn.query("UPDATE shipping_zones SET delivery_estimate = ? WHERE id = ?", [eta, id]);
+      // Only replaces the paragraph if it is still the wording the site shipped with.
+      const oldText =
+        "After dispatch, most orders arrive within **3–7 business days**, depending on your location and the courier. Orders within Tamil Nadu usually arrive sooner, and remote areas can take longer.";
+      const newText =
+        "After dispatch, orders usually arrive within:\n\n- **Tamil Nadu & Puducherry:** 2–3 working days\n- **South India** (Kerala, Karnataka, Andhra Pradesh, Telangana): 3–5 working days\n- **North India and the rest of India:** 5–7 working days\n\nRemote areas can take longer.";
+      await conn.query("UPDATE cms_pages SET body_md = REPLACE(body_md, ?, ?) WHERE slug = 'shipping-policy' AND body_md LIKE CONCAT('%', ?, '%')", [oldText, newText, oldText]);
+    },
+  },
 ];
 
 /** Runs every step that has not run yet, in order. Returns the ids that ran. */

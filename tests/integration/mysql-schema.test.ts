@@ -114,7 +114,7 @@ describe.skipIf(!url)("automatic database setup", () => {
     const [before] = await pool.query<RowDataPacket[]>("SELECT COUNT(*) AS n FROM products");
 
     const results = await Promise.all([installSchema(pool), installSchema(pool)]);
-    expect(results.flatMap((r) => r.dataFixes)).toEqual(["2026-11-01-starter-products", "2026-11-01-home-sections", "2026-11-03-payment-methods", "2026-11-05-home-section-images", "2026-11-05-about-cover-and-share-card", "2026-12-03-terms-and-conditions", "2026-12-10-store-policies", "2026-12-10-refund-after-check", "2026-12-12-contact-number", "2026-12-12-pack-prices", "2026-12-17-shipping-zones", "2026-12-23-photo-alt-text", "2026-12-23-seo-text", "2026-12-23-brand-palette", "2026-12-23-label-nutrition"]);
+    expect(results.flatMap((r) => r.dataFixes)).toEqual(["2026-11-01-starter-products", "2026-11-01-home-sections", "2026-11-03-payment-methods", "2026-11-05-home-section-images", "2026-11-05-about-cover-and-share-card", "2026-12-03-terms-and-conditions", "2026-12-10-store-policies", "2026-12-10-refund-after-check", "2026-12-12-contact-number", "2026-12-12-pack-prices", "2026-12-17-shipping-zones", "2026-12-23-photo-alt-text", "2026-12-23-seo-text", "2026-12-23-brand-palette", "2026-12-23-label-nutrition", "2026-12-24-delivery-times"]);
     const [story] = await pool.query<RowDataPacket[]>("SELECT state, JSON_UNQUOTE(JSON_EXTRACT(content, '$.image_url')) AS url FROM cms_sections WHERE `key` = 'story' ORDER BY state");
     expect(story.map((r) => `${r.state}:${r.url}`)).toEqual(["draft:/media/owner-photo.webp", "published:/images/site/banana-grove.webp"]);
 
@@ -241,6 +241,20 @@ describe.skipIf(!url)("automatic database setup", () => {
     expect(dry.find((n) => n.nutrient === "Dietary Fibre")?.per_100g).toBe("8.65 g");
     expect(raw.find((n) => n.nutrient === "Total Sugars")).toEqual({ nutrient: "Total Sugars", per_100g: "18.75 g", per_serving: "4.69 g", rda: "" });
     expect(rows[0].nutrition_note).toMatch(/8 in the 200 g pack/);
+  });
+
+  it("adds the delivery time to each zone and the Shipping Policy", async () => {
+    const [zones] = await pool.query<RowDataPacket[]>("SELECT name, delivery_estimate FROM shipping_zones WHERE is_active = 1 ORDER BY sort_order");
+    expect(zones.map((z) => [z.name, z.delivery_estimate])).toEqual([
+      ["Tamil Nadu & Puducherry", "2–3 working days"],
+      ["South India", "3–5 working days"],
+      ["North / Rest of India", "5–7 working days"],
+    ]);
+    const [pages] = await pool.query<RowDataPacket[]>("SELECT body_md FROM cms_pages WHERE slug = 'shipping-policy'");
+    for (const page of pages) {
+      expect(page.body_md).toContain("**South India** (Kerala, Karnataka, Andhra Pradesh, Telangana): 3–5 working days");
+      expect(page.body_md).not.toContain("3–7 business days");
+    }
   });
 
   it("lets a database with the old payment rule accept the new payment methods", async () => {

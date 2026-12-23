@@ -5,6 +5,10 @@ was run for real — in a browser against a local MySQL/MariaDB database, or
 by the automated tests in `tests/` — not just written. The live Hostinger
 site itself could not be opened or tested from the development session.
 
+## New on 24 December 2026 (tested locally)
+
+- **Delivery times:** Tamil Nadu & Puducherry 2–3 working days, South India 3–5, North / Rest of India 5–7, shown with the delivery charge in the cart and at checkout, in llms.txt, and in the Shipping Policy's "How long delivery takes" section (only replaced if that paragraph was still the original wording). Editable per zone in Admin → Shipping.
+
 ## New on 23 December 2026 (tested locally)
 
 - **Photo descriptions (alt text):** each uploaded product and Instagram photo now has its own description of what it shows, applied once on the next start (only where the description was empty, the product name, or "banana purchase"). Saving a description in Admin → Content → Media library also fills it in on the products, banners, Instagram tiles and pages using that image, unless their text was written by hand.
