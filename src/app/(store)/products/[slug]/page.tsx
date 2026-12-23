@@ -82,6 +82,8 @@ export default async function ProductPage({ params, searchParams }: { params: Pa
     .filter((p) => p.id !== product.id)
     .sort((a, b) => Number(b.categories.some((c) => product.categories.some((pc) => pc.slug === c.slug))) - Number(a.categories.some((c) => product.categories.some((pc) => pc.slug === c.slug))))
     .slice(0, 3);
+  const hasServing = product.nutrition.some((n) => n.per_serving);
+  const hasRda = product.nutrition.some((n) => n.rda);
   // Photos marked for one pack size only show when that size is chosen.
   const sizeImages = imagesForVariant(product.images, variant?.id);
   const photos = sizeImages.filter((i) => !i.kind.endsWith("_label"));
@@ -254,29 +256,43 @@ export default async function ProductPage({ params, searchParams }: { params: Pa
             </DetailBlock>
             {product.nutrition.length > 0 ? (
               <DetailBlock title="Nutritional information">
-                <table className="w-full text-[0.92rem]">
-                  <caption className="sr-only">Nutritional information per 100 g</caption>
-                  <thead>
-                    <tr className="border-b border-line text-left text-[0.78rem] uppercase tracking-[0.12em] text-olive-ink">
-                      <th scope="col" className="py-2 font-semibold">
-                        Nutrient
-                      </th>
-                      <th scope="col" className="py-2 text-right font-semibold">
-                        Per 100 g
-                      </th>
-                    </tr>
-                  </thead>
-                  <tbody>
-                    {product.nutrition.map((row) => (
-                      <tr key={row.nutrient} className="border-b border-line/70">
-                        <th scope="row" className="py-2.5 text-left font-normal">
-                          {row.nutrient}
+                <div className="-mx-1 overflow-x-auto px-1">
+                  <table className="w-full text-[0.84rem] sm:text-[0.92rem]">
+                    <caption className="sr-only">Nutritional information{hasServing ? " per 100 g and per serving" : " per 100 g"}</caption>
+                    <thead>
+                      <tr className="border-b border-line text-left text-[0.7rem] uppercase tracking-[0.06em] text-olive-ink sm:text-[0.78rem] sm:tracking-[0.12em]">
+                        <th scope="col" className="py-2 font-semibold">
+                          Nutrient
                         </th>
-                        <td className="py-2.5 text-right tabular-nums">{row.per_100g}</td>
+                        <th scope="col" className="whitespace-nowrap py-2 pl-2 text-right font-semibold sm:pl-3">
+                          Per 100 g
+                        </th>
+                        {hasServing ? (
+                          <th scope="col" className="whitespace-nowrap py-2 pl-2 text-right font-semibold sm:pl-3">
+                            Per serving
+                          </th>
+                        ) : null}
+                        {hasRda ? (
+                          <th scope="col" className="whitespace-nowrap py-2 pl-2 text-right font-semibold sm:pl-3">
+                            %RDA*
+                          </th>
+                        ) : null}
                       </tr>
-                    ))}
-                  </tbody>
-                </table>
+                    </thead>
+                    <tbody>
+                      {product.nutrition.map((row) => (
+                        <tr key={row.nutrient} className="border-b border-line/70">
+                          <th scope="row" className="py-2.5 text-left font-normal">
+                            {row.nutrient}
+                          </th>
+                          <td className="whitespace-nowrap py-2.5 pl-2 text-right tabular-nums sm:pl-3">{row.per_100g}</td>
+                          {hasServing ? <td className="whitespace-nowrap py-2.5 pl-2 text-right tabular-nums sm:pl-3">{row.per_serving || "—"}</td> : null}
+                          {hasRda ? <td className="whitespace-nowrap py-2.5 pl-2 text-right tabular-nums sm:pl-3">{row.rda || "—"}</td> : null}
+                        </tr>
+                      ))}
+                    </tbody>
+                  </table>
+                </div>
                 {product.nutrition_note ? <p className="mt-3 text-[0.82rem] text-muted">{product.nutrition_note}</p> : null}
                 <p className="mt-1 text-[0.78rem] text-muted">Values as printed on the pack.</p>
               </DetailBlock>

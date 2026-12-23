@@ -44,7 +44,12 @@ export default async function EditProductPage({ params }: { params: Promise<{ id
     allergens: p.allergens ?? "",
     dietary_mark: p.dietary_mark === "vegetarian" ? "vegetarian" : "",
     nutrition: Array.isArray(p.nutrition)
-      ? (p.nutrition as { nutrient?: unknown; per_100g?: unknown }[]).map((r) => ({ nutrient: String(r?.nutrient ?? ""), per_100g: String(r?.per_100g ?? "") }))
+      ? (p.nutrition as { nutrient?: unknown; per_100g?: unknown; per_serving?: unknown; rda?: unknown }[]).map((r) => ({
+          nutrient: String(r?.nutrient ?? ""),
+          per_100g: String(r?.per_100g ?? ""),
+          per_serving: String(r?.per_serving ?? ""),
+          rda: String(r?.rda ?? ""),
+        }))
       : [],
     nutrition_note: p.nutrition_note ?? "",
     claims: labels(p.claims),

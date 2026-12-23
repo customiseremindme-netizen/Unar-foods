@@ -139,6 +139,40 @@ export const PHOTO_ALT_TEXT: [string, string][] = [
   ["/media/c66cf571-172e-409c-8688-18efd2979e81.webp", "Choosing fresh bananas at a fruit stall stacked with yellow and red bananas"],
 ];
 
+/** Nutrition tables exactly as printed on the December 2026 back labels: [nutrient, per 100 g, per 25 g serving, %RDA]. */
+const LABEL_NUTRITION: Record<string, { rows: [string, string, string, string][]; note: string }> = {
+  "banana-chewy-dry-fruits-seeds": {
+    rows: [
+      ["Energy", "344.05 kcal", "86.01 kcal", "4.30%"],
+      ["Protein", "3.40 g", "0.85 g", ""],
+      ["Carbohydrate", "68.01 g", "17.00 g", ""],
+      ["Total Sugars", "11.68 g", "2.92 g", ""],
+      ["Added Sugars", "<0.50 g", "<0.125 g", "<0.25%"],
+      ["Dietary Fibre", "8.65 g", "2.16 g", ""],
+      ["Total Fat", "6.49 g", "1.62 g", "2.42%"],
+      ["Saturated Fat", "<0.50 g", "<0.125 g", "<0.57%"],
+      ["Trans Fat", "<0.50 g", "<0.125 g", "<6.25%"],
+      ["Sodium", "0.026 mg", "0.0065 mg", "<0.01%"],
+    ],
+    note: "Serving size 25 grams · 4 servings in the 100 g pack, 8 in the 200 g pack. *%RDA per serving is calculated based on a 2,000 kcal daily diet for an average adult.",
+  },
+  "banana-chewy-fresh-raw-banana": {
+    rows: [
+      ["Energy", "337.20 kcal", "84.30 kcal", "4.22%"],
+      ["Protein", "2.70 g", "0.68 g", ""],
+      ["Carbohydrate", "81.60 g", "20.40 g", ""],
+      ["Total Sugars", "18.75 g", "4.69 g", ""],
+      ["Added Sugars", "<0.50 g", "<0.125 g", "<0.25%"],
+      ["Dietary Fibre", "6.14 g", "1.54 g", ""],
+      ["Total Fat", "<5.00 g", "<1.25 g", "<1.87%"],
+      ["Saturated Fat", "<0.50 g", "<0.125 g", "<0.57%"],
+      ["Trans Fat", "<0.50 g", "<0.125 g", "<6.25%"],
+      ["Sodium", "0.021 mg", "0.00525 mg", "<0.01%"],
+    ],
+    note: "Serving size 25 grams · Servings per pack 4. *%RDA per serving is calculated based on a 2,000 kcal daily diet for an average adult.",
+  },
+};
+
 export const DATA_MIGRATIONS: DataMigration[] = [
   {
     id: "2026-11-01-starter-products",
@@ -440,6 +474,22 @@ export const DATA_MIGRATIONS: DataMigration[] = [
         }
       }
       if (changed) await conn.query("UPDATE settings SET value = ? WHERE `key` = 'theme'", [JSON.stringify(value)]);
+    },
+  },
+  {
+    id: "2026-12-23-label-nutrition",
+    description: "Nutrition tables from the new back labels (per 100 g, per serving and %RDA) for both Banana Chewy packs",
+    async run(conn) {
+      for (const [slug, label] of Object.entries(LABEL_NUTRITION)) {
+        const nutrition = label.rows.map(([nutrient, per_100g, per_serving, rda]) => ({ nutrient, per_100g, per_serving, rda }));
+        await conn.query("UPDATE products SET nutrition = ?, nutrition_note = ? WHERE slug = ?", [JSON.stringify(nutrition), label.note, slug]);
+        // Match the pack's capital S in "Chewy & Satisfying Snack", keeping whatever approval is set.
+        await conn.query("UPDATE products SET benefits = REPLACE(benefits, 'Chewy & Satisfying snack', 'Chewy & Satisfying Snack') WHERE slug = ?", [slug]);
+      }
+      await conn.query(
+        "UPDATE products SET short_description = ? WHERE slug = 'banana-chewy-dry-fruits-seeds' AND short_description = ?",
+        ["Dehydrated banana with almonds, cashews, black dry grapes and seeds. In 100 g and 200 g packs.", "Dehydrated banana with almonds, cashews, black dry grapes and seeds. 100 g pack."],
+      );
     },
   },
 ];

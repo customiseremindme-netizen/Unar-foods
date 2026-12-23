@@ -173,7 +173,7 @@ export function Comparison({ content, products }: { content: SectionContent<"com
     { label: "Ingredients (as printed)", render: (p) => p.ingredients ?? "—" },
     { label: "Allergen advice (as printed)", render: (p) => p.allergens ?? "No allergen statement printed on pack" },
     ...nutrients.map((n) => ({ label: `${n} (per 100 g)`, render: (p: Product) => nutrientValue(p, n) })),
-    { label: "Pack", render: (p) => p.defaultVariant?.title ?? "—" },
+    { label: "Pack", render: (p) => p.variants.filter((v) => v.is_active).map((v) => v.title || `${v.weight_grams} g`).join(" · ") || "—" },
     { label: "Price", render: (p) => (p.defaultVariant ? formatINR(p.defaultVariant.price_paise) : "—") },
   ];
 

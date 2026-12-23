@@ -24,7 +24,7 @@ export type EditorProduct = Omit<ProductPayload, "variants" | "images" | "claims
   status: "draft" | "published" | "archived";
   claims: LabelItem[];
   benefits: LabelItem[];
-  nutrition: { nutrient: string; per_100g: string }[];
+  nutrition: { nutrient: string; per_100g: string; per_serving?: string; rda?: string }[];
   variants: {
     id?: string;
     title: string;
@@ -678,13 +678,16 @@ function VariantsCard({
 function NutritionTable({ rows, onChange }: { rows: EditorProduct["nutrition"]; onChange: (v: EditorProduct["nutrition"]) => void }) {
   return (
     <fieldset className="rounded-xl border border-line p-4">
-      <legend className="px-1 text-[0.82rem] font-semibold">Nutrition facts (per 100 g)</legend>
+      <legend className="px-1 text-[0.82rem] font-semibold">Nutrition facts</legend>
+      <p className="mb-3 text-[0.78rem] text-muted">Copy the table from the pack: amount per 100 g, and if printed, per serving and %RDA (leave those empty otherwise).</p>
       {rows.length === 0 ? <p className="text-[0.82rem] text-muted">No nutrition rows. The table is hidden on the website until you add some.</p> : null}
       <ol className="grid gap-2">
         {rows.map((r, i) => (
           <li key={i} className="flex flex-wrap items-center gap-2">
             <Input aria-label={`Nutrient ${i + 1}`} placeholder="Nutrient, e.g. Energy" value={r.nutrient} maxLength={60} onChange={(e) => onChange(rows.map((x, j) => (j === i ? { ...x, nutrient: e.target.value } : x)))} className="h-10 min-w-40 flex-1" />
-            <Input aria-label={`Amount for nutrient ${i + 1}`} placeholder="e.g. 352 kcal" value={r.per_100g} maxLength={40} onChange={(e) => onChange(rows.map((x, j) => (j === i ? { ...x, per_100g: e.target.value } : x)))} className="h-10 w-36" />
+            <Input aria-label={`Amount per 100 g for nutrient ${i + 1}`} placeholder="Per 100 g, e.g. 352 kcal" value={r.per_100g} maxLength={40} onChange={(e) => onChange(rows.map((x, j) => (j === i ? { ...x, per_100g: e.target.value } : x)))} className="h-10 w-36" />
+            <Input aria-label={`Amount per serving for nutrient ${i + 1}`} placeholder="Per serving" value={r.per_serving ?? ""} maxLength={40} onChange={(e) => onChange(rows.map((x, j) => (j === i ? { ...x, per_serving: e.target.value } : x)))} className="h-10 w-32" />
+            <Input aria-label={`%RDA for nutrient ${i + 1}`} placeholder="%RDA" value={r.rda ?? ""} maxLength={20} onChange={(e) => onChange(rows.map((x, j) => (j === i ? { ...x, rda: e.target.value } : x)))} className="h-10 w-24" />
             <IconButton label={`Move row ${i + 1} up`} disabled={i === 0} onClick={() => onChange(move(rows, i, i - 1))}>
               <ArrowUp className="size-4" aria-hidden="true" />
             </IconButton>
@@ -694,7 +697,7 @@ function NutritionTable({ rows, onChange }: { rows: EditorProduct["nutrition"]; 
           </li>
         ))}
       </ol>
-      <Button type="button" size="sm" variant="ghost" className="mt-2" onClick={() => onChange([...rows, { nutrient: "", per_100g: "" }])}>
+      <Button type="button" size="sm" variant="ghost" className="mt-2" onClick={() => onChange([...rows, { nutrient: "", per_100g: "", per_serving: "", rda: "" }])}>
         <Plus className="size-3.5" aria-hidden="true" /> Add row
       </Button>
     </fieldset>

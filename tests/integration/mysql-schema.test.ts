@@ -114,7 +114,7 @@ describe.skipIf(!url)("automatic database setup", () => {
     const [before] = await pool.query<RowDataPacket[]>("SELECT COUNT(*) AS n FROM products");
 
     const results = await Promise.all([installSchema(pool), installSchema(pool)]);
-    expect(results.flatMap((r) => r.dataFixes)).toEqual(["2026-11-01-starter-products", "2026-11-01-home-sections", "2026-11-03-payment-methods", "2026-11-05-home-section-images", "2026-11-05-about-cover-and-share-card", "2026-12-03-terms-and-conditions", "2026-12-10-store-policies", "2026-12-10-refund-after-check", "2026-12-12-contact-number", "2026-12-12-pack-prices", "2026-12-17-shipping-zones", "2026-12-23-photo-alt-text", "2026-12-23-seo-text", "2026-12-23-brand-palette"]);
+    expect(results.flatMap((r) => r.dataFixes)).toEqual(["2026-11-01-starter-products", "2026-11-01-home-sections", "2026-11-03-payment-methods", "2026-11-05-home-section-images", "2026-11-05-about-cover-and-share-card", "2026-12-03-terms-and-conditions", "2026-12-10-store-policies", "2026-12-10-refund-after-check", "2026-12-12-contact-number", "2026-12-12-pack-prices", "2026-12-17-shipping-zones", "2026-12-23-photo-alt-text", "2026-12-23-seo-text", "2026-12-23-brand-palette", "2026-12-23-label-nutrition"]);
     const [story] = await pool.query<RowDataPacket[]>("SELECT state, JSON_UNQUOTE(JSON_EXTRACT(content, '$.image_url')) AS url FROM cms_sections WHERE `key` = 'story' ORDER BY state");
     expect(story.map((r) => `${r.state}:${r.url}`)).toEqual(["draft:/media/owner-photo.webp", "published:/images/site/banana-grove.webp"]);
 
@@ -227,6 +227,20 @@ describe.skipIf(!url)("automatic database setup", () => {
     const value = typeof theme[0].value === "string" ? JSON.parse(theme[0].value) : theme[0].value;
     expect(value).toEqual({ forest: "#104334", olive: "#637C36", cream: "#FAEBDC", sage: "#777862", accent: "#123456" });
     await pool.query("DELETE FROM product_images WHERE url IN (?, ?)", [front, back]);
+  });
+
+  it("puts the nutrition tables from the new back labels on both products", async () => {
+    await pool.query("DELETE FROM schema_meta WHERE `key` = 'data_migration:2026-12-23-label-nutrition'");
+    expect((await installSchema(pool)).dataFixes).toEqual(["2026-12-23-label-nutrition"]);
+    const [rows] = await pool.query<RowDataPacket[]>("SELECT slug, nutrition, nutrition_note FROM products WHERE slug IN ('banana-chewy-dry-fruits-seeds', 'banana-chewy-fresh-raw-banana') ORDER BY slug");
+    const table = (v: unknown) => (typeof v === "string" ? JSON.parse(v) : v) as { nutrient: string; per_100g: string; per_serving: string; rda: string }[];
+    const dry = table(rows[0].nutrition);
+    const raw = table(rows[1].nutrition);
+    expect(dry).toHaveLength(10);
+    expect(dry[0]).toEqual({ nutrient: "Energy", per_100g: "344.05 kcal", per_serving: "86.01 kcal", rda: "4.30%" });
+    expect(dry.find((n) => n.nutrient === "Dietary Fibre")?.per_100g).toBe("8.65 g");
+    expect(raw.find((n) => n.nutrient === "Total Sugars")).toEqual({ nutrient: "Total Sugars", per_100g: "18.75 g", per_serving: "4.69 g", rda: "" });
+    expect(rows[0].nutrition_note).toMatch(/8 in the 200 g pack/);
   });
 
   it("lets a database with the old payment rule accept the new payment methods", async () => {

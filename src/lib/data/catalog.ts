@@ -6,7 +6,8 @@ import { getStaffAccess } from "@/lib/auth/session";
 import { storefrontCache } from "@/lib/cache";
 
 export type LabelItem = { label: string; approved: boolean };
-export type NutritionRow = { nutrient: string; per_100g: string };
+/** One row of the pack's nutrition table. Per serving and %RDA are optional (shown when the pack prints them). */
+export type NutritionRow = { nutrient: string; per_100g: string; per_serving?: string; rda?: string };
 
 export type ProductImage = {
   id: string;
@@ -95,7 +96,7 @@ function nutritionRows(raw: unknown): NutritionRow[] {
   if (!Array.isArray(raw)) return [];
   return raw
     .filter((r): r is NutritionRow => !!r && typeof r === "object" && typeof (r as NutritionRow).nutrient === "string")
-    .map((r) => ({ nutrient: r.nutrient, per_100g: String(r.per_100g ?? "") }));
+    .map((r) => ({ nutrient: r.nutrient, per_100g: String(r.per_100g ?? ""), per_serving: String(r.per_serving ?? ""), rda: String(r.rda ?? "") }));
 }
 
 type Row = Record<string, unknown> & {

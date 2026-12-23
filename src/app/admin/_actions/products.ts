@@ -30,7 +30,16 @@ const productSchema = z.object({
   ingredients: opt(2000),
   allergens: opt(1000),
   dietary_mark: z.enum(["", "vegetarian"]).transform((v) => v || null),
-  nutrition: z.array(z.object({ nutrient: z.string().trim().min(1).max(60), per_100g: z.string().trim().min(1).max(40) })).max(30),
+  nutrition: z
+    .array(
+      z.object({
+        nutrient: z.string().trim().min(1).max(60),
+        per_100g: z.string().trim().min(1).max(40),
+        per_serving: z.string().trim().max(40).default(""),
+        rda: z.string().trim().max(20).default(""),
+      }),
+    )
+    .max(30),
   nutrition_note: opt(300),
   claims: z.array(label).max(20),
   benefits: z.array(label).max(20),
