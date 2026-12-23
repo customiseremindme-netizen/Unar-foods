@@ -20,5 +20,5 @@ export function upiPaymentLink(input: { upiId: string; payeeName: string; amount
 
 /** The same link as a QR code (SVG) for paying from another phone. */
 export async function upiQrSvg(link: string): Promise<string> {
-  return QRCode.toString(link, { type: "svg", margin: 1, errorCorrectionLevel: "M", color: { dark: "#223b29", light: "#ffffff" } });
+  return QRCode.toString(link, { type: "svg", margin: 1, errorCorrectionLevel: "M", color: { dark: "#0B3127", light: "#ffffff" } });
 }

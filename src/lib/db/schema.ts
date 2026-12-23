@@ -321,6 +321,8 @@ export const TABLES: Record<string, Table> = {
       width: int({ nullable: true }),
       height: int({ nullable: true }),
       sort_order: int({ default: 0 }),
+      // Set when a photo belongs to one pack size (e.g. the back of the 200 g pouch); empty = every size.
+      variant_id: ref("product_variants", "set null"),
       created_at: createdAt(),
     },
     primaryKey: ["id"],

@@ -8,7 +8,7 @@ import { formatDate } from "@/lib/utils";
 
 export const metadata: Metadata = {
   title: "Journal",
-  description: "Stories, tips and news from UNAR.",
+  description: "Stories, snack ideas and news from UNAR, the makers of Banana Chewy dehydrated banana snacks.",
   alternates: { canonical: "/blog" },
 };
 

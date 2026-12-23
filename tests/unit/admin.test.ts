@@ -21,7 +21,7 @@ describe("report date ranges (India time)", () => {
 describe("settings", () => {
   it("bad stored values fall back to safe defaults instead of breaking the site", () => {
     const theme = parseSetting("theme", { forest: "not-a-colour", olive: "#7A8F3D" });
-    expect(theme.forest).toBe("#2E4E36");
+    expect(theme.forest).toBe("#104334");
     expect(theme.olive).toBe("#7A8F3D");
   });
   it("COD is off by default and GST is never assumed", () => {

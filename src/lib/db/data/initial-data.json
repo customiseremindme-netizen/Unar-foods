@@ -271,11 +271,11 @@
   {
    "key": "theme",
    "value": {
-    "sage": "#A8B99A",
-    "cream": "#F2F1E6",
-    "olive": "#7A8F3D",
-    "accent": "#E2B33C",
-    "forest": "#2E4E36"
+    "sage": "#777862",
+    "cream": "#FAEBDC",
+    "olive": "#637C36",
+    "accent": "#F9D086",
+    "forest": "#104334"
    },
    "is_public": true,
    "updated_by": null

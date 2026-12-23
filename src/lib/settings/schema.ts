@@ -8,7 +8,7 @@ import { emailSchema, linkSchema } from "@/lib/validation/common";
  * can never crash the storefront.
  */
 
-const hex = z.string().regex(/^#[0-9a-fA-F]{6}$/, "Use a colour like #2E4E36");
+const hex = z.string().regex(/^#[0-9a-fA-F]{6}$/, "Use a colour like #104334");
 const navLink = z.object({ label: z.string().trim().min(1).max(40), href: linkSchema });
 
 export const settingsSchemas = {
@@ -37,11 +37,11 @@ export const settingsSchemas = {
     favicon_url: z.string().trim().max(500).default(""),
   }),
   theme: z.object({
-    forest: hex.default("#2E4E36"),
-    olive: hex.default("#7A8F3D"),
-    cream: hex.default("#F2F1E6"),
-    sage: hex.default("#A8B99A"),
-    accent: hex.default("#E2B33C"),
+    forest: hex.default("#104334"),
+    olive: hex.default("#637C36"),
+    cream: hex.default("#FAEBDC"),
+    sage: hex.default("#777862"),
+    accent: hex.default("#F9D086"),
   }),
   seo: z.object({
     site_title: z.string().trim().max(120).default("UNAR — One Healthy Habit a Day"),

@@ -120,6 +120,25 @@ const IMAGE_ORDER: Record<string, Record<string, [number, string, number, string
   },
 };
 
+/**
+ * Descriptions (alt text) for the owner's uploaded photos, written from what each
+ * photo shows. Only filled where the current description is empty, just the
+ * product name, or the placeholder "banana purchase".
+ */
+export const PHOTO_ALT_TEXT: [string, string][] = [
+  ["/media/98df56e9-e09f-44d4-b53f-e3768db02834.webp", "UNAR Banana Chewy With Dry Fruits & Seeds pouch, front view, with bananas and banana chews beside it"],
+  ["/media/914b8b9f-050c-439a-91be-309a23e4ca1f.webp", "Back of the UNAR Banana Chewy With Dry Fruits & Seeds pouch showing the ingredients list and nutrition label"],
+  ["/media/08252fa1-a2fb-40f6-b117-12778bafb065.webp", "The nine ingredients of Banana Chewy With Dry Fruits & Seeds: banana, almonds, cashews, black raisins, black and white sesame seeds, sunflower, melon and pumpkin seeds"],
+  ["/media/c0c811d4-39e9-4dd8-8575-00cdfa927546.webp", "UNAR Banana Chewy With Dry Fruits & Seeds pouch with a banana chew topped with nuts and seeds, almonds and cashews around it"],
+  ["/media/9c194c23-c393-4e2e-aea3-ba9b3e016cea.webp", "UNAR Banana Chewy With Dry Fruits & Seeds pouch on a picnic blanket with sunglasses, a basket of bananas and banana chews"],
+  ["/media/53e2b6f1-1566-4f0e-9d8a-b0ab2b4137a4.webp", "UNAR Banana Chewy Fresh Raw Banana pouch, front view, with a dehydrated banana chew beside it"],
+  ["/media/3b174f1c-84f5-4c60-bb2f-b6a6c4b4e2f7.webp", "Back of the UNAR Banana Chewy Fresh Raw Banana pouch showing the ingredients list and nutrition label"],
+  ["/media/25847c29-5a26-4cef-82aa-a367cc925d5f.webp", "A bunch of fresh bananas beside sliced, dehydrated banana chews — the one ingredient in Fresh Raw Banana"],
+  ["/media/9bba4cf0-c6ce-43b6-9139-448d3f39c0d2.webp", "UNAR Banana Chewy Fresh Raw Banana pouch with soft dehydrated banana chews and banana slices"],
+  ["/media/623f714d-c767-4c64-96c2-82006f5ef470.webp", "UNAR Banana Chewy Fresh Raw Banana pouch on a picnic blanket with sunglasses, a basket of bananas and banana chews"],
+  ["/media/c66cf571-172e-409c-8688-18efd2979e81.webp", "Choosing fresh bananas at a fruit stall stacked with yellow and red bananas"],
+];
+
 export const DATA_MIGRATIONS: DataMigration[] = [
   {
     id: "2026-11-01-starter-products",
@@ -343,6 +362,84 @@ export const DATA_MIGRATIONS: DataMigration[] = [
           [z.id, z.name, i, JSON.stringify(z.states), z.rate, z.freeFrom, codAvailable, z.notes],
         );
       }
+    },
+  },
+  {
+    id: "2026-12-23-photo-alt-text",
+    description: "Describe each uploaded product and Instagram photo (alt text) instead of repeating the product name",
+    async run(conn) {
+      for (const [url, alt] of PHOTO_ALT_TEXT) {
+        await conn.query("UPDATE media_assets SET alt = ? WHERE url = ? AND alt = ''", [alt, url]);
+        await conn.query(
+          "UPDATE product_images pi JOIN products p ON p.id = pi.product_id SET pi.alt = ? WHERE pi.url = ? AND (pi.alt = '' OR pi.alt = p.title)",
+          [alt, url],
+        );
+        await conn.query("UPDATE instagram_posts SET image_alt = ? WHERE image_url = ? AND (image_alt = '' OR LOWER(image_alt) = 'banana purchase')", [alt, url]);
+        await conn.query("UPDATE banners SET image_alt = ? WHERE image_url = ? AND (image_alt IS NULL OR image_alt = '')", [alt, url]);
+      }
+    },
+  },
+  {
+    id: "2026-12-23-seo-text",
+    description: "Fuller search descriptions; product titles and the pack-size FAQ cover both pack sizes",
+    async run(conn) {
+      // Each update only replaces the exact text the site shipped with, so anything edited in the admin is kept.
+      const pages: [string, string, string][] = [
+        ["about", "The story behind UNAR and Banana Chewy — one healthy habit a day.", "The story behind UNAR and Banana Chewy, our chewy dehydrated banana snacks, and the simple idea behind them: one healthy habit a day."],
+        ["privacy-policy", "How UNAR collects, uses and protects your personal data.", "How UNAR collects, uses, shares and protects your personal data when you shop on unarfoods.com, and how to reach our Grievance Officer."],
+        ["cancellation-policy", "UNAR order cancellation policy.", "How to cancel a UNAR order before it is dispatched, what happens to an online payment, and when UNAR may cancel an order."],
+      ];
+      for (const [slug, oldText, next] of pages) {
+        await conn.query("UPDATE cms_pages SET seo_description = ? WHERE slug = ? AND seo_description = ?", [next, slug, oldText]);
+      }
+      await conn.query(
+        "UPDATE categories SET seo_description = ? WHERE slug = 'banana-chewy' AND (seo_description IS NULL OR seo_description = '')",
+        ["Shop UNAR Banana Chewy: chewy dehydrated banana snacks in two varieties, Fresh Raw Banana and With Dry Fruits & Seeds. Delivered across India."],
+      );
+      await conn.query(
+        "UPDATE products SET seo_title = REPLACE(seo_title, ' (100 g)', '') WHERE slug IN ('banana-chewy-dry-fruits-seeds', 'banana-chewy-fresh-raw-banana') AND seo_title LIKE '% (100 g)'",
+      );
+      const [rows] = await conn.query(
+        "SELECT COUNT(*) AS n FROM product_variants v JOIN products p ON p.id = v.product_id WHERE p.slug = 'banana-chewy-dry-fruits-seeds' AND v.is_active = 1 AND v.weight_grams = 200",
+      );
+      if (Number((rows as { n: number }[])[0]?.n ?? 0) > 0) {
+        await conn.query(
+          "UPDATE products SET seo_description = REPLACE(seo_description, '100 g pack.', 'In 100 g and 200 g packs.') WHERE slug = 'banana-chewy-dry-fruits-seeds' AND seo_description LIKE '%100 g pack.%'",
+        );
+        await conn.query(
+          "UPDATE faqs SET answer_md = ? WHERE answer_md = ?",
+          [
+            "Banana Chewy — Fresh Raw Banana comes in a 100 g pack. Banana Chewy — With Dry Fruits & Seeds comes in 100 g and 200 g packs. The nutrition panel lists a serving size of 25 g — about 4 servings per 100 g.",
+            "Each pack has a net weight of 100 g. The nutrition panel lists a serving size of 25 g — about 4 servings per pack.",
+          ],
+        );
+      }
+    },
+  },
+  {
+    id: "2026-12-23-brand-palette",
+    description: "Switch the shop theme to the new UNAR colour palette (only colours still on the original values)",
+    async run(conn) {
+      const swap: Record<string, [string, string]> = {
+        forest: ["#2E4E36", "#104334"],
+        olive: ["#7A8F3D", "#637C36"],
+        cream: ["#F2F1E6", "#FAEBDC"],
+        sage: ["#A8B99A", "#777862"],
+        accent: ["#E2B33C", "#F9D086"],
+      };
+      const [rows] = await conn.query("SELECT value FROM settings WHERE `key` = 'theme'");
+      const row = (rows as { value: unknown }[])[0];
+      if (!row) return;
+      const value = (typeof row.value === "string" ? JSON.parse(row.value) : row.value) as Record<string, string>;
+      let changed = false;
+      for (const [key, [oldColour, newColour]] of Object.entries(swap)) {
+        // A colour chosen in the admin (anything but the original) is kept.
+        if (String(value[key] ?? "").toLowerCase() === oldColour.toLowerCase()) {
+          value[key] = newColour;
+          changed = true;
+        }
+      }
+      if (changed) await conn.query("UPDATE settings SET value = ? WHERE `key` = 'theme'", [JSON.stringify(value)]);
     },
   },
 ];

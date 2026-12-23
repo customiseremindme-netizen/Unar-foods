@@ -143,7 +143,7 @@ export function ProductsTable({ rows, canWrite }: { rows: ProductRow[]; canWrite
                       </span>
                       <span className="min-w-0">
                         <span className="line-clamp-2">{p.title}</span>
-                        {p.featured ? <Star className="ml-1 inline size-3.5 fill-banana text-banana" aria-label="Featured" /> : null}
+                        {p.featured ? <Star className="ml-1 inline size-3.5 fill-banana text-banana-deep" aria-label="Featured" /> : null}
                         <span className="block font-mono text-[0.72rem] font-normal text-muted">{p.skus.join(", ")}</span>
                       </span>
                     </Link>

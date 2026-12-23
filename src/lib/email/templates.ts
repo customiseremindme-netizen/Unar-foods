@@ -65,10 +65,10 @@ export function renderOrderEmail(input: {
   const rows = order.items
     .map(
       (item) => `<tr>
-        <td style="padding:8px 0;border-bottom:1px solid #e4e2d6;color:#262823;font-size:14px;">${escapeHtml(item.title)}${
-          item.variant_title ? ` <span style="color:#6b6e64">(${escapeHtml(item.variant_title)})</span>` : ""
+        <td style="padding:8px 0;border-bottom:1px solid #E6D3BD;color:#231F20;font-size:14px;">${escapeHtml(item.title)}${
+          item.variant_title ? ` <span style="color:#5C5D4A">(${escapeHtml(item.variant_title)})</span>` : ""
         } × ${item.quantity}</td>
-        <td style="padding:8px 0;border-bottom:1px solid #e4e2d6;color:#262823;font-size:14px;text-align:right;white-space:nowrap;">${formatINR(item.line_total_paise)}</td>
+        <td style="padding:8px 0;border-bottom:1px solid #E6D3BD;color:#231F20;font-size:14px;text-align:right;white-space:nowrap;">${formatINR(item.line_total_paise)}</td>
       </tr>`,
     )
     .join("");
@@ -84,8 +84,8 @@ export function renderOrderEmail(input: {
   const totalsHtml = totals
     .map(
       ([label, value], i) => `<tr>
-        <td style="padding:4px 0;color:${i === totals.length - 1 ? "#2E4E36" : "#4b4e45"};font-size:${i === totals.length - 1 ? "16px;font-weight:700" : "14px"};">${escapeHtml(label)}</td>
-        <td style="padding:4px 0;text-align:right;color:${i === totals.length - 1 ? "#2E4E36" : "#4b4e45"};font-size:${i === totals.length - 1 ? "16px;font-weight:700" : "14px"};">${escapeHtml(value)}</td>
+        <td style="padding:4px 0;color:${i === totals.length - 1 ? "#104334" : "#3F4036"};font-size:${i === totals.length - 1 ? "16px;font-weight:700" : "14px"};">${escapeHtml(label)}</td>
+        <td style="padding:4px 0;text-align:right;color:${i === totals.length - 1 ? "#104334" : "#3F4036"};font-size:${i === totals.length - 1 ? "16px;font-weight:700" : "14px"};">${escapeHtml(value)}</td>
       </tr>`,
     )
     .join("");
@@ -93,19 +93,19 @@ export function renderOrderEmail(input: {
   const address = addressLines(order.shipping_address).map(escapeHtml).join("<br>");
   const showItems = input.showItems ?? true;
 
-  const html = `<!doctype html><html><body style="margin:0;padding:0;background:#F2F1E6;font-family:Arial,Helvetica,sans-serif;">
-  <table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="background:#F2F1E6;padding:24px 12px;">
+  const html = `<!doctype html><html><body style="margin:0;padding:0;background:#FAEBDC;font-family:Arial,Helvetica,sans-serif;">
+  <table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="background:#FAEBDC;padding:24px 12px;">
     <tr><td align="center">
-      <table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="max-width:560px;background:#FBFAF5;border-radius:16px;overflow:hidden;">
-        <tr><td style="padding:28px 32px 8px;text-align:center;background:#F2F1E6;">
+      <table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="max-width:560px;background:#FDF6EE;border-radius:16px;overflow:hidden;">
+        <tr><td style="padding:28px 32px 8px;text-align:center;background:#FAEBDC;">
           <img src="${ctx.siteUrl}/brand/unar-logo-email.png" width="180" alt="${escapeHtml(ctx.storeName)}" style="display:inline-block;border:0;max-width:180px;height:auto;">
         </td></tr>
         <tr><td style="padding:24px 32px 0;">
-          <h1 style="margin:0 0 12px;font-family:Georgia,'Times New Roman',serif;font-weight:normal;font-size:24px;color:#2E4E36;">${escapeHtml(input.heading)}</h1>
-          <p style="margin:0 0 16px;font-size:15px;line-height:1.6;color:#262823;">Hi ${escapeHtml(order.customer_name)},</p>
-          <p style="margin:0 0 16px;font-size:15px;line-height:1.6;color:#262823;">${escapeHtml(input.intro)}</p>
+          <h1 style="margin:0 0 12px;font-family:Georgia,'Times New Roman',serif;font-weight:normal;font-size:24px;color:#104334;">${escapeHtml(input.heading)}</h1>
+          <p style="margin:0 0 16px;font-size:15px;line-height:1.6;color:#231F20;">Hi ${escapeHtml(order.customer_name)},</p>
+          <p style="margin:0 0 16px;font-size:15px;line-height:1.6;color:#231F20;">${escapeHtml(input.intro)}</p>
           ${ctx.extraHtml ?? ""}
-          <p style="margin:0 0 20px;font-size:14px;color:#4b4e45;">Order <strong style="color:#2E4E36;">${escapeHtml(order.order_number)}</strong></p>
+          <p style="margin:0 0 20px;font-size:14px;color:#3F4036;">Order <strong style="color:#104334;">${escapeHtml(order.order_number)}</strong></p>
         </td></tr>
         ${
           showItems
@@ -114,19 +114,19 @@ export function renderOrderEmail(input: {
           <table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="margin-top:12px;">${totalsHtml}</table>
         </td></tr>
         <tr><td style="padding:20px 32px 0;">
-          <p style="margin:0 0 6px;font-size:12px;letter-spacing:1px;text-transform:uppercase;color:#5B6B2C;">Delivering to</p>
-          <p style="margin:0;font-size:14px;line-height:1.6;color:#262823;">${address}</p>
+          <p style="margin:0 0 6px;font-size:12px;letter-spacing:1px;text-transform:uppercase;color:#4B5E28;">Delivering to</p>
+          <p style="margin:0;font-size:14px;line-height:1.6;color:#231F20;">${address}</p>
         </td></tr>`
             : ""
         }
         <tr><td style="padding:28px 32px;" align="center">
-          <a href="${ctx.orderUrl}" style="display:inline-block;background:#2E4E36;color:#F2F1E6;text-decoration:none;padding:12px 28px;border-radius:999px;font-size:14px;font-weight:bold;">View your order</a>
+          <a href="${ctx.orderUrl}" style="display:inline-block;background:#104334;color:#FAEBDC;text-decoration:none;padding:12px 28px;border-radius:999px;font-size:14px;font-weight:bold;">View your order</a>
         </td></tr>
-        <tr><td style="padding:20px 32px 28px;border-top:1px solid #e4e2d6;text-align:center;">
-          <p style="margin:0;font-size:12px;line-height:1.6;color:#6b6e64;">Questions? Reply to this email or contact us at ${escapeHtml(ctx.storeEmail)}${
+        <tr><td style="padding:20px 32px 28px;border-top:1px solid #E6D3BD;text-align:center;">
+          <p style="margin:0;font-size:12px;line-height:1.6;color:#5C5D4A;">Questions? Reply to this email or contact us at ${escapeHtml(ctx.storeEmail)}${
             ctx.storePhone ? ` · ${escapeHtml(ctx.storePhone)}` : ""
           }.</p>
-          <p style="margin:8px 0 0;font-size:12px;color:#6b6e64;">${escapeHtml(ctx.storeName)} — One Healthy Habit a Day</p>
+          <p style="margin:8px 0 0;font-size:12px;color:#5C5D4A;">${escapeHtml(ctx.storeName)} — One Healthy Habit a Day</p>
         </td></tr>
       </table>
     </td></tr>
@@ -175,26 +175,26 @@ export function renderActionEmail(input: {
   footnote: string;
 }): { html: string; text: string } {
   const paragraphs = input.paragraphs
-    .map((p) => `<p style="margin:0 0 16px;font-size:15px;line-height:1.6;color:#262823;">${escapeHtml(p)}</p>`)
+    .map((p) => `<p style="margin:0 0 16px;font-size:15px;line-height:1.6;color:#231F20;">${escapeHtml(p)}</p>`)
     .join("");
-  const html = `<!doctype html><html><body style="margin:0;padding:0;background:#F2F1E6;font-family:Arial,Helvetica,sans-serif;">
-  <table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="background:#F2F1E6;padding:24px 12px;">
+  const html = `<!doctype html><html><body style="margin:0;padding:0;background:#FAEBDC;font-family:Arial,Helvetica,sans-serif;">
+  <table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="background:#FAEBDC;padding:24px 12px;">
     <tr><td align="center">
-      <table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="max-width:560px;background:#FBFAF5;border-radius:16px;overflow:hidden;">
-        <tr><td style="padding:28px 32px 8px;text-align:center;background:#F2F1E6;">
+      <table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="max-width:560px;background:#FDF6EE;border-radius:16px;overflow:hidden;">
+        <tr><td style="padding:28px 32px 8px;text-align:center;background:#FAEBDC;">
           <img src="${input.siteUrl}/brand/unar-logo-email.png" width="180" alt="${escapeHtml(input.storeName)}" style="display:inline-block;border:0;max-width:180px;height:auto;">
         </td></tr>
         <tr><td style="padding:24px 32px 0;">
-          <h1 style="margin:0 0 12px;font-family:Georgia,'Times New Roman',serif;font-weight:normal;font-size:24px;color:#2E4E36;">${escapeHtml(input.heading)}</h1>
-          <p style="margin:0 0 16px;font-size:15px;line-height:1.6;color:#262823;">Hi${input.greetingName ? ` ${escapeHtml(input.greetingName)}` : ""},</p>
+          <h1 style="margin:0 0 12px;font-family:Georgia,'Times New Roman',serif;font-weight:normal;font-size:24px;color:#104334;">${escapeHtml(input.heading)}</h1>
+          <p style="margin:0 0 16px;font-size:15px;line-height:1.6;color:#231F20;">Hi${input.greetingName ? ` ${escapeHtml(input.greetingName)}` : ""},</p>
           ${paragraphs}
         </td></tr>
         <tr><td style="padding:8px 32px 28px;" align="center">
-          <a href="${escapeHtml(input.buttonUrl)}" style="display:inline-block;background:#2E4E36;color:#F2F1E6;text-decoration:none;padding:12px 28px;border-radius:999px;font-size:14px;font-weight:bold;">${escapeHtml(input.buttonLabel)}</a>
+          <a href="${escapeHtml(input.buttonUrl)}" style="display:inline-block;background:#104334;color:#FAEBDC;text-decoration:none;padding:12px 28px;border-radius:999px;font-size:14px;font-weight:bold;">${escapeHtml(input.buttonLabel)}</a>
         </td></tr>
-        <tr><td style="padding:20px 32px 28px;border-top:1px solid #e4e2d6;text-align:center;">
-          <p style="margin:0;font-size:12px;line-height:1.6;color:#6b6e64;">${escapeHtml(input.footnote)}</p>
-          <p style="margin:8px 0 0;font-size:12px;color:#6b6e64;">${escapeHtml(input.storeName)} — One Healthy Habit a Day</p>
+        <tr><td style="padding:20px 32px 28px;border-top:1px solid #E6D3BD;text-align:center;">
+          <p style="margin:0;font-size:12px;line-height:1.6;color:#5C5D4A;">${escapeHtml(input.footnote)}</p>
+          <p style="margin:8px 0 0;font-size:12px;color:#5C5D4A;">${escapeHtml(input.storeName)} — One Healthy Habit a Day</p>
         </td></tr>
       </table>
     </td></tr>

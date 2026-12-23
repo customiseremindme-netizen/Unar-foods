@@ -251,12 +251,13 @@ export type Database = {
         ]
       }
       "product_images": {
-        Row: { "alt": string; "created_at": string; "height": number | null; "id": string; "kind": string; "product_id": string; "sort_order": number; "storage_path": string | null; "url": string; "width": number | null }
+        Row: { "alt": string; "created_at": string; "height": number | null; "id": string; "kind": string; "product_id": string; "sort_order": number; "storage_path": string | null; "url": string; "variant_id": string | null; "width": number | null }
         ComputedFields: never
-        Insert: { "alt"?: string; "created_at"?: string; "height"?: number | null; "id"?: string; "kind"?: string; "product_id": string; "sort_order"?: number; "storage_path"?: string | null; "url": string; "width"?: number | null }
-        Update: { "alt"?: string; "created_at"?: string; "height"?: number | null; "id"?: string; "kind"?: string; "product_id"?: string; "sort_order"?: number; "storage_path"?: string | null; "url"?: string; "width"?: number | null }
+        Insert: { "alt"?: string; "created_at"?: string; "height"?: number | null; "id"?: string; "kind"?: string; "product_id": string; "sort_order"?: number; "storage_path"?: string | null; "url": string; "variant_id"?: string | null; "width"?: number | null }
+        Update: { "alt"?: string; "created_at"?: string; "height"?: number | null; "id"?: string; "kind"?: string; "product_id"?: string; "sort_order"?: number; "storage_path"?: string | null; "url"?: string; "variant_id"?: string | null; "width"?: number | null }
         Relationships: [
           { foreignKeyName: "product_images_product_id_fkey"; columns: ["product_id"]; isOneToOne: false; referencedRelation: "products"; referencedColumns: ["id"] },
+          { foreignKeyName: "product_images_variant_id_fkey"; columns: ["variant_id"]; isOneToOne: false; referencedRelation: "product_variants"; referencedColumns: ["id"] },
         ]
       }
       "product_variants": {

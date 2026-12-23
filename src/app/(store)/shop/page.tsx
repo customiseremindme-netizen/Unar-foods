@@ -29,7 +29,7 @@ export async function generateMetadata({ searchParams }: { searchParams: SearchP
   const title = category ? category.name : "Shop";
   return {
     title,
-    description: category?.description ?? "Shop UNAR Banana Chewy — chewy dehydrated banana snacks in two varieties.",
+    description: category?.seo_description || category?.description || "Shop UNAR Banana Chewy — chewy dehydrated banana snacks in two varieties, Fresh Raw Banana and With Dry Fruits & Seeds. Delivered across India.",
     alternates: { canonical: category ? `/shop?collection=${category.slug}` : "/shop" },
     // Search/sort variations shouldn't be indexed separately.
     robots: one(params.q) || one(params.sort) || one(params.page) ? { index: false, follow: true } : undefined,

@@ -183,7 +183,7 @@ export function ReviewForm({
             >
               <Star
                 aria-hidden="true"
-                className={cn("size-7 transition-colors", n <= (hover || rating) ? "fill-banana text-banana" : "text-line")}
+                className={cn("size-7 transition-colors", n <= (hover || rating) ? "fill-banana text-banana-deep" : "text-line")}
                 strokeWidth={1.4}
               />
             </button>

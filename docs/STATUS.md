@@ -5,6 +5,14 @@ was run for real — in a browser against a local MySQL/MariaDB database, or
 by the automated tests in `tests/` — not just written. The live Hostinger
 site itself could not be opened or tested from the development session.
 
+## New on 23 December 2026 (tested locally)
+
+- **Photo descriptions (alt text):** each uploaded product and Instagram photo now has its own description of what it shows, applied once on the next start (only where the description was empty, the product name, or "banana purchase"). Saving a description in Admin → Content → Media library also fills it in on the products, banners, Instagram tiles and pages using that image, unless their text was written by hand.
+- **Media library:** each upload shows where it's used ("Used in: Product photo: …"). Filters for "Not used" and "Missing description", a "Remove N unused" button (asks first; images on products, homepage sections and drafts, pages, banners, settings and past orders are never counted as unused), and Delete only appears on unused images.
+- **Photos per pack size:** in the product editor each photo has "Show for" (All sizes / 100 g only / 200 g only…). The product page shows shared photos plus the chosen size's own photos; shop cards use a shared photo. New column `product_images.variant_id` (additive, empty = all sizes).
+- **Colour palette:** forest green #104334, warm cream #FAEBDC, banana gold #F9D086, brick red #8D3826, logo green #2F6130, leaf green #637C36, olive grey #777862, charcoal #231F20, across the site, emails and the payment page. Small grey text uses a darker olive grey (#5C5D4A) so it stays readable. The stored theme setting is switched once on start, only for colours still on the old originals.
+- **SEO / AI search:** product titles no longer repeat "UNAR" or say "(100 g)"; fuller search descriptions for the About, Privacy, Cancellation, Journal and Banana Chewy pages; the pack-size FAQ and llms.txt list both pack sizes. Each text is only replaced if it still matches what the site shipped with.
+
 ## New on 22 December 2026 (tested locally)
 - **Product pages fixed on the live site:** real browsers got "Something went
   wrong" on product pages because the host couldn't find script files whose

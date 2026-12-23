@@ -39,7 +39,7 @@ export type EditorProduct = Omit<ProductPayload, "variants" | "images" | "claims
     stock: number;
     is_demo_stock: boolean;
   }[];
-  images: { id?: string; url: string; alt: string; kind: ImageKind; width: number | null; height: number | null }[];
+  images: { id?: string; url: string; alt: string; kind: ImageKind; width: number | null; height: number | null; variant_sku?: string }[];
 };
 
 const IMAGE_KINDS: { value: ImageKind; label: string }[] = [
@@ -140,7 +140,13 @@ export function ProductEditor({
             </div>
           </Card>
 
-          <ImagesCard images={p.images} onChange={(images) => set("images", images)} productName={p.title} error={err("images")} />
+          <ImagesCard
+            images={p.images}
+            onChange={(images) => set("images", images)}
+            productName={p.title}
+            error={err("images")}
+            sizes={p.variants.filter((v) => v.sku.trim()).map((v) => ({ sku: v.sku.trim(), label: v.title || `${v.weight_grams} g` }))}
+          />
 
           <VariantsCard variants={p.variants} onChange={(variants) => set("variants", variants)} errors={errors} canEditStock={canEditStock && canWrite} liveStock={Object.fromEntries(initial.variants.filter((v) => v.id).map((v) => [v.id!, v.stock]))} />
 
@@ -387,7 +393,19 @@ function move<T>(list: T[], from: number, to: number): T[] {
 // ---------------------------------------------------------------------------
 // Images
 // ---------------------------------------------------------------------------
-function ImagesCard({ images, onChange, productName, error }: { images: EditorProduct["images"]; onChange: (v: EditorProduct["images"]) => void; productName: string; error?: string }) {
+function ImagesCard({
+  images,
+  onChange,
+  productName,
+  error,
+  sizes = [],
+}: {
+  images: EditorProduct["images"];
+  onChange: (v: EditorProduct["images"]) => void;
+  productName: string;
+  error?: string;
+  sizes?: { sku: string; label: string }[];
+}) {
   const fileRef = useRef<HTMLInputElement>(null);
   const { upload, uploading } = useImageUpload("products");
   const [pickerOpen, setPickerOpen] = useState(false);
@@ -398,7 +416,7 @@ function ImagesCard({ images, onChange, productName, error }: { images: EditorPr
     <Card
       id="section-images"
       title="Images"
-      description="The first image is the main product image. Drag to reorder, or use the arrows. Label artwork can be added so customers can read the pack."
+      description="The first image is the main product image. Drag to reorder, or use the arrows. Label artwork can be added so customers can read the pack. If the product has more than one size, use “Show for” to give a size its own photos (for example the back of the 200 g pack)."
      
       actions={
         <div className="flex flex-wrap gap-2">
@@ -484,6 +502,26 @@ function ImagesCard({ images, onChange, productName, error }: { images: EditorPr
                       ))}
                     </Select>
                   </div>
+                  {sizes.length > 1 ? (
+                    <div>
+                      <Label htmlFor={`img-size-${i}`} className="text-[0.75rem]">
+                        Show for
+                      </Label>
+                      <Select
+                        id={`img-size-${i}`}
+                        value={sizes.some((z) => z.sku === img.variant_sku) ? img.variant_sku : ""}
+                        onChange={(e) => onChange(images.map((x, j) => (j === i ? { ...x, variant_sku: e.target.value } : x)))}
+                        className="h-10 w-44 py-0 text-[0.85rem]"
+                      >
+                        <option value="">All sizes</option>
+                        {sizes.map((z) => (
+                          <option key={z.sku} value={z.sku}>
+                            {z.label} only
+                          </option>
+                        ))}
+                      </Select>
+                    </div>
+                  ) : null}
                   <span className="truncate pb-2 text-[0.72rem] text-muted">{img.width && img.height ? `${img.width}×${img.height}px` : ""}</span>
                 </div>
               </div>

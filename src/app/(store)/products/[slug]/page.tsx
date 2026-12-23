@@ -3,7 +3,7 @@ import type { ReactNode } from "react";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { BadgeCheck, Leaf, PackageCheck, ShieldCheck, Truck } from "lucide-react";
-import { getPreviewProductBySlug, getProductBySlug, getPublishedProducts, primaryImage, variantAvailability } from "@/lib/data/catalog";
+import { getPreviewProductBySlug, getProductBySlug, getPublishedProducts, imagesForVariant, primaryImage, variantAvailability } from "@/lib/data/catalog";
 import { getApprovedReviews, getProductReviews, reviewStats } from "@/lib/data/reviews";
 import { getPublicSettings } from "@/lib/settings";
 import { getSessionUser } from "@/lib/auth/session";
@@ -35,7 +35,8 @@ export async function generateMetadata({ params }: { params: Params }): Promise<
   const title = product.seo_title || product.title;
   const description = product.seo_description || product.short_description || undefined;
   return {
-    title,
+    // The product name already starts with the brand, so skip the " · UNAR" suffix.
+    title: /\bUNAR\b/.test(title) ? { absolute: title } : title,
     description,
     alternates: { canonical: `/products/${product.slug}` },
     openGraph: { type: "website", title, description, images: image ? [{ url: image }] : undefined },
@@ -81,8 +82,10 @@ export default async function ProductPage({ params, searchParams }: { params: Pa
     .filter((p) => p.id !== product.id)
     .sort((a, b) => Number(b.categories.some((c) => product.categories.some((pc) => pc.slug === c.slug))) - Number(a.categories.some((c) => product.categories.some((pc) => pc.slug === c.slug))))
     .slice(0, 3);
-  const photos = product.images.filter((i) => !i.kind.endsWith("_label"));
-  const labels = product.images.filter((i) => i.kind.endsWith("_label"));
+  // Photos marked for one pack size only show when that size is chosen.
+  const sizeImages = imagesForVariant(product.images, variant?.id);
+  const photos = sizeImages.filter((i) => !i.kind.endsWith("_label"));
+  const labels = sizeImages.filter((i) => i.kind.endsWith("_label"));
   const toGallery = (i: (typeof product.images)[number]) => ({ id: i.id, url: i.url, alt: i.alt, kind: i.kind, width: i.width, height: i.height });
   const site = await getRequestSiteUrl();
   const name = product.short_title ?? product.title;
@@ -105,7 +108,7 @@ export default async function ProductPage({ params, searchParams }: { params: Pa
       <section className="container-site grid gap-12 lg:grid-cols-12 lg:gap-16" aria-labelledby="product-title">
         <div className="min-w-0 lg:col-span-7">
           <div className="lg:sticky lg:top-28">
-            <ProductGallery productName={product.title} images={photos.map(toGallery)} labels={labels.map(toGallery)} />
+            <ProductGallery key={variant?.id ?? "all"} productName={product.title} images={photos.map(toGallery)} labels={labels.map(toGallery)} />
           </div>
         </div>
 

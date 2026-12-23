@@ -46,10 +46,11 @@ export async function GET() {
 
   out.push("## Products", "");
   for (const p of products) {
-    const v = p.defaultVariant;
     out.push(`### ${p.title}`);
     out.push(`- Page: ${site}/products/${p.slug}`);
-    if (v) out.push(`- Pack: ${v.title} · Price: ${formatINR(v.price_paise)}${v.mrp_paise > v.price_paise ? ` (MRP ${formatINR(v.mrp_paise)})` : ""} · ${v.stock > 0 && v.is_active ? "In stock" : "Currently sold out"}`);
+    for (const v of p.variants.filter((x) => x.is_active)) {
+      out.push(`- Pack: ${v.title} · Price: ${formatINR(v.price_paise)}${v.mrp_paise > v.price_paise ? ` (MRP ${formatINR(v.mrp_paise)})` : ""} · ${v.stock > 0 ? "In stock" : "Currently sold out"}`);
+    }
     if (p.short_description) out.push(`- About: ${p.short_description}`);
     if (p.ingredients) out.push(`- Ingredients (as printed on the pack): ${p.ingredients}`);
     if (p.allergens) out.push(`- Allergen advice (as printed): ${p.allergens}`);

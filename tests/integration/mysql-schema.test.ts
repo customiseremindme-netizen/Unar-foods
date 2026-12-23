@@ -114,7 +114,7 @@ describe.skipIf(!url)("automatic database setup", () => {
     const [before] = await pool.query<RowDataPacket[]>("SELECT COUNT(*) AS n FROM products");
 
     const results = await Promise.all([installSchema(pool), installSchema(pool)]);
-    expect(results.flatMap((r) => r.dataFixes)).toEqual(["2026-11-01-starter-products", "2026-11-01-home-sections", "2026-11-03-payment-methods", "2026-11-05-home-section-images", "2026-11-05-about-cover-and-share-card", "2026-12-03-terms-and-conditions", "2026-12-10-store-policies", "2026-12-10-refund-after-check", "2026-12-12-contact-number", "2026-12-12-pack-prices", "2026-12-17-shipping-zones"]);
+    expect(results.flatMap((r) => r.dataFixes)).toEqual(["2026-11-01-starter-products", "2026-11-01-home-sections", "2026-11-03-payment-methods", "2026-11-05-home-section-images", "2026-11-05-about-cover-and-share-card", "2026-12-03-terms-and-conditions", "2026-12-10-store-policies", "2026-12-10-refund-after-check", "2026-12-12-contact-number", "2026-12-12-pack-prices", "2026-12-17-shipping-zones", "2026-12-23-photo-alt-text", "2026-12-23-seo-text", "2026-12-23-brand-palette"]);
     const [story] = await pool.query<RowDataPacket[]>("SELECT state, JSON_UNQUOTE(JSON_EXTRACT(content, '$.image_url')) AS url FROM cms_sections WHERE `key` = 'story' ORDER BY state");
     expect(story.map((r) => `${r.state}:${r.url}`)).toEqual(["draft:/media/owner-photo.webp", "published:/images/site/banana-grove.webp"]);
 
@@ -208,6 +208,25 @@ describe.skipIf(!url)("automatic database setup", () => {
     expect(zones.flatMap((z) => states(z.states))).toHaveLength(36);
     const [old] = await pool.query<RowDataPacket[]>("SELECT is_active FROM shipping_zones WHERE id = '222bfb5e-24bf-4c10-86b0-d5c16fe4f80d'");
     expect(Number(old[0].is_active)).toBe(0);
+  });
+
+  it("describes the uploaded photos and switches to the new colours, keeping text and colours the owner chose", async () => {
+    const [prod] = await pool.query<RowDataPacket[]>("SELECT id, title FROM products WHERE slug = 'banana-chewy-dry-fruits-seeds'");
+    const front = "/media/98df56e9-e09f-44d4-b53f-e3768db02834.webp";
+    const back = "/media/914b8b9f-050c-439a-91be-309a23e4ca1f.webp";
+    await pool.query("DELETE FROM product_images WHERE url IN (?, ?)", [front, back]);
+    await pool.query("INSERT INTO product_images (id, product_id, url, alt, kind, sort_order) VALUES (UUID(), ?, ?, ?, 'packshot', 90), (UUID(), ?, ?, 'My own words', 'packshot', 91)", [prod[0].id, front, prod[0].title, prod[0].id, back]);
+    await pool.query("UPDATE settings SET value = ? WHERE `key` = 'theme'", [JSON.stringify({ forest: "#2E4E36", olive: "#7A8F3D", cream: "#F2F1E6", sage: "#A8B99A", accent: "#123456" })]);
+    await pool.query("DELETE FROM schema_meta WHERE `key` IN ('data_migration:2026-12-23-photo-alt-text', 'data_migration:2026-12-23-brand-palette')");
+    expect((await installSchema(pool)).dataFixes).toEqual(["2026-12-23-photo-alt-text", "2026-12-23-brand-palette"]);
+
+    const [imgs] = await pool.query<RowDataPacket[]>("SELECT url, alt FROM product_images WHERE url IN (?, ?) ORDER BY sort_order", [front, back]);
+    expect(imgs[0].alt).toMatch(/^UNAR Banana Chewy With Dry Fruits & Seeds pouch, front view/);
+    expect(imgs[1].alt).toBe("My own words");
+    const [theme] = await pool.query<RowDataPacket[]>("SELECT value FROM settings WHERE `key` = 'theme'");
+    const value = typeof theme[0].value === "string" ? JSON.parse(theme[0].value) : theme[0].value;
+    expect(value).toEqual({ forest: "#104334", olive: "#637C36", cream: "#FAEBDC", sage: "#777862", accent: "#123456" });
+    await pool.query("DELETE FROM product_images WHERE url IN (?, ?)", [front, back]);
   });
 
   it("lets a database with the old payment rule accept the new payment methods", async () => {

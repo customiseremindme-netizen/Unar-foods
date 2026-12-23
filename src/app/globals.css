@@ -2,30 +2,36 @@
 
 /*
  * UNAR design tokens.
- * Brand palette: forest #2E4E36 · olive #7A8F3D · cream #F2F1E6 · sage #A8B99A
+ * Brand palette: forest green #104334 · warm cream #FAEBDC · banana gold #F9D086 · brick red #8D3826 · logo green #2F6130 · leaf green #637C36 · olive grey #777862 · charcoal #231F20
  * Banana yellow is an accent only. Text colours are chosen for WCAG AA contrast.
  * The owner can adjust the brand colours in Admin → Settings → Brand; those
  * values override the variables below at runtime.
  */
 @theme {
-  --color-forest: #2e4e36;
-  --color-forest-deep: #223b29;
-  --color-olive: #7a8f3d;
-  --color-olive-ink: #55652a;
-  --color-cream: #f2f1e6;
-  --color-cream-deep: #e7e5d4;
-  --color-paper: #faf8f1;
-  --color-sage: #a8b99a;
-  --color-sage-soft: #dfe6d6;
-  --color-graphite: #262823;
-  --color-muted: #595c51;
-  --color-line: #d8d6c4;
-  --color-banana: #e2b33c;
-  --color-banana-soft: #f6e8bd;
-  --color-danger: #a3392b;
-  --color-danger-soft: #f6dfd8;
-  --color-success: #2f6b3e;
-  --color-success-soft: #dcebd9;
+  --color-forest: #104334;
+  --color-forest-deep: #0b3127;
+  --color-olive: #637c36;
+  --color-olive-ink: #4b5e28;
+  --color-cream: #faebdc;
+  --color-cream-deep: #f2dcc5;
+  --color-paper: #fdf6ee;
+  --color-sage: #777862;
+  --color-sage-soft: #ebe5d3;
+  --color-graphite: #231f20;
+  --color-muted: #5c5d4a;
+  --color-line: #e6d3bd;
+  --color-banana: #f9d086;
+  --color-banana-soft: #fcebc6;
+  /* Deeper gold for star outlines and other small marks on cream */
+  --color-banana-deep: #c98f2c;
+  /* Brand palette: logo and leaf greens, brick red */
+  --color-logo-green: #2f6130;
+  --color-leaf: #637c36;
+  --color-brick: #8d3826;
+  --color-danger: #8d3826;
+  --color-danger-soft: #f6e0d7;
+  --color-success: #2f6130;
+  --color-success-soft: #dfead9;
 
   --font-display: var(--font-fraunces), "Iowan Old Style", Georgia, serif;
   --font-sans: var(--font-montserrat), ui-sans-serif, system-ui, sans-serif;
@@ -33,8 +39,8 @@
   --ease-leaf: cubic-bezier(0.22, 0.61, 0.36, 1);
   --ease-out-soft: cubic-bezier(0.16, 1, 0.3, 1);
 
-  --shadow-soft: 0 1px 2px rgb(38 40 35 / 0.04), 0 8px 24px -12px rgb(46 78 54 / 0.18);
-  --shadow-lift: 0 2px 4px rgb(38 40 35 / 0.05), 0 22px 44px -20px rgb(46 78 54 / 0.32);
+  --shadow-soft: 0 1px 2px rgb(35 31 32 / 0.04), 0 8px 24px -12px rgb(16 67 52 / 0.18);
+  --shadow-lift: 0 2px 4px rgb(35 31 32 / 0.05), 0 22px 44px -20px rgb(16 67 52 / 0.32);
 
   --animate-leaf-drift: leaf-drift 14s var(--ease-leaf) infinite alternate;
   --animate-leaf-sway: leaf-sway 9s ease-in-out infinite alternate;

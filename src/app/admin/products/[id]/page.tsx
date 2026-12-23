@@ -80,7 +80,15 @@ export default async function EditProductPage({ params }: { params: Promise<{ id
       })),
     images: [...(p.product_images ?? [])]
       .sort((a, b) => a.sort_order - b.sort_order)
-      .map((i) => ({ id: i.id, url: i.url, alt: i.alt, kind: i.kind as EditorProduct["images"][number]["kind"], width: i.width, height: i.height })),
+      .map((i) => ({
+        id: i.id,
+        url: i.url,
+        alt: i.alt,
+        kind: i.kind as EditorProduct["images"][number]["kind"],
+        width: i.width,
+        height: i.height,
+        variant_sku: (p.product_variants ?? []).find((v: { id: string }) => v.id === i.variant_id)?.sku ?? "",
+      })),
   };
 
   return (

@@ -38,7 +38,7 @@ export function RetryPayment({ orderNumber, token }: { orderNumber: string; toke
               return;
             }
             if (result.kind === "razorpay") {
-              const outcome = await payWithRazorpay(result.razorpay, "#2E4E36");
+              const outcome = await payWithRazorpay(result.razorpay, "#104334");
               if (outcome.outcome === "verified") router.refresh();
               else if (outcome.outcome === "unavailable") setMessage("The payment window couldn't load. Please try again.");
             }

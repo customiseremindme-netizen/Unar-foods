@@ -101,7 +101,7 @@ describe("validation", () => {
 describe("settings", () => {
   it("falls back to defaults for invalid values without losing valid ones", () => {
     const theme = parseSetting("theme", { forest: "red", olive: "#112233" });
-    expect(theme.forest).toBe("#2E4E36");
+    expect(theme.forest).toBe("#104334");
     expect(theme.olive).toBe("#112233");
   });
   it("rejects invalid GSTINs", () => {

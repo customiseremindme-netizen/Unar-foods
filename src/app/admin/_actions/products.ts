@@ -85,6 +85,8 @@ const productSchema = z.object({
         kind: z.enum(["packshot", "photo", "front_label", "back_label", "lifestyle", "other"]),
         width: z.number().int().positive().nullable(),
         height: z.number().int().positive().nullable(),
+        // SKU of the pack size this photo is only for ("" = every size). SKUs work for sizes not saved yet.
+        variant_sku: z.string().trim().max(64).default(""),
       }),
     )
     .max(30),
@@ -183,8 +185,11 @@ export async function saveProductAction(payload: ProductPayload): Promise<Action
     const keepImages = new Set(p.images.filter((i) => i.id).map((i) => i.id!));
     const removeImages = (existingImages ?? []).filter((i) => !keepImages.has(i.id)).map((i) => i.id);
     if (removeImages.length) check(await db.from("product_images").delete().in("id", removeImages));
+    const { data: savedVariants } = check(await db.from("product_variants").select("id, sku").eq("product_id", p.id));
+    const variantIdBySku = new Map((savedVariants ?? []).map((v) => [String(v.sku).toLowerCase(), v.id as string]));
     for (const [index, img] of p.images.entries()) {
-      const row = { url: img.url, alt: img.alt, kind: img.kind, width: img.width, height: img.height, sort_order: index + 1 };
+      const variant_id = img.variant_sku ? (variantIdBySku.get(img.variant_sku.toLowerCase()) ?? null) : null;
+      const row = { url: img.url, alt: img.alt, kind: img.kind, width: img.width, height: img.height, sort_order: index + 1, variant_id };
       if (img.id) check(await db.from("product_images").update(row).eq("id", img.id).eq("product_id", p.id));
       else check(await db.from("product_images").insert({ ...row, product_id: p.id }));
     }

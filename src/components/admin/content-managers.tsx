@@ -2,7 +2,7 @@
 
 import Image from "next/image";
 import { useRef, useState, type ReactNode } from "react";
-import { Copy, Plus, Upload } from "lucide-react";
+import { Copy, Plus, Trash2, Upload } from "lucide-react";
 import {
   deleteBannerAction,
   deleteFaqAction,
@@ -11,13 +11,13 @@ import {
   saveFaqAction,
   saveInstagramAction,
 } from "@/app/admin/_actions/content";
-import { deleteMediaAction, updateMediaAltAction } from "@/app/admin/_actions/media";
+import { deleteMediaAction, deleteUnusedMediaAction, updateMediaAltAction } from "@/app/admin/_actions/media";
 import type { BundledImage } from "@/lib/admin/bundled-media";
 import { Button } from "@/components/ui/button";
 import { Checkbox, Input, Label, Select, Textarea } from "@/components/ui/field";
 import { Badge } from "@/components/ui/misc";
 import { useToast } from "@/components/ui/toast";
-import { formatDate } from "@/lib/utils";
+import { cn, formatDate } from "@/lib/utils";
 import { ActionButton, AdminForm, useAdminAction, useFieldError } from "./forms";
 import { ImageField, useImageUpload } from "./image-field";
 import { Card } from "./ui";
@@ -369,7 +369,7 @@ export function InstagramManager({ posts }: { posts: InstagramPost[] }) {
 // ---------------------------------------------------------------------------
 // Media library
 // ---------------------------------------------------------------------------
-type Media = { id: string; url: string; alt: string; width: number | null; height: number | null; size_bytes: number; mime_type: string; created_at: string };
+type Media = { id: string; url: string; alt: string; width: number | null; height: number | null; size_bytes: number; mime_type: string; created_at: string; used_in: string[] };
 
 function CopyButton({ text }: { text: string }) {
   const { notify } = useToast();
@@ -404,8 +404,16 @@ function MediaItem({ m }: { m: Media }) {
           {m.width && m.height ? `${m.width}×${m.height}px · ` : ""}
           {Math.round(m.size_bytes / 1024)} KB · {formatDate(m.created_at)}
         </p>
+        {m.used_in.length ? (
+          <p className="text-[0.72rem] leading-snug text-forest" title={m.used_in.join("\n")}>
+            <span className="font-semibold">Used in:</span> {m.used_in.slice(0, 2).join("; ")}
+            {m.used_in.length > 2 ? ` +${m.used_in.length - 2} more` : ""}
+          </p>
+        ) : (
+          <p className="w-fit rounded-full bg-banana-soft px-2 py-0.5 text-[0.7rem] font-semibold text-forest-deep">Not used anywhere</p>
+        )}
         <label className="text-[0.72rem] font-semibold" htmlFor={`alt-${m.id}`}>
-          Description
+          Description (alt text){m.alt.trim() ? "" : <span className="ml-1 text-danger">— missing</span>}
         </label>
         <input id={`alt-${m.id}`} value={alt} maxLength={200} onChange={(e) => setAlt(e.target.value)} className="h-9 rounded-lg border border-line bg-cream/40 px-2 text-[0.8rem]" />
         <div className="flex flex-wrap items-center gap-3">
@@ -415,9 +423,11 @@ function MediaItem({ m }: { m: Media }) {
             </Button>
           ) : null}
           <CopyButton text={m.url} />
-          <ActionButton variant="link" size="sm" className="text-[0.75rem] text-danger" action={() => deleteMediaAction(m.id)} confirm="Delete this image? Anything still using it will show a missing image.">
-            Delete
-          </ActionButton>
+          {m.used_in.length ? null : (
+            <ActionButton variant="link" size="sm" className="text-[0.75rem] text-danger" action={() => deleteMediaAction(m.id)} confirm="Delete this unused image? This can't be undone.">
+              Delete
+            </ActionButton>
+          )}
         </div>
       </div>
     </li>
@@ -425,6 +435,10 @@ function MediaItem({ m }: { m: Media }) {
 }
 
 export function MediaLibrary({ items, bundled }: { items: Media[]; bundled: BundledImage[] }) {
+  const [filter, setFilter] = useState<"all" | "unused" | "noalt">("all");
+  const unused = items.filter((m) => !m.used_in.length);
+  const missingAlt = items.filter((m) => !m.alt.trim());
+  const shown = filter === "unused" ? unused : filter === "noalt" ? missingAlt : items;
   const fileRef = useRef<HTMLInputElement>(null);
   const { upload, uploading } = useImageUpload("library");
   const { run } = useAdminAction();
@@ -451,11 +465,50 @@ export function MediaLibrary({ items, bundled }: { items: Media[]; bundled: Bund
         <p className="mt-2 text-[0.78rem] text-muted">JPG, PNG, WebP or AVIF, up to 4 MB each. Very large photos are shrunk automatically.</p>
       </div>
       {items.length ? (
-        <ul className="grid grid-cols-2 gap-4 sm:grid-cols-3 lg:grid-cols-4">
-          {items.map((m) => (
-            <MediaItem key={m.id} m={m} />
-          ))}
-        </ul>
+        <div className="space-y-4">
+          <div className="flex flex-wrap items-center gap-2" role="group" aria-label="Show">
+            {(
+              [
+                ["all", `All (${items.length})`],
+                ["unused", `Not used (${unused.length})`],
+                ["noalt", `Missing description (${missingAlt.length})`],
+              ] as const
+            ).map(([key, label]) => (
+              <button
+                key={key}
+                type="button"
+                aria-pressed={filter === key}
+                onClick={() => setFilter(key)}
+                className={cn(
+                  "rounded-full border px-3 py-1.5 text-[0.8rem] font-semibold transition-colors",
+                  filter === key ? "border-forest bg-forest text-cream" : "border-line bg-paper text-forest hover:border-forest/50",
+                )}
+              >
+                {label}
+              </button>
+            ))}
+            {unused.length ? (
+              <ActionButton
+                variant="secondary"
+                size="sm"
+                className="ml-auto text-danger"
+                action={() => deleteUnusedMediaAction()}
+                confirm={`Remove ${unused.length} image${unused.length === 1 ? "" : "s"} that nothing on the site uses? Images on products, pages, banners, settings and past orders are kept. This can't be undone.`}
+              >
+                <Trash2 className="size-4" aria-hidden="true" /> Remove {unused.length} unused
+              </ActionButton>
+            ) : null}
+          </div>
+          {shown.length ? (
+            <ul className="grid grid-cols-2 gap-4 sm:grid-cols-3 lg:grid-cols-4">
+              {shown.map((m) => (
+                <MediaItem key={m.id} m={m} />
+              ))}
+            </ul>
+          ) : (
+            <p className="text-[0.88rem] text-muted">{filter === "unused" ? "Every uploaded image is in use." : "Every image has a description."}</p>
+          )}
+        </div>
       ) : (
         <p className="text-[0.88rem] text-muted">No uploads yet.</p>
       )}

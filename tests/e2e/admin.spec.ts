@@ -21,6 +21,40 @@ test.describe("admin dashboard", () => {
     await admin.close();
   });
 
+  test("a photo can be shown for one pack size only", async ({ browser, request }) => {
+    const admin = await loginAsAdmin(browser);
+    const page = await admin.newPage();
+    await page.goto("/admin/products");
+    await page.getByRole("link", { name: /Dry Fruits/i }).first().click();
+    await page.waitForURL(/\/admin\/products\/[0-9a-f-]{36}/);
+    const label = async (size: string) => (await (await request.get(`${PRODUCT_PATH}?size=${size}`)).text()).match(/aria-label="Show image \d of \d: [^"]*"/g)?.join("\n") ?? "";
+    // Photo 2 (front and back of the pouch) becomes a 100 g-only photo.
+    await page.selectOption("#img-size-1", { label: "100 g only" });
+    await page.getByRole("button", { name: /^Save$/ }).click();
+    await expect(page.getByText(/Saved/).first()).toBeVisible();
+    await expect.poll(() => label("unar-bc-nuts-200")).not.toMatch(/Front and back/);
+    expect(await label("unar-bc-nuts-100")).toMatch(/Front and back/);
+    await page.selectOption("#img-size-1", { label: "All sizes" });
+    await page.getByRole("button", { name: /^Save$/ }).click();
+    await expect(page.getByText(/Saved/).first()).toBeVisible();
+    await expect.poll(() => label("unar-bc-nuts-200")).toMatch(/Front and back/);
+    await admin.close();
+  });
+
+  test("media library shows where images are used and removes unused ones", async ({ browser }) => {
+    const admin = await loginAsAdmin(browser);
+    const page = await admin.newPage();
+    await autoConfirm(page);
+    await page.goto("/admin/content/media");
+    await page.setInputFiles('input[aria-label="Upload images"]', "public/images/site/single-banana.webp");
+    await expect(page.getByText("Not used anywhere").first()).toBeVisible();
+    await page.getByRole("button", { name: /Not used \(/ }).click();
+    await page.getByRole("button", { name: /Remove \d+ unused/ }).click();
+    await expect(page.getByText(/Removed \d+ unused image/)).toBeVisible();
+    await expect(page.getByText(/Every uploaded image is in use\.|No uploads yet\./)).toBeVisible();
+    await admin.close();
+  });
+
   test("stock can be adjusted and is logged", async ({ browser }) => {
     const admin = await loginAsAdmin(browser);
     const page = await admin.newPage();

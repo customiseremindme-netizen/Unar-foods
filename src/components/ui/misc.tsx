@@ -77,7 +77,7 @@ export function Stars({ rating, className, label }: { rating: number; className?
         <Star
           key={i}
           aria-hidden="true"
-          className={cn("size-4", i <= rounded ? "fill-banana text-banana" : "fill-transparent text-line")}
+          className={cn("size-4", i <= rounded ? "fill-banana text-banana-deep" : "fill-transparent text-line")}
           strokeWidth={1.5}
         />
       ))}

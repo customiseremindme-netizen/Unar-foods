@@ -16,7 +16,15 @@ export type ProductImage = {
   width: number | null;
   height: number | null;
   sort_order: number;
+  /** The pack size this photo belongs to; null = shown for every size. */
+  variant_id?: string | null;
 };
+
+/** The photos to show for one pack size: shared photos plus that size's own photos. */
+export function imagesForVariant<T extends { variant_id?: string | null }>(images: T[], variantId: string | null | undefined): T[] {
+  const shown = images.filter((i) => !i.variant_id || i.variant_id === variantId);
+  return shown.length ? shown : images;
+}
 
 export type ProductVariant = {
   id: string;
@@ -70,7 +78,7 @@ const PRODUCT_SELECT = `
   dietary_mark, nutrition, nutrition_note, claims, benefits, storage_instructions, shelf_life,
   shelf_life_approved, shipping_returns_md, manufacturer_info, fssai_license, is_featured, sort_order,
   seo_title, seo_description, og_image_url, published_at, updated_at,
-  product_images ( id, url, alt, kind, width, height, sort_order ),
+  product_images ( id, url, alt, kind, width, height, sort_order, variant_id ),
   product_variants ( id, title, sku, barcode, weight_grams, mrp_paise, price_paise, stock, low_stock_threshold, is_active, sort_order ),
   product_categories ( categories ( slug, name, is_active ) )
 `;
@@ -181,14 +189,14 @@ export const getPreviewProductBySlug = cache(async (slug: string): Promise<Produ
   return mapProduct(data as unknown as Row);
 });
 
-export type Category = { id: string; slug: string; name: string; description: string | null };
+export type Category = { id: string; slug: string; name: string; description: string | null; seo_title?: string | null; seo_description?: string | null };
 
 const loadCategories = storefrontCache(
   "categories",
   async (): Promise<Category[]> => {
     const db = getPublicDb();
     if (!db) return [];
-    const { data, error } = await db.from("categories").select("id, slug, name, description").eq("is_active", true).order("sort_order");
+    const { data, error } = await db.from("categories").select("id, slug, name, description, seo_title, seo_description").eq("is_active", true).order("sort_order");
     if (error) throw error;
     return data ?? [];
   },
@@ -208,7 +216,8 @@ export function variantAvailability(variant: ProductVariant | null): Availabilit
 
 /** The first image in the gallery order (set by drag-and-drop in the dashboard). */
 export function primaryImage(product: Product): ProductImage | null {
-  return product.images[0] ?? null;
+  // Prefer a photo shared by every size, so cards never show one size's own photo.
+  return product.images.find((i) => !i.variant_id) ?? product.images[0] ?? null;
 }
 
 /** A label artwork image (front by default), used for close-up label views. */

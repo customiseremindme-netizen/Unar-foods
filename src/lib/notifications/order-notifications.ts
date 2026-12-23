@@ -117,7 +117,7 @@ export async function notifyOrder(
     if (template === "order_placed" && order.payment_method === "upi_manual" && order.payment_status !== "paid") {
       const { checkout } = settings;
       const line = `To confirm your order, please pay ${(order.total_paise / 100).toFixed(2)} rupees by UPI to ${checkout.upi_id} (${checkout.upi_payee_name || settings.store.name}) with ${order.order_number} in the note. Your order page shows a QR code.`;
-      extra = { ...extra, html: `${extra?.html ?? ""}<p style="margin:16px 0;padding:12px 16px;background:#f6e8bd;border-radius:12px">${escapeHtml(line)}</p>`, text: `${extra?.text ?? ""}\n\n${line}` };
+      extra = { ...extra, html: `${extra?.html ?? ""}<p style="margin:16px 0;padding:12px 16px;background:#FCEBC6;border-radius:12px">${escapeHtml(line)}</p>`, text: `${extra?.text ?? ""}\n\n${line}` };
     }
 
     const { html, text } = renderOrderEmail({
@@ -295,9 +295,9 @@ export function trackingExtra(input: { carrier?: string | null; trackingNumber?:
   ].filter(Boolean) as string[];
   if (parts.length === 0 && !input.trackingUrl) return undefined;
   return {
-    html: `<p style="margin:0 0 16px;font-size:14px;line-height:1.6;color:#262823;">${parts.map(escapeHtml).join("<br>")}${
+    html: `<p style="margin:0 0 16px;font-size:14px;line-height:1.6;color:#231F20;">${parts.map(escapeHtml).join("<br>")}${
       input.trackingUrl
-        ? `<br><a href="${escapeHtml(input.trackingUrl)}" style="color:#2E4E36;">Track your parcel</a>`
+        ? `<br><a href="${escapeHtml(input.trackingUrl)}" style="color:#104334;">Track your parcel</a>`
         : ""
     }</p>`,
     text: [...parts, input.trackingUrl ? `Track: ${input.trackingUrl}` : ""].filter(Boolean).join("\n"),
