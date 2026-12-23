@@ -13,6 +13,45 @@ function absolute(site: string, url: string | null | undefined) {
   return url.startsWith("http") ? url : `${site}${url}`;
 }
 
+/*
+ * Returns facts from the live Refunds & Returns policy (checked 23 Dec 2026):
+ * problems are reported within 48 hours of delivery, pickup is free, and a
+ * damaged or wrong item is replaced or refunded in full. Change-of-mind returns
+ * are not accepted (food). Update this if the policy changes.
+ */
+const RETURN_POLICY = {
+  "@type": "MerchantReturnPolicy",
+  applicableCountry: "IN",
+  returnPolicyCategory: "https://schema.org/MerchantReturnFiniteReturnWindow",
+  merchantReturnDays: 2,
+  returnMethod: "https://schema.org/ReturnByMail",
+  returnFees: "https://schema.org/FreeReturn",
+  refundType: "https://schema.org/FullRefund",
+};
+
+/**
+ * Standard delivery charge in rupees for product markup. Leave null until it is
+ * confirmed: no shippingDetails is sent while it is null. Dispatch (1-2 days)
+ * and delivery (3-7 days) times come from the live Shipping Policy.
+ */
+const STANDARD_SHIPPING_INR = null as number | null;
+
+function shippingDetails() {
+  if (STANDARD_SHIPPING_INR == null) return {};
+  return {
+    shippingDetails: {
+      "@type": "OfferShippingDetails",
+      shippingRate: { "@type": "MonetaryAmount", value: STANDARD_SHIPPING_INR.toFixed(2), currency: "INR" },
+      shippingDestination: { "@type": "DefinedRegion", addressCountry: "IN" },
+      deliveryTime: {
+        "@type": "ShippingDeliveryTime",
+        handlingTime: { "@type": "QuantitativeValue", minValue: 1, maxValue: 2, unitCode: "DAY" },
+        transitTime: { "@type": "QuantitativeValue", minValue: 3, maxValue: 7, unitCode: "DAY" },
+      },
+    },
+  };
+}
+
 export function organizationJsonLd(settings: PublicSettings, site: string) {
   const sameAs = [settings.social.instagram_url, settings.social.facebook_url, settings.social.youtube_url].filter(Boolean);
   return {
@@ -54,6 +93,7 @@ export function organizationJsonLd(settings: PublicSettings, site: string) {
         }
       : {}),
     ...(sameAs.length ? { sameAs } : {}),
+    hasMerchantReturnPolicy: RETURN_POLICY,
   };
 }
 
@@ -126,6 +166,8 @@ export function productJsonLd(input: {
     itemCondition: "https://schema.org/NewCondition",
     seller: { "@type": "Organization", name: input.brand },
     eligibleRegion: { "@type": "Country", name: "IN" },
+    hasMerchantReturnPolicy: RETURN_POLICY,
+    ...shippingDetails(),
   });
   return {
     "@context": "https://schema.org",
