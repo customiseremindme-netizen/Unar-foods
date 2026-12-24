@@ -566,6 +566,18 @@ export const DATA_MIGRATIONS: DataMigration[] = [
       }
     },
   },
+  {
+    id: "2026-12-24-official-email",
+    description: "Use the official address info@unarfoods.com in the policy pages instead of unarfoods@gmail.com",
+    async run(conn) {
+      // Exact-text replacement of the old address only; nothing else in the pages changes.
+      await conn.query("UPDATE cms_pages SET body_md = REPLACE(body_md, ?, ?) WHERE kind = 'policy' AND body_md LIKE CONCAT('%', ?, '%')", [
+        "unarfoods@gmail.com",
+        "info@unarfoods.com",
+        "unarfoods@gmail.com",
+      ]);
+    },
+  },
 ];
 
 /** Runs every step that has not run yet, in order. Returns the ids that ran. */
