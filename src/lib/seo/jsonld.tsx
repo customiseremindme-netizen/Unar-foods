@@ -19,6 +19,9 @@ function absolute(site: string, url: string | null | undefined) {
  * damaged or wrong item is replaced or refunded in full. Change-of-mind returns
  * are not accepted (food). Update this if the policy changes.
  */
+/** Other ways people write the brand, so Google ties "unarfoods" and "UNAR Foods" searches to this site. */
+const BRAND_ALTERNATE_NAMES = ["UNAR Foods", "unarfoods", "UNAR Healthy Foods"];
+
 const RETURN_POLICY = {
   "@type": "MerchantReturnPolicy",
   applicableCountry: "IN",
@@ -59,6 +62,7 @@ export function organizationJsonLd(settings: PublicSettings, site: string) {
     "@type": "OnlineStore",
     "@id": `${site}/#organization`,
     name: settings.store.name,
+    alternateName: BRAND_ALTERNATE_NAMES,
     ...(settings.store.legal_name ? { legalName: settings.store.legal_name } : {}),
     description: settings.seo.description || undefined,
     url: site,
@@ -116,6 +120,7 @@ export function websiteJsonLd(settings: PublicSettings, site: string) {
     "@context": "https://schema.org",
     "@type": "WebSite",
     name: settings.store.name,
+    alternateName: BRAND_ALTERNATE_NAMES,
     url: site,
     inLanguage: "en-IN",
     publisher: { "@id": `${site}/#organization` },
