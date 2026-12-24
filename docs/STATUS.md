@@ -7,6 +7,7 @@ site itself could not be opened or tested from the development session.
 
 ## New on 24 December 2026 (tested locally)
 
+- **Speed and security check:** home page product-card photos no longer load as "urgent", so only the main hero photo and logo are fetched first (the hero was competing with two other large photos). Next.js updated 16.5.0 → 16.5.3 and mysql2 3.26.4 → 3.27.0 (patch releases); npm audit shows 0 known vulnerabilities. Live security headers, private files and the closed setup page checked.
 - **No Cash on Delivery:** COD is switched off (checkout setting and every zone), and the Terms, Shipping, Refund and Cancellation policies now say every order is paid online (only sentences still in the original wording are changed). It can be switched back on in Admin → Settings → Checkout, but the policy wording would then need updating too.
 - **Delivery times:** Tamil Nadu & Puducherry 2–3 working days, South India 3–5, North / Rest of India 5–7, shown with the delivery charge in the cart and at checkout, in llms.txt, and in the Shipping Policy's "How long delivery takes" section (only replaced if that paragraph was still the original wording). Editable per zone in Admin → Shipping. The product page "Check delivery" box now works out the state from the PIN code, so it shows the zone's charge, free-delivery amount and delivery time instead of "enter your full address at checkout".
 

@@ -77,9 +77,10 @@ export function FeaturedProducts({
           />
         ) : (
           <Stagger className="mt-14 grid gap-x-10 gap-y-16 sm:grid-cols-2 lg:gap-x-16" gap={0.14}>
-            {chosen.map((product, i) => (
+            {chosen.map((product) => (
               <StaggerItem key={product.id}>
-                <ProductCard product={product} stats={stats[product.id]} priority={i < 2} />
+                {/* Below the hero, so these photos load as they come into view; only the hero image is urgent. */}
+                <ProductCard product={product} stats={stats[product.id]} />
               </StaggerItem>
             ))}
           </Stagger>
