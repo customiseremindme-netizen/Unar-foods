@@ -1,6 +1,6 @@
 "use client";
 
-import { useActionState } from "react";
+import { useForm } from "@/lib/use-form";
 import { ExternalLink } from "lucide-react";
 import { trackOrderAction, type TrackResult } from "@/app/actions/orders";
 import { Button } from "@/components/ui/button";
@@ -9,16 +9,16 @@ import { Badge } from "@/components/ui/misc";
 import { formatDateTime, titleCase } from "@/lib/utils";
 
 export function TrackOrderForm({ initialOrder }: { initialOrder: string }) {
-  const [state, action, pending] = useActionState<TrackResult | null, FormData>(trackOrderAction, null);
+  const { answer: state, typed, action, pending } = useForm<TrackResult>((data) => trackOrderAction(null, data));
 
   return (
     <div className="space-y-8">
       <form action={action} className="grid gap-4 rounded-[2rem] border border-line bg-paper p-6 sm:grid-cols-2 sm:p-8">
         <Field label="Order number" htmlFor="order_number" required>
-          <Input id="order_number" name="order_number" defaultValue={initialOrder} placeholder="UNAR-001001" autoComplete="off" required />
+          <Input id="order_number" name="order_number" defaultValue={typed.order_number ?? initialOrder} placeholder="UNAR-001001" autoComplete="off" required />
         </Field>
         <Field label="Email or mobile used at checkout" htmlFor="contact" required>
-          <Input id="contact" name="contact" autoComplete="email" required />
+          <Input id="contact" name="contact" defaultValue={typed.contact} autoComplete="email" required />
         </Field>
         <div className="sm:col-span-2">
           <Button type="submit" loading={pending}>

@@ -1,7 +1,9 @@
 import type { Metadata, Viewport } from "next";
 import localFont from "next/font/local";
+import { headers } from "next/headers";
 import { getPublicSettings } from "@/lib/settings";
 import { getRequestSiteUrl } from "@/lib/site-url";
+import { SECOND_TRY } from "@/lib/second-try";
 import "./globals.css";
 import { ConfirmHost } from "@/components/ui/confirm-dialog";
 
@@ -56,9 +58,14 @@ export const viewport: Viewport = {
   initialScale: 1,
 };
 
-export default function RootLayout({ children }: { children: React.ReactNode }) {
+export default async function RootLayout({ children }: { children: React.ReactNode }) {
+  const nonce = (await headers()).get("x-nonce") ?? undefined;
   return (
     <html lang="en-IN" data-scroll-behavior="smooth" className={`${fraunces.variable} ${montserrat.variable}`}>
+      <head>
+        {/* An "async" module runs at once and holds nothing up; a plain script here would wait for the styles. */}
+        <script type="module" async nonce={nonce} suppressHydrationWarning dangerouslySetInnerHTML={{ __html: SECOND_TRY }} />
+      </head>
       <body className="min-h-dvh">
         {children}
         <ConfirmHost />

@@ -14,6 +14,7 @@ import {
 import { Button } from "@/components/ui/button";
 import { Field, FormMessage, Input } from "@/components/ui/field";
 import { useRouter } from "next/navigation";
+import { ask } from "@/lib/ask";
 
 /** Link on the sign-in page. */
 export function PhoneLoginLink({ next }: { next: string }) {
@@ -51,7 +52,7 @@ export function PhoneLoginForm({ next }: { next: string }) {
 
   const sendCode = () =>
     go(async () => {
-      const r = await requestPhoneLoginCodeAction(phone);
+      const r = await ask(requestPhoneLoginCodeAction(phone));
       if (!r.ok) return setMessage({ tone: "error", text: r.message ?? "We couldn't send the code." });
       setMasked(r.masked ?? "");
       setCode("");
@@ -66,7 +67,7 @@ export function PhoneLoginForm({ next }: { next: string }) {
         onSubmit={(e) => {
           e.preventDefault();
           void go(async () => {
-            const r = await completePhoneSignupAction({ full_name: name, email, next });
+            const r = await ask(completePhoneSignupAction({ full_name: name, email, next }));
             if (r && !r.ok) {
               setErrors(r.errors ?? {});
               setMessage({ tone: "error", text: r.message ?? "Please try again." });
@@ -96,7 +97,7 @@ export function PhoneLoginForm({ next }: { next: string }) {
         e.preventDefault();
         if (step === "phone") return void sendCode();
         void go(async () => {
-          const r = await verifyPhoneLoginCodeAction(phone, code, next);
+          const r = await ask(verifyPhoneLoginCodeAction(phone, code, next));
           if (!r) return;
           if (!r.ok) return setMessage({ tone: "error", text: r.message ?? "That code didn't work." });
           if (r.step === "details") {

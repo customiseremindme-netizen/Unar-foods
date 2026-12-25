@@ -11,8 +11,10 @@ import {
   type CartState,
 } from "@/app/actions/cart";
 import { useToast } from "@/components/ui/toast";
+import { askRepeatedly } from "@/lib/ask";
 
 type CartContextValue = {
+  /** Null while loading, and if the cart could not be read. */
   state: CartState | null;
   loading: boolean;
   pending: boolean;
@@ -35,17 +37,22 @@ export function CartProvider({ children }: { children: ReactNode }) {
   const [drawerOpen, setDrawerOpen] = useState(false);
   const { notify } = useToast();
 
-  const refresh = useCallback(async () => {
-    try {
-      setState(await getCartAction());
-    } finally {
-      setLoading(false);
-    }
-  }, []);
+  const load = useCallback(
+    () =>
+      askRepeatedly(getCartAction).then((cart) => {
+        if (cart) setState(cart);
+        setLoading(false);
+      }),
+    [],
+  );
+  const refresh = useCallback(() => {
+    setLoading(true);
+    return load();
+  }, [load]);
 
   useEffect(() => {
-    void refresh();
-  }, [refresh]);
+    void load();
+  }, [load]);
 
   const run = useCallback(
     (fn: () => Promise<CartActionResult>, successToast?: string) =>

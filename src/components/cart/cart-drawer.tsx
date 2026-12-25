@@ -8,9 +8,10 @@ import { ButtonLink } from "@/components/ui/button";
 import { QuantityStepper } from "@/components/ui/quantity";
 import { formatINR } from "@/lib/money";
 import { useCart } from "./cart-context";
+import { CartNotLoaded } from "./cart-not-loaded";
 
 export function CartDrawer() {
-  const { state, drawerOpen, closeDrawer, update, pending } = useCart();
+  const { state, loading, drawerOpen, closeDrawer, update, pending } = useCart();
   const cart = state?.cart;
   const summary = state?.summary;
   const hasProblems = cart?.lines.some((l) => l.problem) ?? false;
@@ -64,7 +65,16 @@ export function CartDrawer() {
         ) : undefined
       }
     >
-      {!cart || cart.lines.length === 0 ? (
+      {!cart ? (
+        loading ? (
+          <div className="grid gap-4 p-5" aria-busy="true" aria-label="Loading your cart">
+            <div className="skeleton h-20" />
+            <div className="skeleton h-20" />
+          </div>
+        ) : (
+          <CartNotLoaded />
+        )
+      ) : cart.lines.length === 0 ? (
         <div className="flex h-full flex-col items-center justify-center px-8 py-16 text-center">
           <ShoppingBag className="mb-4 size-10 text-sage" strokeWidth={1.2} aria-hidden="true" />
           <p className="font-display text-[1.4rem] text-forest">Your cart is empty</p>

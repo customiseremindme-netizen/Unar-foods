@@ -6,6 +6,8 @@ import { useState } from "react";
 import { ShoppingBag, Tag, Trash2, Truck } from "lucide-react";
 import { estimateShippingAction, type ShippingEstimate } from "@/app/actions/cart";
 import { useCart } from "./cart-context";
+import { CartNotLoaded } from "./cart-not-loaded";
+import { ask } from "@/lib/ask";
 import { Button, ButtonLink } from "@/components/ui/button";
 import { FormMessage, Input, Select } from "@/components/ui/field";
 import { EmptyState } from "@/components/ui/misc";
@@ -30,9 +32,10 @@ export function CartPageClient() {
     );
   }
 
-  const cart = state?.cart;
-  const summary = state?.summary;
-  if (!cart || cart.lines.length === 0) {
+  if (!state) return <CartNotLoaded />;
+
+  const { cart, summary } = state;
+  if (cart.lines.length === 0) {
     return (
       <EmptyState
         icon={<ShoppingBag className="size-10" strokeWidth={1.2} />}
@@ -146,7 +149,8 @@ export function CartPageClient() {
               onSubmit={async (e) => {
                 e.preventDefault();
                 setEstimating(true);
-                setEstimate(await estimateShippingAction(pin, region));
+                const answer = await ask(estimateShippingAction(pin, region));
+                setEstimate("lost" in answer ? { ok: false, message: answer.message, shipping: null, totalPaise: null } : answer);
                 setEstimating(false);
               }}
             >

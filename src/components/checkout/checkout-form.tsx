@@ -15,6 +15,8 @@ import {
   type RazorpayCheckoutOptions,
 } from "@/app/actions/checkout";
 import { useCart } from "@/components/cart/cart-context";
+import { CartNotLoaded } from "@/components/cart/cart-not-loaded";
+import { ask, askRepeatedly } from "@/lib/ask";
 import { Button } from "@/components/ui/button";
 import { QuantityStepper } from "@/components/ui/quantity";
 import { Checkbox, Field, FormMessage, Input, Select, Textarea } from "@/components/ui/field";
@@ -209,7 +211,7 @@ export function CheckoutForm({
   pricesIncludeTax: boolean;
 }) {
   const router = useRouter();
-  const { state: cartState, refresh, update: updateLine, pending: cartPending } = useCart();
+  const { state: cartState, loading: cartLoading, refresh, update: updateLine, pending: cartPending } = useCart();
   const defaultAddress = savedAddresses.find((a) => a.is_default) ?? savedAddresses[0];
 
   const [email, setEmail] = useState(initialEmail);
@@ -233,6 +235,9 @@ export function CheckoutForm({
 
   const [quote, setQuote] = useState<QuoteSummary | null>(null);
   const [quoting, setQuoting] = useState(false);
+  const [quoteFailed, setQuoteFailed] = useState(false);
+  /** Counts presses of "Try again". */
+  const [quoteTry, setQuoteTry] = useState(0);
   const [errors, setErrors] = useState<Record<string, string>>({});
   const [message, setMessage] = useState<string | null>(null);
   const [submitting, startSubmit] = useTransition();
@@ -246,17 +251,20 @@ export function CheckoutForm({
     let cancelled = false;
     const handle = window.setTimeout(async () => {
       setQuoting(true);
-      const result = await quoteCheckoutAction({ pincode: shipping.pincode, state: shipping.state, paymentMethod, email });
-      if (!cancelled) {
-        setQuote(result);
-        setQuoting(false);
-      }
+      const result = await askRepeatedly(async () =>
+        // Nobody waits for this answer any more once the address has changed.
+        cancelled ? null : quoteCheckoutAction({ pincode: shipping.pincode, state: shipping.state, paymentMethod, email }),
+      );
+      if (cancelled) return;
+      if (result) setQuote(result);
+      setQuoteFailed(!result);
+      setQuoting(false);
     }, 350);
     return () => {
       cancelled = true;
       window.clearTimeout(handle);
     };
-  }, [shipping.pincode, shipping.state, paymentMethod, email, couponKey, itemsKey]);
+  }, [shipping.pincode, shipping.state, paymentMethod, email, couponKey, itemsKey, quoteTry]);
 
   useEffect(() => {
     const onFail = (e: Event) => setPaymentNote((e as CustomEvent<string>).detail);
@@ -310,7 +318,7 @@ export function CheckoutForm({
     setMessage(null);
     setErrors({});
     startSubmit(async () => {
-      const result = await placeOrderAction(payload);
+      const result = await ask(placeOrderAction(payload));
       if (!result.ok) {
         setErrors(result.errors ?? {});
         // Say what is wrong in the message too, in case the field is off screen.
@@ -350,7 +358,7 @@ export function CheckoutForm({
             size="lg"
             onClick={async () => {
               setMessage(null);
-              const fresh = await resumePaymentAction(pendingPayment.orderNumber, pendingPayment.accessToken);
+              const fresh = await ask(resumePaymentAction(pendingPayment.orderNumber, pendingPayment.accessToken));
               if (fresh.ok && fresh.kind === "razorpay") await startPayment(fresh.razorpay);
               else if (!fresh.ok) setMessage(fresh.message);
             }}
@@ -361,8 +369,9 @@ export function CheckoutForm({
             size="lg"
             variant="secondary"
             onClick={async () => {
-              const r = await cancelPendingOrderAction(pendingPayment.orderNumber, pendingPayment.accessToken);
-              if (r.ok) {
+              const r = await ask(cancelPendingOrderAction(pendingPayment.orderNumber, pendingPayment.accessToken));
+              if ("lost" in r) setMessage(r.message);
+              else if (r.ok) {
                 setPendingPayment(null);
                 setMessage(r.message);
                 await refresh();
@@ -629,6 +638,7 @@ export function CheckoutForm({
               </li>
             ))}
           </ul>
+          {!cartState && !cartLoading ? <CartNotLoaded /> : null}
           {cartState && lines.length === 0 ? (
             <p className="mt-4 rounded-xl bg-cream px-4 py-3 text-[0.88rem] text-forest-deep">
               Your cart is empty.{" "}
@@ -703,6 +713,16 @@ export function CheckoutForm({
           {methods.length > 0 && quote && quote.errors.length > 0 && quote.shipping.status !== "pending_address" ? (
             <div className="mt-4">
               <FormMessage tone="error">{quote.errors[0]}</FormMessage>
+            </div>
+          ) : null}
+          {quoteFailed ? (
+            <div className="mt-4">
+              <FormMessage tone="error">
+                We couldn&apos;t work out the delivery charge. Please check your connection.{" "}
+                <button type="button" className="font-semibold underline" onClick={() => setQuoteTry((n) => n + 1)}>
+                  Try again
+                </button>
+              </FormMessage>
             </div>
           ) : null}
           <Button type="submit" size="lg" className="mt-6 w-full" loading={submitting} disabled={lines.length === 0 || methods.length === 0}>

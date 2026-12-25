@@ -16,6 +16,7 @@ import {
 import type { FormState } from "@/app/actions/engagement";
 import { Button } from "@/components/ui/button";
 import { Field, FormMessage, Input } from "@/components/ui/field";
+import { ask } from "@/lib/ask";
 
 const initial: FormState = { ok: false, message: null };
 
@@ -149,7 +150,7 @@ export function SecuritySettings({
                 disabled={code.trim().length < 6}
                 onClick={() =>
                   run(async () => {
-                    const r = await newRecoveryCodesAction(code);
+                    const r = await ask(newRecoveryCodesAction(code));
                     if (r.ok && r.recoveryCodes) setCodes(r.recoveryCodes);
                     else setMessage({ ok: false, text: r.message ?? "That didn't work." });
                     setCode("");
@@ -174,7 +175,7 @@ export function SecuritySettings({
                     disabled={!password || code.trim().length < 6}
                     onClick={() =>
                       run(async () => {
-                        const r = await disableTwoStepAction(password, code);
+                        const r = await ask(disableTwoStepAction(password, code));
                         setMessage({ ok: r.ok, text: r.message });
                         setPassword("");
                         setCode("");
@@ -210,7 +211,7 @@ export function SecuritySettings({
                   disabled={code.trim().length !== 6}
                   onClick={() =>
                     run(async () => {
-                      const r = await confirmTwoStepSetupAction(code);
+                      const r = await ask(confirmTwoStepSetupAction(code));
                       if (r.ok && r.recoveryCodes) {
                         setCodes(r.recoveryCodes);
                         setMessage({ ok: true, text: "Two-step sign-in is on." });
@@ -231,7 +232,7 @@ export function SecuritySettings({
               loading={busy}
               onClick={() =>
                 run(async () => {
-                  const r = await beginTwoStepSetupAction();
+                  const r = await ask(beginTwoStepSetupAction());
                   if (r.ok) setSetup(r);
                   else setMessage({ ok: false, text: r.message ?? "That didn't work." });
                 })
@@ -253,7 +254,7 @@ export function SecuritySettings({
           loading={busy}
           onClick={() =>
             run(async () => {
-              const r = await signOutEverywhereAction();
+              const r = await ask(signOutEverywhereAction());
               setMessage({ ok: r.ok, text: r.message });
             })
           }
@@ -302,7 +303,7 @@ function DeleteAccount({ email, needsCode }: { email: string; needsCode: boolean
               setBusy(true);
               setError(null);
               try {
-                const r = await deleteAccountAction(confirm, code);
+                const r = await ask(deleteAccountAction(confirm, code));
                 if (r && !r.ok) setError(r.message);
               } finally {
                 setBusy(false);

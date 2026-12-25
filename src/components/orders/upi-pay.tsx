@@ -6,6 +6,7 @@ import { Check, Copy, Smartphone } from "lucide-react";
 import { submitUpiReferenceAction } from "@/app/actions/checkout";
 import { Button } from "@/components/ui/button";
 import { FormMessage, Input, Label } from "@/components/ui/field";
+import { ask } from "@/lib/ask";
 
 /**
  * Pay to the shop's own UPI ID: open a UPI app (on a phone) or scan the QR
@@ -84,7 +85,7 @@ export function UpiPay({
           onSubmit={async (e) => {
             e.preventDefault();
             setBusy(true);
-            const r = await submitUpiReferenceAction(orderNumber, token, utr);
+            const r = await ask(submitUpiReferenceAction(orderNumber, token, utr));
             setMessage({ ok: r.ok, text: r.message });
             setBusy(false);
             if (r.ok) router.refresh();

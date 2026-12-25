@@ -1,6 +1,6 @@
 "use client";
 
-import { useActionState, useEffect, useState, useSyncExternalStore, type ReactNode } from "react";
+import { useEffect, useState, useSyncExternalStore, type ReactNode } from "react";
 import { Check, Link2, MapPin, Share2 } from "lucide-react";
 import { checkDeliveryAction, type DeliveryCheck } from "@/app/actions/delivery";
 import { Button } from "@/components/ui/button";
@@ -9,17 +9,18 @@ import { Price } from "@/components/ui/misc";
 import { WhatsappIcon } from "@/components/brand/icons";
 import { AddToCartButton } from "./add-to-cart";
 import { cn } from "@/lib/utils";
+import { useForm } from "@/lib/use-form";
 
 /** PIN-code delivery check (uses the same shipping zones as checkout). */
 export function DeliveryChecker() {
-  const [state, action, pending] = useActionState<DeliveryCheck | null, FormData>(checkDeliveryAction, null);
+  const { answer: state, typed, action, pending } = useForm<DeliveryCheck>((data) => checkDeliveryAction(null, data));
   return (
     <form action={action} className="mt-5 border-t border-line pt-5" noValidate>
       <label htmlFor="pdp-pincode" className="flex items-center gap-2 text-[0.82rem] font-semibold text-graphite">
         <MapPin className="size-4 text-olive" aria-hidden="true" /> Check delivery to your PIN code
       </label>
       <div className="mt-2 flex gap-2">
-        <Input id="pdp-pincode" name="pincode" inputMode="numeric" pattern="[0-9]*" maxLength={6} autoComplete="postal-code" placeholder="6-digit PIN code" className="h-11" />
+        <Input id="pdp-pincode" name="pincode" defaultValue={typed.pincode} inputMode="numeric" pattern="[0-9]*" maxLength={6} autoComplete="postal-code" placeholder="6-digit PIN code" className="h-11" />
         <Button type="submit" variant="secondary" size="md" loading={pending} className="h-11 shrink-0">
           Check
         </Button>
@@ -27,7 +28,7 @@ export function DeliveryChecker() {
       {state ? (
         <div role="status" className={cn("mt-3 text-[0.85rem]", state.ok ? "text-success" : "text-danger")}>
           <p className="font-semibold">{state.message}</p>
-          {state.details?.length ? (
+          {"details" in state && state.details?.length ? (
             <ul className="mt-1.5 space-y-1 text-muted">
               {state.details.map((d) => (
                 <li key={d} className="flex items-center gap-2">

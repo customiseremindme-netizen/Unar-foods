@@ -1,13 +1,14 @@
 "use client";
 
 import { confirmDialog } from "@/components/ui/confirm-dialog";
-import { useActionState, useState } from "react";
+import { useState } from "react";
 import { deleteAddressAction, saveAddressAction, setDefaultAddressAction } from "@/app/actions/account";
 import type { FormState } from "@/app/actions/engagement";
 import { Button } from "@/components/ui/button";
 import { Checkbox, Field, FormMessage, Input, Select } from "@/components/ui/field";
 import { Badge, EmptyState } from "@/components/ui/misc";
 import { INDIAN_STATES } from "@/lib/validation/common";
+import { useForm } from "@/lib/use-form";
 
 export type Address = {
   id: string;
@@ -26,46 +27,48 @@ export type Address = {
 const initial: FormState = { ok: false, message: null };
 
 function AddressForm({ address, onDone }: { address: Address | null; onDone: () => void }) {
-  const [state, action, pending] = useActionState(async (prev: FormState, fd: FormData) => {
-    const result = await saveAddressAction(prev, fd);
+  const { answer, typed, action, pending } = useForm(async (data) => {
+    const result = await saveAddressAction(initial, data);
     if (result.ok) onDone();
     return result;
-  }, initial);
-  const e = state.errors ?? {};
+  });
+  const e = answer?.errors ?? {};
+  /** What was just typed, or else what is saved. */
+  const value = (field: Exclude<keyof Address, "id" | "is_default">) => typed[field] ?? address?.[field] ?? "";
   return (
     <form action={action} className="grid gap-4 rounded-[1.75rem] border border-line bg-paper p-6 sm:grid-cols-2" noValidate>
       <input type="hidden" name="id" value={address?.id ?? ""} />
-      {state.message && !state.ok ? (
+      {answer?.message && !answer.ok ? (
         <div className="sm:col-span-2">
-          <FormMessage tone="error">{state.message}</FormMessage>
+          <FormMessage tone="error">{answer.message}</FormMessage>
         </div>
       ) : null}
       <Field label="Label (e.g. Home, Office)" htmlFor="label" error={e.label}>
-        <Input id="label" name="label" defaultValue={address?.label ?? ""} maxLength={40} />
+        <Input id="label" name="label" defaultValue={value("label")} maxLength={40} />
       </Field>
       <Field label="Full name" htmlFor="full_name" required error={e.full_name}>
-        <Input id="full_name" name="full_name" defaultValue={address?.full_name ?? ""} autoComplete="name" aria-invalid={!!e.full_name} />
+        <Input id="full_name" name="full_name" defaultValue={value("full_name")} autoComplete="name" aria-invalid={!!e.full_name} />
       </Field>
       <Field label="Mobile number" htmlFor="phone" required error={e.phone}>
-        <Input id="phone" name="phone" defaultValue={address?.phone ?? ""} inputMode="tel" aria-invalid={!!e.phone} />
+        <Input id="phone" name="phone" defaultValue={value("phone")} inputMode="tel" aria-invalid={!!e.phone} />
       </Field>
       <Field label="PIN code" htmlFor="pincode" required error={e.pincode}>
-        <Input id="pincode" name="pincode" defaultValue={address?.pincode ?? ""} inputMode="numeric" maxLength={6} aria-invalid={!!e.pincode} />
+        <Input id="pincode" name="pincode" defaultValue={value("pincode")} inputMode="numeric" maxLength={6} aria-invalid={!!e.pincode} />
       </Field>
       <Field label="House / flat, building, street" htmlFor="line1" required error={e.line1} className="sm:col-span-2">
-        <Input id="line1" name="line1" defaultValue={address?.line1 ?? ""} aria-invalid={!!e.line1} />
+        <Input id="line1" name="line1" defaultValue={value("line1")} aria-invalid={!!e.line1} />
       </Field>
       <Field label="Area, locality (optional)" htmlFor="line2" error={e.line2}>
-        <Input id="line2" name="line2" defaultValue={address?.line2 ?? ""} />
+        <Input id="line2" name="line2" defaultValue={value("line2")} />
       </Field>
       <Field label="Landmark (optional)" htmlFor="landmark" error={e.landmark}>
-        <Input id="landmark" name="landmark" defaultValue={address?.landmark ?? ""} />
+        <Input id="landmark" name="landmark" defaultValue={value("landmark")} />
       </Field>
       <Field label="City / town" htmlFor="city" required error={e.city}>
-        <Input id="city" name="city" defaultValue={address?.city ?? ""} aria-invalid={!!e.city} />
+        <Input id="city" name="city" defaultValue={value("city")} aria-invalid={!!e.city} />
       </Field>
       <Field label="State" htmlFor="state" required error={e.state}>
-        <Select id="state" name="state" defaultValue={address?.state ?? ""} aria-invalid={!!e.state}>
+        <Select key={typed.state} id="state" name="state" defaultValue={value("state")} aria-invalid={!!e.state}>
           <option value="">Select state</option>
           {INDIAN_STATES.map((s) => (
             <option key={s} value={s}>
@@ -74,7 +77,7 @@ function AddressForm({ address, onDone }: { address: Address | null; onDone: () 
           ))}
         </Select>
       </Field>
-      <Checkbox className="sm:col-span-2" name="is_default" defaultChecked={address?.is_default ?? false} label="Use as my default address" />
+      <Checkbox className="sm:col-span-2" name="is_default" defaultChecked={answer ? typed.is_default === "on" : (address?.is_default ?? false)} label="Use as my default address" />
       <div className="flex gap-3 sm:col-span-2">
         <Button type="submit" loading={pending}>
           Save address

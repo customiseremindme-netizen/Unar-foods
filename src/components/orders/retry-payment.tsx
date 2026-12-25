@@ -6,6 +6,7 @@ import { cancelPendingOrderAction, resumePaymentAction } from "@/app/actions/che
 import { payWithRazorpay } from "@/components/checkout/razorpay";
 import { Button } from "@/components/ui/button";
 import { FormMessage } from "@/components/ui/field";
+import { ask } from "@/lib/ask";
 
 export function RetryPayment({ orderNumber, token }: { orderNumber: string; token: string | null }) {
   const router = useRouter();
@@ -27,7 +28,7 @@ export function RetryPayment({ orderNumber, token }: { orderNumber: string; toke
           onClick={async () => {
             setBusy(true);
             setMessage(null);
-            const result = await resumePaymentAction(orderNumber, token);
+            const result = await ask(resumePaymentAction(orderNumber, token));
             if (!result.ok) {
               setMessage(result.message);
               setBusy(false);
@@ -50,7 +51,7 @@ export function RetryPayment({ orderNumber, token }: { orderNumber: string; toke
         <Button
           variant="secondary"
           onClick={async () => {
-            const r = await cancelPendingOrderAction(orderNumber, token);
+            const r = await ask(cancelPendingOrderAction(orderNumber, token));
             setMessage(r.message);
             router.refresh();
           }}

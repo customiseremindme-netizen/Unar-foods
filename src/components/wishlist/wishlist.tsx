@@ -6,6 +6,7 @@ import { Heart } from "lucide-react";
 import { toggleWishlistAction } from "@/app/actions/wishlist";
 import { useToast } from "@/components/ui/toast";
 import { cn } from "@/lib/utils";
+import { ask } from "@/lib/ask";
 
 type WishlistState = { ids: Set<string>; toggle: (productId: string, name: string) => void };
 const WishlistContext = createContext<WishlistState | null>(null);
@@ -17,15 +18,22 @@ export function WishlistProvider({ initialIds, children }: { initialIds: string[
   const { notify } = useToast();
   const toggle = (productId: string, name: string) => {
     const save = !ids.has(productId);
+    const mark = (saved: boolean) =>
+      setIds((prev) => {
+        const next = new Set(prev);
+        if (saved) next.add(productId);
+        else next.delete(productId);
+        return next;
+      });
     // Show the change at once; the server's answer follows.
-    setIds((prev) => {
-      const next = new Set(prev);
-      if (save) next.add(productId);
-      else next.delete(productId);
-      return next;
-    });
+    mark(save);
     startTransition(async () => {
-      const result = await toggleWishlistAction(productId, save);
+      const result = await ask(toggleWishlistAction(productId, save));
+      if ("lost" in result) {
+        mark(!save);
+        notify(result.message, "error");
+        return;
+      }
       setIds(new Set(result.ids));
       if (!result.ok) notify(result.message ?? "Couldn't update your wishlist.", "error");
       else notify(save ? `Saved to your wishlist: ${name}` : `Removed from your wishlist: ${name}`, "success");
