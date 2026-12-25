@@ -29,6 +29,11 @@ export function titleCase(value: string): string {
   return value.replace(/_/g, " ").replace(/\b\w/g, (c) => c.toUpperCase());
 }
 
+/** Keeps a number and its unit on one line, so "200 g" never breaks into "200" and "g". */
+export function keepUnits(text: string) {
+  return text.replace(/(\d) (g|kg|mg|kcal)\b/g, "$1\u00a0$2");
+}
+
 export function pluralize(count: number, singular: string, plural = `${singular}s`) {
   return `${count} ${count === 1 ? singular : plural}`;
 }

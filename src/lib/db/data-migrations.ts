@@ -139,6 +139,36 @@ export const PHOTO_ALT_TEXT: [string, string][] = [
   ["/media/c66cf571-172e-409c-8688-18efd2979e81.webp", "Choosing fresh bananas at a fruit stall stacked with yellow and red bananas"],
 ];
 
+/** Describes a photo everywhere it is used, unless the owner already described it. */
+async function describePhoto(conn: PoolConnection, url: string, alt: string) {
+  await conn.query("UPDATE media_assets SET alt = ? WHERE url = ? AND alt = ''", [alt, url]);
+  await conn.query(
+    "UPDATE product_images pi JOIN products p ON p.id = pi.product_id SET pi.alt = ? WHERE pi.url = ? AND (pi.alt = '' OR pi.alt = p.title)",
+    [alt, url],
+  );
+  await conn.query("UPDATE instagram_posts SET image_alt = ? WHERE image_url = ? AND (image_alt = '' OR LOWER(image_alt) = 'banana purchase')", [alt, url]);
+  await conn.query("UPDATE banners SET image_alt = ? WHERE image_url = ? AND (image_alt IS NULL OR image_alt = '')", [alt, url]);
+}
+
+/** True when the 200 g pack of Dry Fruits & Seeds is on sale. */
+async function sells200g(conn: PoolConnection) {
+  const [rows] = await conn.query<RowDataPacket[]>(
+    "SELECT COUNT(*) AS n FROM product_variants v JOIN products p ON p.id = v.product_id WHERE p.slug = 'banana-chewy-dry-fruits-seeds' AND v.is_active = 1 AND v.weight_grams = 200",
+  );
+  return Number(rows[0].n) > 0;
+}
+
+/** [wording that leaves out the 200 g pack, wording that covers both packs]. Servings as printed: 4 and 8 of 25 g. */
+const BOTH_PACK_SIZES: [string, string][] = [
+  [
+    "Two ways to enjoy Banana Chewy, each in a 100 g pack.",
+    "Two ways to enjoy Banana Chewy: Fresh Raw Banana in 100 g packs, and Dry Fruits & Seeds in 100 g and 200 g packs.",
+  ],
+  ["Each 100 g pack holds about four 25 g servings", "A 100 g pack holds about four 25 g servings, and a 200 g pack about eight"],
+  ["so a 100 g pack holds about four servings.", "so a 100 g pack holds about four servings and a 200 g pack about eight."],
+  ["about 4 servings per 100 g.", "about 4 servings in a 100 g pack and 8 in a 200 g pack."],
+];
+
 /** Nutrition tables exactly as printed on the December 2026 back labels: [nutrient, per 100 g, per 25 g serving, %RDA]. */
 const LABEL_NUTRITION: Record<string, { rows: [string, string, string, string][]; note: string }> = {
   "banana-chewy-dry-fruits-seeds": {
@@ -446,15 +476,7 @@ export const DATA_MIGRATIONS: DataMigration[] = [
     id: "2026-12-23-photo-alt-text",
     description: "Describe each uploaded product and Instagram photo (alt text) instead of repeating the product name",
     async run(conn) {
-      for (const [url, alt] of PHOTO_ALT_TEXT) {
-        await conn.query("UPDATE media_assets SET alt = ? WHERE url = ? AND alt = ''", [alt, url]);
-        await conn.query(
-          "UPDATE product_images pi JOIN products p ON p.id = pi.product_id SET pi.alt = ? WHERE pi.url = ? AND (pi.alt = '' OR pi.alt = p.title)",
-          [alt, url],
-        );
-        await conn.query("UPDATE instagram_posts SET image_alt = ? WHERE image_url = ? AND (image_alt = '' OR LOWER(image_alt) = 'banana purchase')", [alt, url]);
-        await conn.query("UPDATE banners SET image_alt = ? WHERE image_url = ? AND (image_alt IS NULL OR image_alt = '')", [alt, url]);
-      }
+      for (const [url, alt] of PHOTO_ALT_TEXT) await describePhoto(conn, url, alt);
     },
   },
   {
@@ -477,10 +499,7 @@ export const DATA_MIGRATIONS: DataMigration[] = [
       await conn.query(
         "UPDATE products SET seo_title = REPLACE(seo_title, ' (100 g)', '') WHERE slug IN ('banana-chewy-dry-fruits-seeds', 'banana-chewy-fresh-raw-banana') AND seo_title LIKE '% (100 g)'",
       );
-      const [rows] = await conn.query(
-        "SELECT COUNT(*) AS n FROM product_variants v JOIN products p ON p.id = v.product_id WHERE p.slug = 'banana-chewy-dry-fruits-seeds' AND v.is_active = 1 AND v.weight_grams = 200",
-      );
-      if (Number((rows as { n: number }[])[0]?.n ?? 0) > 0) {
+      if (await sells200g(conn)) {
         await conn.query(
           "UPDATE products SET seo_description = REPLACE(seo_description, '100 g pack.', 'In 100 g and 200 g packs.') WHERE slug = 'banana-chewy-dry-fruits-seeds' AND seo_description LIKE '%100 g pack.%'",
         );
@@ -576,6 +595,29 @@ export const DATA_MIGRATIONS: DataMigration[] = [
         "info@unarfoods.com",
         "unarfoods@gmail.com",
       ]);
+    },
+  },
+  {
+    id: "2026-12-25-both-pack-sizes",
+    description: "Homepage, product and FAQ texts cover the 200 g pack too; tidy its size name and describe its back photo",
+    async run(conn) {
+      if (!(await sells200g(conn))) return;
+      // Exact-text replacements: any sentence the owner has reworded is left alone.
+      for (const [oldText, newText] of BOTH_PACK_SIZES) {
+        const edit = [oldText, newText, oldText];
+        await conn.query("UPDATE cms_sections SET content = REPLACE(content, ?, ?) WHERE page = 'home' AND content LIKE CONCAT('%', ?, '%')", edit);
+        await conn.query(
+          "UPDATE products SET description_md = REPLACE(description_md, ?, ?) WHERE slug = 'banana-chewy-dry-fruits-seeds' AND description_md LIKE CONCAT('%', ?, '%')",
+          edit,
+        );
+        await conn.query("UPDATE faqs SET answer_md = REPLACE(answer_md, ?, ?) WHERE answer_md LIKE CONCAT('%', ?, '%')", edit);
+      }
+      await conn.query("UPDATE product_variants SET title = '200 g' WHERE title = '200g'");
+      await describePhoto(
+        conn,
+        "/media/40253585-2a54-479b-98f2-19c7c6b885b3.webp",
+        "Back of the 200 g UNAR Banana Chewy With Dry Fruits & Seeds pouch showing the ingredients list and nutrition label",
+      );
     },
   },
 ];

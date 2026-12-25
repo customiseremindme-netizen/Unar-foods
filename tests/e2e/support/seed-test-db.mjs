@@ -60,7 +60,7 @@ const [[dryProduct]] = await db.query("SELECT id FROM products WHERE slug = 'ban
 const [[has200]] = await db.query("SELECT COUNT(*) AS n FROM product_variants WHERE sku = 'UNAR-BC-NUTS-200'");
 if (dryProduct && Number(has200.n) === 0) {
   await db.query(
-    "INSERT INTO product_variants (id, product_id, title, sku, weight_grams, mrp_paise, price_paise, stock, is_active, sort_order) VALUES (UUID(), ?, '200 g', 'UNAR-BC-NUTS-200', 200, 39900, 30900, 0, 1, 1)",
+    "INSERT INTO product_variants (id, product_id, title, sku, weight_grams, mrp_paise, price_paise, stock, is_active, sort_order) VALUES (UUID(), ?, '200 g', 'UNAR-BC-NUTS-200', 200, 39900, 30900, 0, 1, 2)",
     [dryProduct.id],
   );
 }

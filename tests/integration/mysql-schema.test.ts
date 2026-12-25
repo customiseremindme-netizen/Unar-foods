@@ -114,7 +114,7 @@ describe.skipIf(!url)("automatic database setup", () => {
     const [before] = await pool.query<RowDataPacket[]>("SELECT COUNT(*) AS n FROM products");
 
     const results = await Promise.all([installSchema(pool), installSchema(pool)]);
-    expect(results.flatMap((r) => r.dataFixes)).toEqual(["2026-11-01-starter-products", "2026-11-01-home-sections", "2026-11-03-payment-methods", "2026-11-05-home-section-images", "2026-11-05-about-cover-and-share-card", "2026-12-03-terms-and-conditions", "2026-12-10-store-policies", "2026-12-10-refund-after-check", "2026-12-12-contact-number", "2026-12-12-pack-prices", "2026-12-17-shipping-zones", "2026-12-23-photo-alt-text", "2026-12-23-seo-text", "2026-12-23-brand-palette", "2026-12-23-label-nutrition", "2026-12-24-delivery-times", "2026-12-24-no-cash-on-delivery", "2026-12-24-official-email"]);
+    expect(results.flatMap((r) => r.dataFixes)).toEqual(["2026-11-01-starter-products", "2026-11-01-home-sections", "2026-11-03-payment-methods", "2026-11-05-home-section-images", "2026-11-05-about-cover-and-share-card", "2026-12-03-terms-and-conditions", "2026-12-10-store-policies", "2026-12-10-refund-after-check", "2026-12-12-contact-number", "2026-12-12-pack-prices", "2026-12-17-shipping-zones", "2026-12-23-photo-alt-text", "2026-12-23-seo-text", "2026-12-23-brand-palette", "2026-12-23-label-nutrition", "2026-12-24-delivery-times", "2026-12-24-no-cash-on-delivery", "2026-12-24-official-email", "2026-12-25-both-pack-sizes"]);
     const [story] = await pool.query<RowDataPacket[]>("SELECT state, JSON_UNQUOTE(JSON_EXTRACT(content, '$.image_url')) AS url FROM cms_sections WHERE `key` = 'story' ORDER BY state");
     expect(story.map((r) => `${r.state}:${r.url}`)).toEqual(["draft:/media/owner-photo.webp", "published:/images/site/banana-grove.webp"]);
 
@@ -241,6 +241,65 @@ describe.skipIf(!url)("automatic database setup", () => {
     expect(dry.find((n) => n.nutrient === "Dietary Fibre")?.per_100g).toBe("8.65 g");
     expect(raw.find((n) => n.nutrient === "Total Sugars")).toEqual({ nutrient: "Total Sugars", per_100g: "18.75 g", per_serving: "4.69 g", rda: "" });
     expect(rows[0].nutrition_note).toMatch(/8 in the 200 g pack/);
+  });
+
+  it("covers the 200 g pack in the texts once it is on sale, keeping the owner's own wording", async () => {
+    const rerun = async () => {
+      await pool.query("DELETE FROM schema_meta WHERE `key` = 'data_migration:2026-12-25-both-pack-sizes'");
+      expect((await installSchema(pool)).dataFixes).toEqual(["2026-12-25-both-pack-sizes"]);
+    };
+    const texts = async () => {
+      const [sections] = await pool.query<RowDataPacket[]>("SELECT `key`, state, content FROM cms_sections WHERE page = 'home' AND `key` IN ('shop', 'promise')");
+      const [products] = await pool.query<RowDataPacket[]>("SELECT slug, description_md FROM products");
+      const content = (key: string, state: string) => {
+        const value = sections.find((s) => s.key === key && s.state === state)!.content;
+        return (typeof value === "string" ? JSON.parse(value) : value) as { description: string; items: { body: string }[] };
+      };
+      const description = (slug: string) => String(products.find((p) => p.slug === slug)!.description_md);
+      return {
+        shop: content("shop", "published").description,
+        shopDraft: content("shop", "draft").description,
+        promise: content("promise", "published").items[2].body,
+        dry: description("banana-chewy-dry-fruits-seeds"),
+        raw: description("banana-chewy-fresh-raw-banana"),
+      };
+    };
+    const [[dry]] = await pool.query<RowDataPacket[]>("SELECT id, title FROM products WHERE slug = 'banana-chewy-dry-fruits-seeds'");
+    const back = "/media/40253585-2a54-479b-98f2-19c7c6b885b3.webp";
+    const faq = "5a1d0c3e-7b2f-4e61-9c0a-1f2e3d4c5bff";
+    await pool.query("UPDATE cms_sections SET content = JSON_SET(content, '$.description', 'My own line') WHERE `key` = 'shop' AND state = 'draft'");
+    await pool.query("UPDATE products SET description_md = 'It comes in 100 g and 200 g packs, so a 100 g pack holds about four servings.\n\nMy own words.' WHERE id = ?", [dry.id]);
+    await pool.query("INSERT INTO faqs (id, question, answer_md) VALUES (?, 'How much is in a pack?', 'A serving is 25 g — about 4 servings per 100 g.')", [faq]);
+
+    // Without the 200 g pack nothing changes.
+    const before = await texts();
+    await rerun();
+    expect(await texts()).toEqual(before);
+
+    await pool.query(
+      "INSERT INTO product_variants (id, product_id, title, sku, weight_grams, mrp_paise, price_paise, stock, is_active, sort_order) VALUES (UUID(), ?, '200g', 'UNAR-BC-NUTS-200', 200, 39900, 30900, 5, 1, 2)",
+      [dry.id],
+    );
+    await pool.query("INSERT INTO product_images (id, product_id, url, alt, kind, sort_order) VALUES (UUID(), ?, ?, ?, 'back_label', 95)", [dry.id, back, dry.title]);
+    await rerun();
+    expect(await texts()).toEqual({
+      shop: "Two ways to enjoy Banana Chewy: Fresh Raw Banana in 100 g packs, and Dry Fruits & Seeds in 100 g and 200 g packs.",
+      shopDraft: "My own line",
+      promise: "A 100 g pack holds about four 25 g servings, and a 200 g pack about eight — an easy way to make one healthy habit a day.",
+      dry: "It comes in 100 g and 200 g packs, so a 100 g pack holds about four servings and a 200 g pack about eight.\n\nMy own words.",
+      raw: before.raw,
+    });
+    expect(before.raw).toContain("Each 100 g pack holds about four 25 g servings.");
+    const [faqs] = await pool.query<RowDataPacket[]>("SELECT answer_md FROM faqs WHERE id = ?", [faq]);
+    expect(faqs[0].answer_md).toBe("A serving is 25 g — about 4 servings in a 100 g pack and 8 in a 200 g pack.");
+    const [sizes] = await pool.query<RowDataPacket[]>("SELECT title FROM product_variants WHERE product_id = ? ORDER BY sort_order", [dry.id]);
+    expect(sizes.map((s) => s.title)).toEqual(["100 g", "200 g"]);
+    const [photos] = await pool.query<RowDataPacket[]>("SELECT alt FROM product_images WHERE url = ?", [back]);
+    expect(photos[0].alt).toMatch(/^Back of the 200 g UNAR Banana Chewy/);
+
+    await pool.query("DELETE FROM product_variants WHERE sku = 'UNAR-BC-NUTS-200'");
+    await pool.query("DELETE FROM product_images WHERE url = ?", [back]);
+    await pool.query("DELETE FROM faqs WHERE id = ?", [faq]);
   });
 
   it("adds the delivery time to each zone and the Shipping Policy", async () => {

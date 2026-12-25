@@ -10,7 +10,7 @@ import { getSessionUser } from "@/lib/auth/session";
 import { ButtonLink } from "@/components/ui/button";
 import { WishlistButton } from "@/components/wishlist/wishlist";
 import { getRequestSiteUrl } from "@/lib/site-url";
-import { formatDate } from "@/lib/utils";
+import { formatDate, keepUnits } from "@/lib/utils";
 import { formatINR } from "@/lib/money";
 import { Badge, Breadcrumbs, Price, Stars, VegMark } from "@/components/ui/misc";
 import { Markdown } from "@/components/ui/markdown";
@@ -18,6 +18,7 @@ import { ProductGallery, ReviewMediaStrip } from "@/components/product/gallery";
 import { DeliveryChecker, ShareButtons, StickyBuyBar } from "@/components/product/product-extras";
 import { BuyBox } from "@/components/product/add-to-cart";
 import { ProductCard } from "@/components/product/product-card";
+import { SizeOption, sizeOptionClass } from "@/components/product/size-option";
 import { ReviewForm } from "@/components/product/review-form";
 import { Reveal } from "@/components/motion/motion";
 import { LeafSprig } from "@/components/brand/botanical";
@@ -152,15 +153,9 @@ export default async function ProductPage({ params, searchParams }: { params: Pa
                       replace
                       aria-current={selected ? "true" : undefined}
                       aria-label={`${v.title}, ${formatINR(v.price_paise)}${out ? ", sold out" : ""}`}
-                      className={`inline-flex min-w-24 flex-col rounded-2xl border px-4 py-2.5 text-left transition-colors ${
-                        selected ? "border-forest bg-forest text-cream" : "border-line bg-paper text-forest hover:border-forest"
-                      }`}
+                      className={sizeOptionClass(selected)}
                     >
-                      <span className="text-[0.92rem] font-semibold">{v.title}</span>
-                      <span className={`text-[0.78rem] tabular-nums ${selected ? "text-cream/85" : "text-muted"}`}>
-                        {formatINR(v.price_paise)}
-                        {out ? " · Sold out" : ""}
-                      </span>
+                      <SizeOption title={v.title} pricePaise={v.price_paise} soldOut={out} selected={selected} />
                     </Link>
                   );
                 })}
@@ -186,7 +181,7 @@ export default async function ProductPage({ params, searchParams }: { params: Pa
             </dl>
           ) : null}
 
-          {product.short_description ? <p className="mt-6 text-[1.02rem] leading-relaxed text-muted">{product.short_description}</p> : null}
+          {product.short_description ? <p className="mt-6 text-[1.02rem] leading-relaxed text-muted">{keepUnits(product.short_description)}</p> : null}
 
           {product.claims.length > 0 || product.dietary_mark === "vegetarian" ? (
             <ul className="mt-6 flex flex-wrap gap-2" aria-label="Product highlights">
@@ -294,7 +289,7 @@ export default async function ProductPage({ params, searchParams }: { params: Pa
                     </tbody>
                   </table>
                 </div>
-                {product.nutrition_note ? <p className="mt-3 text-[0.82rem] text-muted">{product.nutrition_note}</p> : null}
+                {product.nutrition_note ? <p className="mt-3 text-[0.82rem] text-muted">{keepUnits(product.nutrition_note)}</p> : null}
                 <p className="mt-1 text-[0.78rem] text-muted">Values as printed on the pack.</p>
               </DetailBlock>
             ) : null}

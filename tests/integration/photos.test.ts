@@ -15,6 +15,7 @@ describe.skipIf(!url)("ready-made photo sizes", () => {
   beforeAll(async () => {
     const u = new URL(url!);
     Object.assign(process.env, { DB_HOST: u.hostname, DB_PORT: u.port || "3306", DB_USER: decodeURIComponent(u.username), DB_PASSWORD: decodeURIComponent(u.password), DB_NAME: u.pathname.slice(1) });
+    process.env.DB_ALLOW_PUBLIC_KEY_RETRIEVAL = "true"; // local test databases only
     pool = await getReadyPool();
     store = await import("@/lib/photos/store");
   });

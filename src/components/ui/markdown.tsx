@@ -1,7 +1,7 @@
 import Link from "@/components/ui/link";
 import ReactMarkdown from "react-markdown";
 import remarkGfm from "remark-gfm";
-import { cn } from "@/lib/utils";
+import { cn, keepUnits } from "@/lib/utils";
 
 /**
  * Renders owner-written Markdown safely. Raw HTML in the text is NOT
@@ -32,7 +32,7 @@ export function Markdown({ children, className }: { children: string; className?
           },
         }}
       >
-        {children}
+        {keepUnits(children)}
       </ReactMarkdown>
     </div>
   );

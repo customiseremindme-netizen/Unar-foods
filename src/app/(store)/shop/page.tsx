@@ -7,6 +7,7 @@ import { getRequestSiteUrl } from "@/lib/site-url";
 import { ProductCard } from "@/components/product/product-card";
 import { ShopControls } from "@/components/shop/shop-controls";
 import { SORT_OPTIONS } from "@/lib/shop";
+import { matchesSearch } from "@/lib/search";
 import { Breadcrumbs, EmptyState } from "@/components/ui/misc";
 import { ButtonLink } from "@/components/ui/button";
 import { LeafSprig } from "@/components/brand/botanical";
@@ -70,19 +71,12 @@ export default async function ShopPage({ searchParams }: { searchParams: SearchP
   ]);
 
   const category = categories.find((c) => c.slug === collection) ?? null;
-  const terms = q.toLowerCase().split(/\s+/).filter(Boolean);
   const filtered = sortProducts(
     products.filter((p) => {
       if (category && !p.categories.some((c) => c.slug === category.slug)) return false;
       if (inStock && !(p.defaultVariant && p.defaultVariant.stock > 0)) return false;
-      if (terms.length) {
-        const haystack = [p.title, p.short_title, p.subtitle, p.short_description, p.ingredients, ...p.categories.map((c) => c.name)]
-          .filter(Boolean)
-          .join(" ")
-          .toLowerCase();
-        if (!terms.every((t) => haystack.includes(t))) return false;
-      }
-      return true;
+      const sizes = p.variants.map((v) => v.title);
+      return matchesSearch(q, [p.title, p.short_title, p.subtitle, p.short_description, p.ingredients, ...sizes, ...p.categories.map((c) => c.name)]);
     }),
     sort,
   );

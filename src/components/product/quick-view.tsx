@@ -8,7 +8,9 @@ import { Sheet } from "@/components/ui/sheet";
 import { Price } from "@/components/ui/misc";
 import { WishlistButton } from "@/components/wishlist/wishlist";
 import { PRODUCT_PHOTO_SIZES } from "@/lib/photos/address";
+import { keepUnits } from "@/lib/utils";
 import { BuyBox } from "./add-to-cart";
+import { SizeOption, sizeOptionClass } from "./size-option";
 
 export type QuickViewProduct = {
   id: string;
@@ -17,17 +19,16 @@ export type QuickViewProduct = {
   subtitle: string | null;
   shortDescription: string | null;
   image: { url: string; alt: string } | null;
-  variantId: string | null;
-  variantTitle: string | null;
-  pricePaise: number | null;
-  mrpPaise: number | null;
-  maxQuantity: number;
-  soldOut: boolean;
+  sizes: { id: string; sku: string; title: string; pricePaise: number; mrpPaise: number; maxQuantity: number }[];
+  /** The size chosen when the quick view opens. */
+  sizeId: string | null;
 };
 
 /** "Quick view" on a product card: the essentials and Add to cart, without leaving the page. */
 export function QuickView({ product }: { product: QuickViewProduct }) {
   const [open, setOpen] = useState(false);
+  const [sizeId, setSizeId] = useState(product.sizeId);
+  const size = product.sizes.find((s) => s.id === sizeId);
   return (
     <>
       <button
@@ -52,17 +53,29 @@ export function QuickView({ product }: { product: QuickViewProduct }) {
             <h2 id={`qv-${product.id}`} className="mt-2 text-[1.45rem] leading-snug">
               {product.title}
             </h2>
-            {product.pricePaise !== null && product.mrpPaise !== null ? (
+            {size ? (
               <div className="mt-3">
-                <Price pricePaise={product.pricePaise} mrpPaise={product.mrpPaise} />
-                {product.variantTitle ? <p className="text-[0.78rem] text-muted">{product.variantTitle}</p> : null}
+                <Price pricePaise={size.pricePaise} mrpPaise={size.mrpPaise} />
+                {product.sizes.length === 1 ? <p className="text-[0.78rem] text-muted">{size.title}</p> : null}
               </div>
             ) : null}
-            {product.shortDescription ? <p className="mt-3 text-[0.9rem] leading-relaxed text-muted">{product.shortDescription}</p> : null}
+            {product.sizes.length > 1 ? (
+              <fieldset className="mt-4">
+                <legend className="mb-2 text-[0.85rem] font-semibold text-forest">Choose size</legend>
+                <div className="flex flex-wrap gap-2">
+                  {product.sizes.map((s) => (
+                    <button key={s.id} type="button" aria-pressed={s.id === sizeId} onClick={() => setSizeId(s.id)} className={sizeOptionClass(s.id === sizeId)}>
+                      <SizeOption title={s.title} pricePaise={s.pricePaise} soldOut={s.maxQuantity < 1} selected={s.id === sizeId} />
+                    </button>
+                  ))}
+                </div>
+              </fieldset>
+            ) : null}
+            {product.shortDescription ? <p className="mt-3 text-[0.9rem] leading-relaxed text-muted">{keepUnits(product.shortDescription)}</p> : null}
             <div className="mt-5">
-              <BuyBox variantId={product.variantId} maxQuantity={product.maxQuantity} productName={product.title} soldOut={product.soldOut} />
+              <BuyBox key={sizeId} variantId={sizeId} maxQuantity={size?.maxQuantity ?? 0} productName={product.title} soldOut={!size?.maxQuantity} />
             </div>
-            <Link href={`/products/${product.slug}`} onClick={() => setOpen(false)} className="mt-4 inline-flex items-center gap-1.5 text-[0.85rem] font-semibold text-forest underline underline-offset-4">
+            <Link href={`/products/${product.slug}${size && size.id !== product.sizeId ? `?size=${encodeURIComponent(size.sku)}` : ""}`} onClick={() => setOpen(false)} className="mt-4 inline-flex items-center gap-1.5 text-[0.85rem] font-semibold text-forest underline underline-offset-4">
               See full details <ArrowRight className="size-4" aria-hidden="true" />
             </Link>
           </div>

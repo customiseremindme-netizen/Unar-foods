@@ -7,7 +7,7 @@ import type { Product } from "@/lib/data/catalog";
 import type { Banner, Faq, InstagramPost } from "@/lib/data/content";
 import type { PublicReview, ReviewStats } from "@/lib/data/reviews";
 import { formatINR } from "@/lib/money";
-import { formatDate } from "@/lib/utils";
+import { formatDate, keepUnits } from "@/lib/utils";
 import { ButtonLink } from "@/components/ui/button";
 import { EmptyState, SectionHeading, Stars } from "@/components/ui/misc";
 import { Markdown } from "@/components/ui/markdown";
@@ -153,7 +153,7 @@ export function PromiseSection({ content }: { content: SectionContent<"promise">
                   <CmsIcon name={item.icon} className="size-5" />
                 </IconPop>
                 <h3 className="mt-6 text-[1.45rem] !text-cream">{item.title}</h3>
-                <p className="mt-3 text-[0.95rem] leading-relaxed text-cream/80">{item.body}</p>
+                <p className="mt-3 text-[0.95rem] leading-relaxed text-cream/80">{keepUnits(item.body)}</p>
               </div>
             </StaggerItem>
           ))}
@@ -174,7 +174,7 @@ export function Comparison({ content, products }: { content: SectionContent<"com
   const rows: { label: string; render: (p: Product) => ReactNode }[] = [
     { label: "Ingredients (as printed)", render: (p) => p.ingredients ?? "—" },
     { label: "Allergen advice (as printed)", render: (p) => p.allergens ?? "No allergen statement printed on pack" },
-    ...nutrients.map((n) => ({ label: `${n} (per 100 g)`, render: (p: Product) => nutrientValue(p, n) })),
+    ...nutrients.map((n) => ({ label: `${n} (per 100\u00a0g)`, render: (p: Product) => nutrientValue(p, n) })),
     { label: "Pack", render: (p) => p.variants.filter((v) => v.is_active).map((v) => v.title || `${v.weight_grams} g`).join(" · ") || "—" },
     { label: "Price", render: (p) => (p.defaultVariant ? formatINR(p.defaultVariant.price_paise) : "—") },
   ];

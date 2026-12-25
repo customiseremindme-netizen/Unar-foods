@@ -1,6 +1,7 @@
 import { expect, test } from "@playwright/test";
 import { ADMIN_EMAIL, ADMIN_PASSWORD, resetRateLimits } from "./support/helpers";
 
+const DRY_NAME = "UNAR Dehydrated Banana Chewy — With Dry Fruits & Seeds";
 const RAW_NAME = "UNAR Dehydrated Banana Chewy — Fresh Raw Banana";
 
 test.describe("wishlist and quick view", () => {
@@ -42,5 +43,19 @@ test.describe("wishlist and quick view", () => {
     await dialog.getByRole("button", { name: /Add to cart: / }).click();
     await expect(page.getByText("Your cart").first()).toBeVisible();
     await expect(page).toHaveURL(/\/shop/);
+  });
+
+  test("quick view offers every pack size", async ({ page }) => {
+    await page.goto("/shop");
+    await page.getByRole("button", { name: `Quick view: ${DRY_NAME}` }).click();
+    const dialog = page.getByRole("dialog");
+    await expect(dialog.getByRole("button", { name: /^100 g/ })).toHaveAttribute("aria-pressed", "true");
+    await dialog.getByRole("button", { name: /^200 g/ }).click();
+    await expect(dialog).toContainText("₹399");
+    await expect(dialog.getByRole("link", { name: "See full details" })).toHaveAttribute("href", /\?size=UNAR-BC-NUTS-200$/);
+    await dialog.getByRole("button", { name: /Add to cart: / }).click();
+    const drawer = page.getByRole("dialog").filter({ hasText: "Your cart" });
+    await expect(drawer).toContainText("200 g");
+    await expect(drawer).toContainText("₹309");
   });
 });

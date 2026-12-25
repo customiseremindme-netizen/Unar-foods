@@ -9,6 +9,7 @@ import { Logo, type LogoConfig } from "@/components/brand/logo";
 import { Sheet } from "@/components/ui/sheet";
 import { useCart } from "@/components/cart/cart-context";
 import { formatINR } from "@/lib/money";
+import { matchesSearch } from "@/lib/search";
 import { cn } from "@/lib/utils";
 import { WishlistLink } from "@/components/wishlist/wishlist";
 
@@ -204,12 +205,7 @@ function SearchDialog({ open, onClose, index }: { open: boolean; onClose: () => 
   const router = useRouter();
   const [query, setQuery] = useState("");
   const results = useMemo(() => {
-    const terms = query.trim().toLowerCase().split(/\s+/).filter(Boolean);
-    if (!terms.length) return index;
-    return index.filter((item) => {
-      const haystack = `${item.title} ${item.subtitle ?? ""} ${item.keywords}`.toLowerCase();
-      return terms.every((t) => haystack.includes(t));
-    });
+    return index.filter((item) => matchesSearch(query, [item.title, item.subtitle, item.keywords]));
   }, [query, index]);
 
   return (

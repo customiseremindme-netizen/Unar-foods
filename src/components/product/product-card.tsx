@@ -8,7 +8,7 @@ import type { ReviewStats } from "@/lib/data/reviews";
 import { AddToCartButton } from "./add-to-cart";
 import { QuickView } from "./quick-view";
 import { WishlistButton } from "@/components/wishlist/wishlist";
-import { cn } from "@/lib/utils";
+import { cn, keepUnits } from "@/lib/utils";
 
 export function AvailabilityBadge({ product }: { product: Product }) {
   const availability = variantAvailability(product.defaultVariant);
@@ -81,12 +81,15 @@ export function ProductCard({
               subtitle: product.subtitle,
               shortDescription: product.short_description,
               image: image ? { url: image.url, alt: image.alt } : null,
-              variantId: variant?.id ?? null,
-              variantTitle: variant?.title ?? null,
-              pricePaise: variant?.price_paise ?? null,
-              mrpPaise: variant?.mrp_paise ?? null,
-              maxQuantity: variant ? Math.min(variant.stock, 10) : 0,
-              soldOut,
+              sizes: product.variants.map((v) => ({
+                id: v.id,
+                sku: v.sku,
+                title: v.title,
+                pricePaise: v.price_paise,
+                mrpPaise: v.mrp_paise,
+                maxQuantity: Math.min(v.stock, 10),
+              })),
+              sizeId: variant?.id ?? null,
             }}
           />
         </div>
@@ -99,7 +102,7 @@ export function ProductCard({
           </Link>
         </h3>
         {product.short_description ? (
-          <p className="mt-2 line-clamp-2 text-[0.92rem] text-muted">{product.short_description}</p>
+          <p className="mt-2 line-clamp-2 text-[0.92rem] text-muted">{keepUnits(product.short_description)}</p>
         ) : null}
         {stats ? (
           <p className="mt-2 flex items-center gap-2 text-[0.8rem] text-muted">

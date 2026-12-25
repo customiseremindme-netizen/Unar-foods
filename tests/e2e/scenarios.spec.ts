@@ -128,6 +128,14 @@ test.describe("brief scenarios — storefront", () => {
     await page.goto("/shop?q=banana");
     await expect(page.getByRole("heading", { name: RAW_NAME })).toBeVisible();
     await expect(page.getByRole("heading", { name: DRY_NAME })).toBeVisible();
+    // So does a pack size, typed with or without a space.
+    await page.goto("/shop?q=200g");
+    await expect(page.getByRole("heading", { name: DRY_NAME })).toBeVisible();
+    await expect(page.getByRole("heading", { name: RAW_NAME })).toHaveCount(0);
+    await page.getByRole("button", { name: /search/i }).first().click();
+    await page.fill("#site-search", "200 gm");
+    await expect(results.getByText(DRY_NAME)).toBeVisible();
+    await expect(results.getByText(RAW_NAME)).toHaveCount(0);
   });
 
   test("5. product detail pages open with price, details and related products", async ({ page }) => {

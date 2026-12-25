@@ -1,7 +1,7 @@
 import Link from "@/components/ui/link";
 import type { ReactNode } from "react";
 import { Star } from "lucide-react";
-import { cn } from "@/lib/utils";
+import { cn, keepUnits } from "@/lib/utils";
 import { discountPercent, formatINR } from "@/lib/money";
 
 export function Badge({
@@ -108,7 +108,7 @@ export function SectionHeading({
       <Tag id={id} className={cn(Tag === "h1" ? "text-[2.4rem] sm:text-[3.2rem]" : "text-[2rem] sm:text-[2.6rem]")}>
         {title}
       </Tag>
-      {description ? <p className="mt-4 text-[1.02rem] leading-relaxed text-muted">{description}</p> : null}
+      {description ? <p className="mt-4 text-[1.02rem] leading-relaxed text-muted">{keepUnits(description)}</p> : null}
     </div>
   );
 }
