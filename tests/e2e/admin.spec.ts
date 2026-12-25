@@ -1,5 +1,5 @@
 import { expect, test } from "@playwright/test";
-import { addProductToCart, fillCheckout, loginAsAdmin, PRODUCT_PATH, stubRazorpayCheckout, autoConfirm } from "./support/helpers";
+import { addProductToCart, fillCheckout, loginAsAdmin, PRODUCT_PATH, setPaymentMode, stubRazorpayCheckout, autoConfirm } from "./support/helpers";
 
 test.describe("admin dashboard", () => {
   test("price change in the dashboard appears on the product page", async ({ browser, request }) => {
@@ -142,6 +142,17 @@ test.describe("admin dashboard", () => {
 
 test.describe("sales reports and customer filters", () => {
   test("every report tab, customer filter and CSV export works", async ({ browser }) => {
+    // Reports count paid orders, so there has to be one.
+    const shopper = await browser.newContext();
+    await stubRazorpayCheckout(shopper);
+    const sp = await shopper.newPage();
+    await addProductToCart(sp);
+    await setPaymentMode(sp, "success");
+    await fillCheckout(sp, { method: "online" });
+    await sp.getByRole("button", { name: /Continue to payment/i }).click();
+    await sp.waitForURL(/\/orders\/UNAR-\d+/);
+    await shopper.close();
+
     const admin = await loginAsAdmin(browser);
     const page = await admin.newPage();
     for (const tab of ["daily", "products", "payment", "state", "city", "customers", "coupons", "tax", "refunds"]) {

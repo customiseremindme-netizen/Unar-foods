@@ -240,6 +240,15 @@ export type Database = {
           { foreignKeyName: "phone_codes_user_id_fkey"; columns: ["user_id"]; isOneToOne: false; referencedRelation: "auth_users"; referencedColumns: ["id"] },
         ]
       }
+      "photo_sizes": {
+        Row: { "created_at": string; "media_id": string | null; "photo": string; "size_bytes": number; "version": string; "width": number }
+        ComputedFields: never
+        Insert: { "created_at"?: string; "media_id"?: string | null; "photo": string; "size_bytes": number; "version": string; "width": number }
+        Update: { "created_at"?: string; "media_id"?: string | null; "photo"?: string; "size_bytes"?: number; "version"?: string; "width"?: number }
+        Relationships: [
+          { foreignKeyName: "photo_sizes_media_id_fkey"; columns: ["media_id"]; isOneToOne: false; referencedRelation: "media_assets"; referencedColumns: ["id"] },
+        ]
+      }
       "product_categories": {
         Row: { "category_id": string; "product_id": string }
         ComputedFields: never

@@ -2,7 +2,7 @@ import { WhatsAppComposer } from "@/components/admin/whatsapp-composer";
 import { contactWhatsAppTemplates } from "@/lib/whatsapp-templates";
 import { whatsappNumber } from "@/lib/notifications/whatsapp";
 import { getAllSettings } from "@/lib/settings";
-import Link from "next/link";
+import Link from "@/components/ui/link";
 import { requireStaffPage } from "@/lib/auth/session";
 import { getUserDb } from "@/lib/db/client";
 import { formatDateTime } from "@/lib/utils";

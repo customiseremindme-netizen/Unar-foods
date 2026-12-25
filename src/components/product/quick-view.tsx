@@ -1,12 +1,13 @@
 "use client";
 
-import Image from "next/image";
-import Link from "next/link";
+import { Photo } from "@/components/ui/photo";
+import Link from "@/components/ui/link";
 import { useState } from "react";
 import { ArrowRight, Eye } from "lucide-react";
 import { Sheet } from "@/components/ui/sheet";
 import { Price } from "@/components/ui/misc";
 import { WishlistButton } from "@/components/wishlist/wishlist";
+import { PRODUCT_PHOTO_SIZES } from "@/lib/photos/address";
 import { BuyBox } from "./add-to-cart";
 
 export type QuickViewProduct = {
@@ -43,7 +44,7 @@ export function QuickView({ product }: { product: QuickViewProduct }) {
       <Sheet open={open} onClose={() => setOpen(false)} side="center" title={<span className="font-sans text-[0.95rem] font-semibold">Quick view</span>} labelledBy={`qv-${product.id}`}>
         <div className="grid gap-6 p-5 sm:grid-cols-2 sm:p-6">
           <div className="relative aspect-square overflow-hidden rounded-2xl bg-cream-deep">
-            {product.image ? <Image src={product.image.url} alt={product.image.alt || product.title} fill sizes="(min-width: 640px) 20rem, 90vw" className="object-contain" /> : null}
+            {product.image ? <Photo src={product.image.url} alt={product.image.alt || product.title} fill sizes={PRODUCT_PHOTO_SIZES} className="object-contain" /> : null}
             <WishlistButton productId={product.id} productName={product.title} size="sm" className="absolute right-3 top-3" />
           </div>
           <div className="min-w-0">

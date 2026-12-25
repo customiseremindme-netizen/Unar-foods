@@ -1,4 +1,4 @@
-import Link from "next/link";
+import Link from "@/components/ui/link";
 import { getStaffAccess } from "@/lib/auth/session";
 
 export default async function NoAccessPage() {

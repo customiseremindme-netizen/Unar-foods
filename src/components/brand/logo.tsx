@@ -1,5 +1,5 @@
-import Image from "next/image";
-import Link from "next/link";
+import { Photo } from "@/components/ui/photo";
+import Link from "@/components/ui/link";
 import { cn } from "@/lib/utils";
 
 export type LogoConfig = { url: string; width: number; height: number; alt: string };
@@ -22,14 +22,13 @@ export function Logo({
 }) {
   const isSvg = logo.url.toLowerCase().endsWith(".svg");
   const img = (
-    <Image
+    <Photo
       src={logo.url}
       alt={logo.alt}
       width={logo.width}
       height={logo.height}
       priority={priority}
-      unoptimized={isSvg}
-      sizes="(min-width: 1024px) 220px, 170px"
+      sizes="(min-width: 1024px) 190px, (min-width: 640px) 170px, 150px"
       className={cn("h-auto w-full", className)}
     />
   );

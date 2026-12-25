@@ -1,8 +1,8 @@
 "use client";
 
 import { confirmDialog } from "@/components/ui/confirm-dialog";
-import Image from "next/image";
-import Link from "next/link";
+import { Photo } from "@/components/ui/photo";
+import Link from "@/components/ui/link";
 import { useRouter } from "next/navigation";
 import { useMemo, useState } from "react";
 import { Search, Star } from "lucide-react";
@@ -139,7 +139,7 @@ export function ProductsTable({ rows, canWrite }: { rows: ProductRow[]; canWrite
                   <td className="px-3 py-2.5">
                     <Link href={`/admin/products/${p.id}`} className="flex items-center gap-3 font-semibold text-forest hover:underline">
                       <span className="relative size-11 shrink-0 overflow-hidden rounded-lg bg-cream-deep ring-1 ring-line">
-                        {p.image ? <Image src={p.image} alt="" fill sizes="44px" className="object-cover" /> : null}
+                        {p.image ? <Photo src={p.image} alt="" fill sizes="44px" className="object-cover" /> : null}
                       </span>
                       <span className="min-w-0">
                         <span className="line-clamp-2">{p.title}</span>

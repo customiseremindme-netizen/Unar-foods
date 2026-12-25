@@ -1,14 +1,10 @@
-"use client";
-
-import Image from "next/image";
-import { m } from "motion/react";
+import { Photo } from "@/components/ui/photo";
 import { Leaf } from "lucide-react";
 import { ButtonLink } from "@/components/ui/button";
 import { BananaLeaf, LeafSprig } from "@/components/brand/botanical";
 import { Parallax } from "@/components/motion/motion";
 import type { SectionContent } from "@/lib/cms/sections";
-
-const EASE = [0.22, 0.61, 0.36, 1] as const;
+import { PRODUCT_PHOTO_SIZES } from "@/lib/photos/address";
 
 /** Entrance done in CSS so it starts with the first paint and never hides text when JavaScript is off. */
 const RISE = "animate-rise motion-reduce:animate-none";
@@ -35,7 +31,7 @@ export function Hero({
   const hasSecondary = !!content.secondary_image_url;
 
   return (
-    <section className="paper relative overflow-hidden" aria-labelledby="hero-heading">
+    <section className="paper relative no-spill" aria-labelledby="hero-heading">
       <div
         aria-hidden="true"
         className="pointer-events-none absolute -right-40 -top-40 size-[44rem] rounded-full bg-[radial-gradient(circle_at_center,var(--color-sage-soft)_0%,transparent_65%)]"
@@ -70,7 +66,7 @@ export function Hero({
           ) : null}
           <div style={delay(0.48)} className={`mt-10 flex flex-wrap items-center gap-3 ${RISE}`}>
             {content.primary_cta.label && content.primary_cta.href ? (
-              <ButtonLink href={content.primary_cta.href} size="lg">
+              <ButtonLink href={content.primary_cta.href} prefetch size="lg">
                 {content.primary_cta.label}
               </ButtonLink>
             ) : null}
@@ -89,49 +85,35 @@ export function Hero({
 
           {hasMain ? (
             <div className="relative mx-auto aspect-square w-full max-w-[34rem]">
-              <m.div
-                className={hasSecondary ? "absolute right-0 top-0 w-[84%]" : "absolute inset-0"}
-                initial={{ scale: 1.05, y: 12 }}
-                animate={{ scale: 1, y: 0 }}
-                transition={{ duration: 1.4, ease: EASE }}
-              >
+              <div className={`animate-settle motion-reduce:animate-none ${hasSecondary ? "absolute right-0 top-0 w-[84%]" : "absolute inset-0"}`}>
                 <div className="relative aspect-square animate-float overflow-hidden rounded-[2.5rem] shadow-lift ring-1 ring-forest/5 will-change-transform motion-reduce:animate-none">
-                  <Image
+                  <Photo
                     src={content.image_url}
                     alt={content.image_alt}
                     fill
                     priority
-                    sizes="(min-width: 1024px) 40vw, 90vw"
+                    sizes={PRODUCT_PHOTO_SIZES}
                     className="object-cover"
                   />
                 </div>
-              </m.div>
+              </div>
               {hasSecondary ? (
                 <Parallax distance={26} className="absolute bottom-0 left-0 w-[44%]">
-                  <m.div
-                    data-reveal
-                    initial={{ opacity: 0, y: 30, rotate: -1 }}
-                    animate={{ opacity: 1, y: 0, rotate: -4 }}
-                    transition={{ duration: 1.1, ease: EASE, delay: 0.45 }}
-                    className="relative aspect-square overflow-hidden rounded-[2rem] shadow-lift ring-[6px] ring-cream"
-                  >
-                    <Image
+                  <div className="relative aspect-square -rotate-[4deg] animate-tuck overflow-hidden rounded-[2rem] shadow-lift ring-[6px] ring-cream motion-reduce:animate-none">
+                    <Photo
                       src={content.secondary_image_url}
                       alt={content.secondary_image_alt}
                       fill
                       sizes="(min-width: 1024px) 18vw, 40vw"
                       className="object-cover"
                     />
-                  </m.div>
+                  </div>
                 </Parallax>
               ) : null}
               {productCount > 0 ? (
-                <m.div
-                  data-reveal
-                  initial={{ opacity: 0, y: 12 }}
-                  animate={{ opacity: 1, y: 0 }}
-                  transition={{ duration: 0.8, ease: EASE, delay: 0.8 }}
-                  className="absolute -bottom-5 right-6 flex items-center gap-3 rounded-2xl bg-paper/95 px-4 py-3 shadow-soft ring-1 ring-line backdrop-blur sm:right-10"
+                <div
+                  style={delay(0.55)}
+                  className="absolute animate-rise motion-reduce:animate-none -bottom-5 right-6 flex items-center gap-3 rounded-2xl bg-paper/95 px-4 py-3 shadow-soft ring-1 ring-line backdrop-blur sm:right-10"
                 >
                   <span className="grid size-9 place-items-center rounded-full bg-sage-soft text-forest">
                     <Leaf className="size-4" aria-hidden="true" />
@@ -142,7 +124,7 @@ export function Hero({
                     </span>
                     {packLabel ? <span className="text-muted">{packLabel}</span> : null}
                   </span>
-                </m.div>
+                </div>
               ) : null}
             </div>
           ) : (

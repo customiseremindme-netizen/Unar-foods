@@ -1,7 +1,7 @@
 "use client";
 
-import Image from "next/image";
-import Link from "next/link";
+import { Photo } from "@/components/ui/photo";
+import Link from "@/components/ui/link";
 import { ShoppingBag, Trash2 } from "lucide-react";
 import { Sheet } from "@/components/ui/sheet";
 import { ButtonLink } from "@/components/ui/button";
@@ -83,7 +83,7 @@ export function CartDrawer() {
                 className="relative size-20 shrink-0 overflow-hidden rounded-2xl bg-cream-deep"
               >
                 {line.imageUrl ? (
-                  <Image src={line.imageUrl} alt={line.imageAlt} fill sizes="80px" className="object-cover" />
+                  <Photo src={line.imageUrl} alt={line.imageAlt} fill sizes="80px" className="object-cover" />
                 ) : null}
               </Link>
               <div className="min-w-0 flex-1">

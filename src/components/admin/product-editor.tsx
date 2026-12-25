@@ -1,7 +1,7 @@
 "use client";
 
 import { confirmDialog } from "@/components/ui/confirm-dialog";
-import Image from "next/image";
+import { Photo } from "@/components/ui/photo";
 import { useRef, useState, type ReactNode } from "react";
 import { ArrowDown, ArrowUp, ChevronDown, ExternalLink, GripVertical, ImagePlus, Plus, Trash2, Upload } from "lucide-react";
 import { saveProductAction, type ProductPayload } from "@/app/admin/_actions/products";
@@ -472,7 +472,7 @@ function ImagesCard({
             >
               <GripVertical className="mt-8 hidden size-4 shrink-0 cursor-grab text-muted sm:block" aria-hidden="true" />
               <div className="relative size-24 shrink-0 overflow-hidden rounded-lg bg-cream-deep ring-1 ring-line">
-                <Image src={img.url} alt="" fill sizes="96px" className="object-contain" />
+                <Photo src={img.url} alt="" fill sizes="96px" className="object-contain" />
                 {i === 0 ? <span className="absolute left-1 top-1 rounded-full bg-forest px-2 py-0.5 text-[0.62rem] font-semibold text-cream">Main</span> : null}
               </div>
               <div className="grid min-w-0 flex-1 gap-2">

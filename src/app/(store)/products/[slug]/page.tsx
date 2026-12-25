@@ -1,6 +1,6 @@
 import type { Metadata } from "next";
 import type { ReactNode } from "react";
-import Link from "next/link";
+import Link from "@/components/ui/link";
 import { notFound } from "next/navigation";
 import { BadgeCheck, Leaf, PackageCheck, ShieldCheck, Truck } from "lucide-react";
 import { getPreviewProductBySlug, getProductBySlug, getPublishedProducts, imagesForVariant, primaryImage, variantAvailability } from "@/lib/data/catalog";
@@ -147,6 +147,7 @@ export default async function ProductPage({ params, searchParams }: { params: Pa
                       key={v.id}
                       role="listitem"
                       href={`/products/${product.slug}?size=${encodeURIComponent(v.sku)}`}
+                      prefetch
                       scroll={false}
                       replace
                       aria-current={selected ? "true" : undefined}

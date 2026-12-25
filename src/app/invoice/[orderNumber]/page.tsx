@@ -1,5 +1,5 @@
 import type { Metadata } from "next";
-import Image from "next/image";
+import { Photo } from "@/components/ui/photo";
 import { notFound } from "next/navigation";
 import { getOrderForViewer } from "@/lib/orders/view";
 import { getAllSettings } from "@/lib/settings";
@@ -52,7 +52,7 @@ export default async function InvoicePage({
       <main className="mx-auto max-w-3xl bg-white p-5 text-[0.85rem] leading-relaxed text-graphite shadow-soft print:max-w-none print:p-0 print:shadow-none sm:p-12">
         <header className="flex flex-wrap items-start justify-between gap-6 border-b border-line pb-6">
           <div className="w-44">
-            <Image src={brand.logo_url} alt={brand.logo_alt} width={brand.logo_width} height={brand.logo_height} className="h-auto w-full" priority />
+            <Photo src={brand.logo_url} alt={brand.logo_alt} width={brand.logo_width} height={brand.logo_height} sizes="200px" className="h-auto w-full" priority />
           </div>
           <div className="text-right">
             <h1 className="font-display text-[1.8rem] text-forest">{isTaxInvoice ? "Tax Invoice" : "Invoice"}</h1>

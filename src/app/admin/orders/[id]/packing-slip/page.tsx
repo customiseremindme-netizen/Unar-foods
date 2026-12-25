@@ -1,4 +1,4 @@
-import Image from "next/image";
+import { Photo } from "@/components/ui/photo";
 import { notFound } from "next/navigation";
 import { requireStaffPage } from "@/lib/auth/session";
 import { getUserDb } from "@/lib/db/client";
@@ -29,7 +29,7 @@ export default async function PackingSlipPage({ params }: { params: Promise<{ id
       <div className="mx-auto max-w-2xl">
         <div className="flex items-start justify-between border-b border-graphite/30 pb-4">
           <div className="w-40">
-            <Image src={brand.logo_url} alt={brand.logo_alt} width={brand.logo_width} height={brand.logo_height} className="h-auto w-full" />
+            <Photo src={brand.logo_url} alt={brand.logo_alt} width={brand.logo_width} height={brand.logo_height} sizes="200px" className="h-auto w-full" />
           </div>
           <div className="text-right">
             <h1 className="font-display text-[1.6rem] text-forest">Packing slip</h1>

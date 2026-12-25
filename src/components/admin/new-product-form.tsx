@@ -1,6 +1,6 @@
 "use client";
 
-import Image from "next/image";
+import { Photo } from "@/components/ui/photo";
 import { useRouter } from "next/navigation";
 import { useRef, useState } from "react";
 import { ImagePlus, Trash2, Upload } from "lucide-react";
@@ -117,7 +117,7 @@ export function NewProductForm({ categories, canSetStock }: { categories: { id: 
               <ol className="mb-4 grid grid-cols-3 gap-3 sm:grid-cols-5">
                 {f.images.map((img, i) => (
                   <li key={img.url + i} className={cn("group relative aspect-square overflow-hidden rounded-xl bg-cream-deep ring-1 ring-line", i === 0 && "col-span-2 row-span-2")}>
-                    <Image src={img.url} alt="" fill sizes="200px" className="object-cover" />
+                    <Photo src={img.url} alt="" fill sizes="200px" className="object-cover" />
                     <button
                       type="button"
                       aria-label={`Remove photo ${i + 1}`}

@@ -173,6 +173,7 @@ export const RULES: Record<string, TableRules> = {
   ),
   instagram_posts: managedBy("content.write", (_ctx, a) => c(`${a}.is_published = 1`)),
   media_assets: managedBy("media.write", undefined, ["products.write"]),
+  photo_sizes: {},
 
   subscribers: managedBy("marketing.write"),
   contact_messages: managedBy("customers.read"),

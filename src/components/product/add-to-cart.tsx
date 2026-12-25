@@ -3,7 +3,6 @@
 import { useState } from "react";
 import { useRouter } from "next/navigation";
 import { Check, ShoppingBag } from "lucide-react";
-import { AnimatePresence, m } from "motion/react";
 import { Button } from "@/components/ui/button";
 import { QuantityStepper } from "@/components/ui/quantity";
 import { useCart } from "@/components/cart/cart-context";
@@ -30,6 +29,8 @@ export function AddToCartButton({
 }) {
   const { add, pending } = useCart();
   const [added, setAdded] = useState(false);
+  /** The label only moves after a click, not when the page opens. */
+  const [used, setUsed] = useState(false);
   const [busy, setBusy] = useState(false);
 
   if (!variantId || disabled) {
@@ -53,36 +54,21 @@ export function AddToCartButton({
         setBusy(false);
         if (ok) {
           setAdded(true);
+          setUsed(true);
           window.setTimeout(() => setAdded(false), 1800);
         }
       }}
     >
-      <AnimatePresence mode="wait" initial={false}>
-        {added ? (
-          <m.span
-            key="added"
-            className="inline-flex items-center gap-2"
-            initial={{ y: 14, opacity: 0 }}
-            animate={{ y: 0, opacity: 1 }}
-            exit={{ y: -14, opacity: 0 }}
-            transition={{ duration: 0.25 }}
-          >
-            <Check className="size-4" aria-hidden="true" /> Added
-          </m.span>
-        ) : (
-          <m.span
-            key="add"
-            className="inline-flex items-center gap-2"
-            initial={{ y: 14, opacity: 0 }}
-            animate={{ y: 0, opacity: 1 }}
-            exit={{ y: -14, opacity: 0 }}
-            transition={{ duration: 0.25 }}
-          >
-            {!busy ? <ShoppingBag className="size-4" aria-hidden="true" /> : null}
-            {label}
-          </m.span>
-        )}
-      </AnimatePresence>
+      {added ? (
+        <span key="added" className="inline-flex animate-swap items-center gap-2">
+          <Check className="size-4" aria-hidden="true" /> Added
+        </span>
+      ) : (
+        <span key="add" className={cn("inline-flex items-center gap-2", used && "animate-swap")}>
+          {!busy ? <ShoppingBag className="size-4" aria-hidden="true" /> : null}
+          {label}
+        </span>
+      )}
     </Button>
   );
 }

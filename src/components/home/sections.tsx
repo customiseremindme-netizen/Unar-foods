@@ -1,6 +1,6 @@
-import Image from "next/image";
+import { Photo } from "@/components/ui/photo";
 import type { ReactNode } from "react";
-import Link from "next/link";
+import Link from "@/components/ui/link";
 import { ArrowRight, BadgeCheck, ChevronDown } from "lucide-react";
 import type { SectionContent } from "@/lib/cms/sections";
 import type { Product } from "@/lib/data/catalog";
@@ -23,16 +23,17 @@ export function TrustStrip({ content }: { content: SectionContent<"trust_strip">
   return (
     <section aria-label="Product highlights" className="border-y border-line bg-paper/70">
       <div className="container-site">
-        <Stagger className="flex snap-x gap-8 overflow-x-auto py-6 [scrollbar-width:none] sm:justify-center sm:gap-12 lg:gap-16">
+        {/* No scroll effect here: this strip often rests on the bottom edge of the first screen. */}
+        <div className="flex snap-x gap-8 overflow-x-auto py-6 [scrollbar-width:none] sm:justify-center sm:gap-12 lg:gap-16">
           {items.map((item) => (
-            <StaggerItem key={item.label} className="flex shrink-0 snap-start items-center gap-3">
-              <IconPop className="grid size-10 place-items-center rounded-full bg-sage-soft text-forest">
+            <div key={item.label} className="flex shrink-0 snap-start items-center gap-3">
+              <span className="grid size-10 place-items-center rounded-full bg-sage-soft text-forest">
                 <CmsIcon name={item.icon} className="size-[1.1rem]" />
-              </IconPop>
+              </span>
               <span className="text-[0.85rem] font-semibold tracking-[0.02em] text-forest">{item.label}</span>
-            </StaggerItem>
+            </div>
           ))}
-        </Stagger>
+        </div>
       </div>
     </section>
   );
@@ -62,7 +63,7 @@ export function FeaturedProducts({
             <SectionHeading id="shop-heading" eyebrow={content.eyebrow} title={content.heading} description={content.description} />
           </Reveal>
           {content.cta_label && content.cta_href ? (
-            <Reveal delay={0.1}>
+            <Reveal late={1}>
               <Link href={content.cta_href} className="link-underline inline-flex items-center gap-2 text-[0.9rem] font-semibold text-forest">
                 {content.cta_label} <ArrowRight className="size-4" aria-hidden="true" />
               </Link>
@@ -76,7 +77,7 @@ export function FeaturedProducts({
             description="Banana Chewy will be available to order here soon."
           />
         ) : (
-          <Stagger className="mt-14 grid gap-x-10 gap-y-16 sm:grid-cols-2 lg:gap-x-16" gap={0.14}>
+          <Stagger className="mt-14 grid gap-x-10 gap-y-16 sm:grid-cols-2 lg:gap-x-16">
             {chosen.map((product) => (
               <StaggerItem key={product.id}>
                 {/* Below the hero, so these photos load as they come into view; only the hero image is urgent. */}
@@ -92,7 +93,7 @@ export function FeaturedProducts({
 
 export function StorySplit({ content }: { content: SectionContent<"story_split"> }) {
   return (
-    <section aria-labelledby="story-heading" className="paper relative overflow-hidden bg-paper py-24 lg:py-32">
+    <section aria-labelledby="story-heading" className="paper relative no-spill bg-paper py-24 lg:py-32">
       <LeafSprig className="absolute right-[6%] top-10 hidden h-44 w-28 text-sage lg:block" />
       <div className="container-site grid items-center gap-14 lg:grid-cols-12 lg:gap-20">
         <div className="relative isolate lg:col-span-6">
@@ -100,7 +101,7 @@ export function StorySplit({ content }: { content: SectionContent<"story_split">
             <Parallax distance={30}>
               <MaskReveal>
                 <div className="relative aspect-[4/5] overflow-hidden rounded-[2.5rem] shadow-lift sm:aspect-square">
-                  <Image src={content.image_url} alt={content.image_alt} fill sizes="(min-width: 1024px) 45vw, 100vw" className="object-cover" />
+                  <Photo src={content.image_url} alt={content.image_alt} fill sizes="(min-width: 1024px) 45vw, 100vw" className="object-cover" />
                 </div>
               </MaskReveal>
             </Parallax>
@@ -134,7 +135,7 @@ export function StorySplit({ content }: { content: SectionContent<"story_split">
 export function PromiseSection({ content }: { content: SectionContent<"promise"> }) {
   const items = content.items.filter((i) => i.title.trim());
   return (
-    <section id="why-unar" aria-labelledby="promise-heading" className="relative overflow-hidden bg-forest py-24 text-cream lg:py-32">
+    <section id="why-unar" aria-labelledby="promise-heading" className="relative no-spill bg-forest py-24 text-cream lg:py-32">
       <BananaLeaf className="absolute -left-24 -top-10 h-[30rem] w-72 rotate-[-24deg] text-cream/[0.08]" />
       <BananaLeaf className="absolute -bottom-24 -right-16 h-[28rem] w-64 rotate-[160deg] text-cream/[0.08]" />
       <div className="container-site relative">
@@ -144,7 +145,7 @@ export function PromiseSection({ content }: { content: SectionContent<"promise">
             {content.heading}
           </h2>
         </Reveal>
-        <Stagger className="mt-16 grid gap-5 md:grid-cols-3 lg:gap-8" gap={0.12}>
+        <Stagger className="mt-16 grid gap-5 md:grid-cols-3 lg:gap-8">
           {items.map((item) => (
             <StaggerItem key={item.title}>
               <div className="h-full rounded-[2rem] bg-cream/[0.06] p-8 ring-1 ring-cream/10 transition-colors duration-500 hover:bg-cream/[0.1] lg:p-10">
@@ -186,7 +187,7 @@ export function Comparison({ content, products }: { content: SectionContent<"com
         </Reveal>
 
         {/* Desktop / tablet: side-by-side table */}
-        <Reveal delay={0.1} className="mt-14 hidden overflow-hidden rounded-[2rem] border border-line bg-paper md:block">
+        <Reveal late={1} className="mt-14 hidden overflow-hidden rounded-[2rem] border border-line bg-paper md:block">
           <table className="w-full text-left text-[0.92rem]">
             <caption className="sr-only">Comparison of {shown.map((p) => p.short_title ?? p.title).join(" and ")}</caption>
             <thead>
@@ -199,7 +200,7 @@ export function Comparison({ content, products }: { content: SectionContent<"com
                     <Link href={`/products/${p.slug}`} className="group flex items-center gap-4">
                       {p.images[0] ? (
                         <span className="relative size-16 shrink-0 overflow-hidden rounded-2xl bg-cream-deep">
-                          <Image src={p.images[0].url} alt="" fill sizes="64px" className="object-cover transition-transform duration-500 group-hover:scale-105" />
+                          <Photo src={p.images[0].url} alt="" fill sizes="64px" className="object-cover transition-transform duration-500 group-hover:scale-105" />
                         </span>
                       ) : null}
                       <span className="font-display text-[1.25rem] font-normal leading-tight text-forest group-hover:underline">
@@ -285,7 +286,7 @@ export function ReviewsSection({
 }) {
   const shown = reviews.slice(0, 6);
   return (
-    <section aria-labelledby="reviews-heading" className="relative overflow-hidden py-24 lg:py-32">
+    <section aria-labelledby="reviews-heading" className="relative no-spill py-24 lg:py-32">
       <div className="container-site">
         <Reveal>
           <SectionHeading id="reviews-heading" align="center" eyebrow={content.eyebrow} title={content.heading} description={content.description} />
@@ -360,7 +361,7 @@ export function FaqSection({ content, faqs }: { content: SectionContent<"faq">; 
             </ButtonLink>
           ) : null}
         </Reveal>
-        <Reveal delay={0.1} className="lg:col-span-8">
+        <Reveal late={1} className="lg:col-span-8">
           <FaqList faqs={shown} />
         </Reveal>
       </div>
@@ -421,7 +422,7 @@ export function InstagramSection({ content, posts }: { content: SectionContent<"
                 rel="noopener noreferrer"
                 className="group relative block aspect-square overflow-hidden rounded-2xl bg-cream-deep"
               >
-                <Image
+                <Photo
                   src={post.image_url}
                   alt={post.image_alt || post.caption || "UNAR on Instagram"}
                   fill
@@ -467,7 +468,7 @@ export function HomePromo({ banner }: { banner: Banner }) {
         <div className="grid items-center gap-6 overflow-hidden rounded-[2rem] bg-forest text-cream sm:grid-cols-[1fr_auto] md:grid-cols-[auto_1fr_auto]">
           {banner.image_url ? (
             <div className="relative hidden h-full min-h-40 w-56 md:block">
-              <Image src={banner.image_url} alt={banner.image_alt ?? ""} fill sizes="224px" className="object-cover" />
+              <Photo src={banner.image_url} alt={banner.image_alt ?? ""} fill sizes="224px" className="object-cover" />
             </div>
           ) : null}
           <div className="px-7 py-7 md:px-2">
@@ -492,14 +493,14 @@ export function IngredientsSection({ content, products }: { content: SectionCont
   const withIngredients = products.filter((p) => p.ingredients?.trim());
   if (withIngredients.length === 0) return null;
   return (
-    <section id="ingredients" aria-labelledby="ingredients-heading" className="relative overflow-hidden py-24 lg:py-32">
+    <section id="ingredients" aria-labelledby="ingredients-heading" className="relative no-spill py-24 lg:py-32">
       <LeafSprig className="absolute -left-4 bottom-10 hidden h-48 w-28 text-sage lg:block" />
       <div className="container-site grid items-center gap-14 lg:grid-cols-12 lg:gap-20">
         <div className="lg:col-span-6">
           <Reveal>
             <SectionHeading id="ingredients-heading" eyebrow={content.eyebrow} title={content.heading} description={content.description} />
           </Reveal>
-          <Stagger className="mt-10 space-y-5" gap={0.12}>
+          <Stagger className="mt-10 space-y-5">
             {withIngredients.map((p) => (
               <StaggerItem key={p.id}>
                 <article className="rounded-[1.75rem] border border-line bg-paper p-6 transition-shadow duration-500 hover:shadow-soft">
@@ -526,7 +527,7 @@ export function IngredientsSection({ content, products }: { content: SectionCont
           {content.image_url ? (
             <MaskReveal>
               <div className="relative aspect-square overflow-hidden rounded-[2.5rem] bg-paper shadow-lift">
-                <Image src={content.image_url} alt={content.image_alt} fill sizes="(min-width: 1024px) 45vw, 100vw" className="object-cover" />
+                <Photo src={content.image_url} alt={content.image_alt} fill sizes="(min-width: 1024px) 45vw, 100vw" className="object-cover" />
               </div>
             </MaskReveal>
           ) : null}
@@ -541,7 +542,7 @@ export function HowToEnjoySection({ content }: { content: SectionContent<"how_to
   const items = content.items.filter((i) => i.title.trim());
   if (items.length === 0) return null;
   return (
-    <section id="how-to-enjoy" aria-labelledby="enjoy-heading" className="relative overflow-hidden bg-sage-soft/50 py-24 lg:py-32">
+    <section id="how-to-enjoy" aria-labelledby="enjoy-heading" className="relative no-spill bg-sage-soft/50 py-24 lg:py-32">
       <Parallax distance={40} className="pointer-events-none absolute -right-20 top-0 hidden h-[28rem] w-64 text-sage lg:block">
         <BananaLeaf className="size-full rotate-[200deg]" />
       </Parallax>
@@ -554,12 +555,12 @@ export function HowToEnjoySection({ content }: { content: SectionContent<"how_to
             <div className="lg:col-span-5">
               <MaskReveal>
                 <div className="relative aspect-[4/5] overflow-hidden rounded-[2.5rem] shadow-lift">
-                  <Image src={content.image_url} alt={content.image_alt} fill sizes="(min-width: 1024px) 38vw, 100vw" className="object-cover" />
+                  <Photo src={content.image_url} alt={content.image_alt} fill sizes="(min-width: 1024px) 38vw, 100vw" className="object-cover" />
                 </div>
               </MaskReveal>
             </div>
           ) : null}
-          <Stagger className={content.image_url ? "grid gap-5 sm:grid-cols-2 lg:col-span-7" : "grid gap-5 sm:grid-cols-2 lg:grid-cols-4"} gap={0.1}>
+          <Stagger className={content.image_url ? "grid gap-5 sm:grid-cols-2 lg:col-span-7" : "grid gap-5 sm:grid-cols-2 lg:grid-cols-4"}>
             {items.map((item, i) => (
               <StaggerItem key={item.title}>
                 <div className="h-full rounded-[1.75rem] bg-paper p-7 ring-1 ring-line transition-all duration-500 hover:-translate-y-1 hover:shadow-soft">
@@ -600,7 +601,7 @@ export function VerifiedBenefitsSection({ content, products }: { content: Sectio
             <Reveal key={product.id}>
               <article className="h-full rounded-[2rem] border border-line bg-paper p-7 lg:p-9">
                 <h3 className="text-[1.3rem]">{product.short_title ?? product.title}</h3>
-                <Stagger className="mt-5 grid gap-3 sm:grid-cols-2" gap={0.06}>
+                <Stagger className="mt-5 grid gap-3 sm:grid-cols-2">
                   {items.map((label) => (
                     <StaggerItem key={label} className="flex items-center gap-2.5 text-[0.95rem]">
                       <IconPop className="grid size-7 shrink-0 place-items-center rounded-full bg-sage-soft text-forest">

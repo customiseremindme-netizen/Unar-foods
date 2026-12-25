@@ -1,8 +1,9 @@
-import Image from "next/image";
-import Link from "next/link";
+import { Photo } from "@/components/ui/photo";
+import Link from "@/components/ui/link";
 import { Badge, Price, Stars } from "@/components/ui/misc";
 import { NoImage } from "@/components/layout/site-header";
 import { primaryImage, variantAvailability, type Product } from "@/lib/data/catalog";
+import { PRODUCT_PHOTO_SIZES } from "@/lib/photos/address";
 import type { ReviewStats } from "@/lib/data/reviews";
 import { AddToCartButton } from "./add-to-cart";
 import { QuickView } from "./quick-view";
@@ -37,26 +38,27 @@ export function ProductCard({
     <article className={cn("group relative flex flex-col", className)}>
       <Link
         href={`/products/${product.slug}`}
+        prefetch
         className="relative block aspect-square overflow-hidden rounded-[2rem] bg-cream-deep shadow-soft transition-shadow duration-500 group-hover:shadow-lift"
         aria-label={name}
       >
         {image ? (
           <>
-            <Image
+            <Photo
               src={image.url}
               alt={image.alt || name}
               fill
               priority={priority}
-              sizes="(min-width: 1024px) 40vw, (min-width: 640px) 50vw, 90vw"
+              sizes={PRODUCT_PHOTO_SIZES}
               className="object-contain transition-transform duration-[1.2s] ease-[var(--ease-out-soft)] group-hover:scale-[1.03] motion-reduce:transition-none"
             />
             {hoverImage ? (
-              <Image
+              <Photo
                 src={hoverImage.url}
                 alt=""
                 aria-hidden="true"
                 fill
-                sizes="(min-width: 1024px) 40vw, (min-width: 640px) 50vw, 90vw"
+                sizes={PRODUCT_PHOTO_SIZES}
                 className="hidden object-contain opacity-0 transition-opacity duration-700 group-hover:opacity-100 [@media(hover:hover)]:block"
               />
             ) : null}

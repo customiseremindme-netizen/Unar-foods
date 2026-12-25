@@ -45,7 +45,7 @@ export default async function WholesalePage() {
       <div className="container-site grid gap-12 py-12 lg:grid-cols-12 lg:py-16">
         <aside className="space-y-4 lg:col-span-4" aria-label="Who we work with">
           {WHO.map((w, i) => (
-            <Reveal key={w.title} delay={i * 0.06}>
+            <Reveal key={w.title} late={i % 3}>
               <div className="flex gap-4 rounded-[1.5rem] border border-line bg-paper p-5">
                 <w.icon className="mt-1 size-5 shrink-0 text-olive" aria-hidden="true" />
                 <div>

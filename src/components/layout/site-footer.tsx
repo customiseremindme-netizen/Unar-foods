@@ -1,4 +1,4 @@
-import Link from "next/link";
+import Link from "@/components/ui/link";
 import { Mail, MapPin, Phone } from "lucide-react";
 import { Logo, type LogoConfig } from "@/components/brand/logo";
 import { LeafSprig } from "@/components/brand/botanical";

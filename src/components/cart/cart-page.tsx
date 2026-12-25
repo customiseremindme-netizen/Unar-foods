@@ -1,7 +1,7 @@
 "use client";
 
-import Image from "next/image";
-import Link from "next/link";
+import { Photo } from "@/components/ui/photo";
+import Link from "@/components/ui/link";
 import { useState } from "react";
 import { ShoppingBag, Tag, Trash2, Truck } from "lucide-react";
 import { estimateShippingAction, type ShippingEstimate } from "@/app/actions/cart";
@@ -52,7 +52,7 @@ export function CartPageClient() {
           {cart.lines.map((line) => (
             <li key={line.variantId} className="flex gap-5 py-6">
               <Link href={`/products/${line.productSlug}`} className="relative size-24 shrink-0 overflow-hidden rounded-2xl bg-cream-deep sm:size-28">
-                {line.imageUrl ? <Image src={line.imageUrl} alt={line.imageAlt} fill sizes="112px" className="object-cover" /> : null}
+                {line.imageUrl ? <Photo src={line.imageUrl} alt={line.imageAlt} fill sizes="112px" className="object-cover" /> : null}
               </Link>
               <div className="flex min-w-0 flex-1 flex-col">
                 <div className="flex justify-between gap-4">

@@ -853,6 +853,23 @@ export const TABLES: Record<string, Table> = {
     primaryKey: ["id"],
     unique: [["storage_path"]],
   },
+  /**
+   * Ready-made copies of every photo at the widths the site uses (src/lib/photos).
+   * Made once; an uploaded photo's copies go when the photo is deleted. Read by
+   * trusted server code only.
+   */
+  photo_sizes: {
+    columns: {
+      photo: str(200),
+      width: int(),
+      version: str(40),
+      media_id: ref("media_assets", "cascade", true),
+      size_bytes: int(),
+      data: { type: "blob", hidden: true },
+      created_at: createdAt(),
+    },
+    primaryKey: ["photo", "width"],
+  },
 
   // ---------------------------------------------------------------------------
   // Customers contacting the business

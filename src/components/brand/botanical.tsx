@@ -1,24 +1,13 @@
-"use client";
-
-import { m, useReducedMotion } from "motion/react";
+import type { CSSProperties } from "react";
 import { cn } from "@/lib/utils";
 
 /**
- * Original botanical line art used as quiet decoration (never as a logo).
- * Paths draw themselves when they scroll into view; the reduced-motion
- * setting shows them instantly.
+ * Original botanical line art used as quiet decoration (never as a logo). On large
+ * screens the lines draw themselves as they scroll into view (".draw" in globals.css).
  */
 
-const EASE = [0.22, 0.61, 0.36, 1] as const;
-
-const draw = {
-  hidden: { pathLength: 0, opacity: 0 },
-  show: (i: number = 0) => ({
-    pathLength: 1,
-    opacity: 1,
-    transition: { pathLength: { duration: 1.8, ease: EASE, delay: 0.15 + i * 0.1 }, opacity: { duration: 0.2, delay: 0.15 + i * 0.1 } },
-  }),
-};
+/** Order in which a line is drawn. */
+const nth = (i: number) => ({ "--late": i }) as CSSProperties;
 
 const LEAF = "M0 0 C10 -11 28 -13 42 0 C28 13 10 11 0 0 Z";
 const RIB = "M3 0 C14 -1 26 -1 37 0";
@@ -35,32 +24,27 @@ const SPRIG_LEAVES: [number, number, number, number][] = [
 ];
 
 export function LeafSprig({ className, strokeWidth = 1.1 }: { className?: string; strokeWidth?: number }) {
-  const reduce = useReducedMotion();
   return (
-    <m.svg
+    <svg
       viewBox="0 0 120 200"
       fill="none"
-      className={cn("pointer-events-none", className)}
+      className={cn("draw pointer-events-none", className)}
       aria-hidden="true"
-      initial={reduce ? "show" : "hidden"}
-      whileInView="show"
-      viewport={{ once: true }}
     >
-      <m.path
+      <path pathLength={1}
         d="M58 196 C56 160 64 128 60 96 C57 70 63 40 64 8"
         stroke="currentColor"
         strokeWidth={strokeWidth}
         strokeLinecap="round"
-        variants={draw}
-        custom={0}
+        style={nth(0)}
       />
       {SPRIG_LEAVES.map(([x, y, angle, scale], i) => (
         <g key={i} transform={`translate(${x} ${y}) rotate(${angle}) scale(${scale})`}>
-          <m.path d={LEAF} stroke="currentColor" strokeWidth={strokeWidth / scale} strokeLinejoin="round" variants={draw} custom={i + 1} />
-          <m.path d={RIB} stroke="currentColor" strokeWidth={(strokeWidth * 0.7) / scale} strokeLinecap="round" variants={draw} custom={i + 1.5} />
+          <path pathLength={1} d={LEAF} stroke="currentColor" strokeWidth={strokeWidth / scale} strokeLinejoin="round" style={nth(i + 1)} />
+          <path pathLength={1} d={RIB} stroke="currentColor" strokeWidth={(strokeWidth * 0.7) / scale} strokeLinecap="round" style={nth(i + 1.5)} />
         </g>
       ))}
-    </m.svg>
+    </svg>
   );
 }
 
@@ -101,23 +85,19 @@ function bananaLeafPaths() {
 const BANANA = bananaLeafPaths();
 
 export function BananaLeaf({ className, strokeWidth = 1 }: { className?: string; strokeWidth?: number }) {
-  const reduce = useReducedMotion();
   return (
-    <m.svg
+    <svg
       viewBox="0 0 260 420"
       fill="none"
-      className={cn("pointer-events-none", className)}
+      className={cn("draw pointer-events-none", className)}
       aria-hidden="true"
-      initial={reduce ? "show" : "hidden"}
-      whileInView="show"
-      viewport={{ once: true }}
     >
-      <m.path d={BANANA.outline} stroke="currentColor" strokeWidth={strokeWidth} strokeLinejoin="round" variants={draw} custom={0} />
-      <m.path d={BANANA.midrib} stroke="currentColor" strokeWidth={strokeWidth * 1.2} strokeLinecap="round" variants={draw} custom={0.5} />
+      <path pathLength={1} d={BANANA.outline} stroke="currentColor" strokeWidth={strokeWidth} strokeLinejoin="round" style={nth(0)} />
+      <path pathLength={1} d={BANANA.midrib} stroke="currentColor" strokeWidth={strokeWidth * 1.2} strokeLinecap="round" style={nth(0.5)} />
       {BANANA.veins.map((d, i) => (
-        <m.path key={i} d={d} stroke="currentColor" strokeWidth={strokeWidth * 0.6} strokeLinecap="round" variants={draw} custom={1 + i * 0.05} />
+        <path pathLength={1} key={i} d={d} stroke="currentColor" strokeWidth={strokeWidth * 0.6} strokeLinecap="round" style={nth(1 + i * 0.05)} />
       ))}
-    </m.svg>
+    </svg>
   );
 }
 

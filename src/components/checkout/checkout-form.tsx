@@ -1,7 +1,7 @@
 "use client";
 
-import Image from "next/image";
-import Link from "next/link";
+import { Photo } from "@/components/ui/photo";
+import Link from "@/components/ui/link";
 import { useRouter } from "next/navigation";
 import { useEffect, useMemo, useState, useTransition, type ChangeEvent, type FormEvent, type ReactNode } from "react";
 import { CreditCard, Lock, QrCode, Smartphone, Tag, Trash2, Truck, Wallet } from "lucide-react";
@@ -594,7 +594,7 @@ export function CheckoutForm({
             {lines.map((line) => (
               <li key={line.variantId} className="flex items-start gap-4 py-4">
                 <span className="relative size-16 shrink-0 overflow-hidden rounded-xl bg-cream-deep">
-                  {line.imageUrl ? <Image src={line.imageUrl} alt="" fill sizes="64px" className="object-cover" /> : null}
+                  {line.imageUrl ? <Photo src={line.imageUrl} alt="" fill sizes="64px" className="object-cover" /> : null}
                 </span>
                 <span className="min-w-0 flex-1 text-[0.88rem]">
                   <span className="flex items-start justify-between gap-3">

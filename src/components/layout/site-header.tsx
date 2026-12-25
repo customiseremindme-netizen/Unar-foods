@@ -1,7 +1,7 @@
 "use client";
 
-import Image from "next/image";
-import Link from "next/link";
+import { Photo } from "@/components/ui/photo";
+import Link from "@/components/ui/link";
 import { usePathname, useRouter } from "next/navigation";
 import { useEffect, useMemo, useState } from "react";
 import { Menu, Search, ShoppingBag, User, Heart } from "lucide-react";
@@ -146,6 +146,7 @@ export function SiteHeader({
               <li key={link.href}>
                 <Link
                   href={link.href}
+                  prefetch
                   onClick={() => setMenuOpen(false)}
                   aria-current={isActive(pathname, link.href) ? "page" : undefined}
                   className="block rounded-xl px-3 py-3 font-display text-[1.5rem] text-forest transition-colors hover:bg-forest/[0.05] aria-[current=page]:bg-forest/[0.06]"
@@ -247,7 +248,7 @@ function SearchDialog({ open, onClose, index }: { open: boolean; onClose: () => 
               <li key={item.slug}>
                 <Link href={`/products/${item.slug}`} onClick={onClose} className="flex items-center gap-4 rounded-xl px-2 py-3 hover:bg-forest/[0.04]">
                   <span className="relative size-14 shrink-0 overflow-hidden rounded-xl bg-cream-deep">
-                    {item.imageUrl ? <Image src={item.imageUrl} alt={item.imageAlt} fill sizes="56px" className="object-contain" /> : null}
+                    {item.imageUrl ? <Photo src={item.imageUrl} alt={item.imageAlt} fill sizes="56px" className="object-contain" /> : null}
                   </span>
                   <span className="min-w-0 flex-1">
                     <span className="block truncate text-[0.95rem] font-semibold text-forest">{item.title}</span>
@@ -296,7 +297,7 @@ export function PreviewBanner() {
 export function NoImage({ className }: { className?: string }) {
   return (
     <div className={cn("grid size-full place-items-center bg-cream-deep text-sage", className)}>
-      <Image src="/brand/unar-logo-transparent.webp" alt="" width={120} height={38} className="opacity-40" />
+      <Photo src="/brand/unar-logo-transparent.webp" alt="" width={120} height={38} sizes="120px" className="opacity-40" />
     </div>
   );
 }

@@ -1,4 +1,4 @@
-import Link from "next/link";
+import Link from "@/components/ui/link";
 import { RANGE_PRESETS, type DateRange } from "@/lib/admin/date-range";
 import { cn } from "@/lib/utils";
 import { smallInput } from "./ui";

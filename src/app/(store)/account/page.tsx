@@ -1,4 +1,4 @@
-import Link from "next/link";
+import Link from "@/components/ui/link";
 import { requireUser } from "@/lib/auth/session";
 import { claimGuestOrders } from "@/lib/orders/claim";
 import { getUserDb } from "@/lib/db/client";

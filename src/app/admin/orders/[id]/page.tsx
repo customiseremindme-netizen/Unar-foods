@@ -1,5 +1,5 @@
-import Image from "next/image";
-import Link from "next/link";
+import { Photo } from "@/components/ui/photo";
+import Link from "@/components/ui/link";
 import { notFound } from "next/navigation";
 import { ExternalLink, FileText, Printer, TriangleAlert } from "lucide-react";
 import { requireStaffPage } from "@/lib/auth/session";
@@ -151,7 +151,7 @@ export default async function AdminOrderPage({ params }: { params: Promise<{ id:
               {(order.order_items ?? []).map((item) => (
                 <li key={item.id} className="flex items-center gap-4 py-3">
                   <span className="relative size-14 shrink-0 overflow-hidden rounded-lg bg-cream-deep">
-                    {item.image_url ? <Image src={item.image_url} alt="" fill sizes="56px" className="object-cover" /> : null}
+                    {item.image_url ? <Photo src={item.image_url} alt="" fill sizes="56px" className="object-cover" /> : null}
                   </span>
                   <span className="min-w-0 flex-1 text-[0.88rem]">
                     <span className="block font-semibold text-forest">{item.title}</span>

@@ -3,6 +3,7 @@ import sharp, { type Metadata as SharpMetadata, type Sharp } from "sharp";
 import { randomUUID } from "node:crypto";
 import { randomToken } from "@/lib/security/tokens";
 import { getReadyPool } from "@/lib/db/install";
+import { preparePhoto } from "@/lib/photos/store";
 import { UserFacingError } from "./action";
 
 const MAX_BYTES = Math.floor(4.4 * 1024 * 1024);
@@ -32,6 +33,7 @@ async function saveImage(
     if ((error as { errno?: number }).errno === 1153) throw new UserFacingError("This image is too large for the database. Please use a smaller image.");
     throw error;
   }
+  if (input.ext === "webp") preparePhoto(url);
   return { id, url, storagePath, width: input.width, height: input.height, mimeType: input.mimeType, sizeBytes: data.length };
 }
 

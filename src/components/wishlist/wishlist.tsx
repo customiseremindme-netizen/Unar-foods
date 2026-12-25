@@ -1,9 +1,8 @@
 "use client";
 
-import Link from "next/link";
+import Link from "@/components/ui/link";
 import { createContext, useContext, useState, useTransition, type ReactNode } from "react";
 import { Heart } from "lucide-react";
-import { AnimatePresence, m } from "motion/react";
 import { toggleWishlistAction } from "@/app/actions/wishlist";
 import { useToast } from "@/components/ui/toast";
 import { cn } from "@/lib/utils";
@@ -52,6 +51,8 @@ export function WishlistButton({
   size?: "sm" | "md";
 }) {
   const wishlist = useWishlist();
+  /** The heart only pops after a click, not when the page opens. */
+  const [used, setUsed] = useState(false);
   if (!wishlist) return null;
   const saved = wishlist.ids.has(productId);
   return (
@@ -60,6 +61,7 @@ export function WishlistButton({
       onClick={(e) => {
         e.preventDefault();
         e.stopPropagation();
+        setUsed(true);
         wishlist.toggle(productId, productName);
       }}
       aria-pressed={saved}
@@ -70,18 +72,9 @@ export function WishlistButton({
         className,
       )}
     >
-      <AnimatePresence mode="wait" initial={false}>
-        <m.span
-          key={saved ? "on" : "off"}
-          initial={{ scale: 0.5, opacity: 0 }}
-          animate={{ scale: 1, opacity: 1 }}
-          exit={{ scale: 0.5, opacity: 0 }}
-          transition={{ type: "spring", stiffness: 420, damping: 18 }}
-          className="grid place-items-center"
-        >
-          <Heart className={cn(size === "sm" ? "size-4" : "size-5", saved && "fill-danger text-danger")} aria-hidden="true" />
-        </m.span>
-      </AnimatePresence>
+      <span key={saved ? "on" : "off"} className={cn("grid place-items-center", used && "animate-pop")}>
+        <Heart className={cn(size === "sm" ? "size-4" : "size-5", saved && "fill-danger text-danger")} aria-hidden="true" />
+      </span>
     </button>
   );
 }

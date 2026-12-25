@@ -1,6 +1,6 @@
 "use client";
 
-import Link from "next/link";
+import Link from "@/components/ui/link";
 /* eslint-disable @next/next/no-img-element -- previews of the customer's own, not-yet-saved uploads */
 import { useActionState, useRef, useState } from "react";
 import { ImagePlus, Loader2, Star, Video, X } from "lucide-react";

@@ -6,11 +6,11 @@ import { WishlistProvider } from "@/components/wishlist/wishlist";
 import { getPublishedProducts, primaryImage } from "@/lib/data/catalog";
 import { isRazorpayConfigured } from "@/lib/payments/razorpay";
 import { ToastProvider } from "@/components/ui/toast";
-import { MotionProvider } from "@/components/motion/motion";
 import { CartProvider } from "@/components/cart/cart-context";
 import { CartDrawer } from "@/components/cart/cart-drawer";
 import { AnnouncementBar, PreviewBanner, SiteHeader, type SearchItem } from "@/components/layout/site-header";
 import { SiteFooter } from "@/components/layout/site-footer";
+import { PageProgress } from "@/components/layout/page-progress";
 import { LeafSprig } from "@/components/brand/botanical";
 
 function themeCss(theme: Record<string, string>) {
@@ -59,13 +59,10 @@ export default async function StoreLayout({ children }: { children: React.ReactN
 
   return (
     <ToastProvider>
-      <MotionProvider>
         <CartProvider>
           <WishlistProvider initialIds={wishlistIds}>
           {css ? <style>{css}</style> : null}
-          <noscript>
-            <style>{"[data-reveal]{opacity:1!important;transform:none!important}"}</style>
-          </noscript>
+          <PageProgress />
           <a
             href="#main"
             className="sr-only z-[90] rounded-full bg-forest px-4 py-2 text-cream focus:not-sr-only focus:fixed focus:left-4 focus:top-4"
@@ -122,7 +119,6 @@ export default async function StoreLayout({ children }: { children: React.ReactN
           <CartDrawer />
           </WishlistProvider>
         </CartProvider>
-      </MotionProvider>
     </ToastProvider>
   );
 }

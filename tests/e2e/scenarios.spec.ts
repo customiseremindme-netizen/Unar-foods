@@ -152,13 +152,9 @@ test.describe("brief scenarios — storefront", () => {
       const thumbs = page.getByRole("group", { name: "Product images" }).getByRole("button");
       await expect(thumbs).toHaveCount(5);
       // Every gallery image really loads.
-      const sizes = await page
-        .locator("img[src*='/_next/image'], img[src*='/images/products/']")
-        .evaluateAll((imgs) => imgs.filter((i) => (i as HTMLImageElement).alt).map((i) => (i as HTMLImageElement).naturalWidth));
       await page.waitForFunction(() =>
         [...document.querySelectorAll<HTMLImageElement>("[aria-label='Product images'] img")].every((i) => i.complete && i.naturalWidth > 0),
       );
-      expect(sizes.length).toBeGreaterThanOrEqual(5);
       const srcs = await thumbs.locator("img").evaluateAll((imgs) => imgs.map((i) => decodeURIComponent((i as HTMLImageElement).src)));
       expect(srcs.map((s) => /\/(0\d)-/.exec(s)?.[1])).toEqual(["01", "02", "03", "04", "05"]);
       // Next / thumbnail / full screen / label view.

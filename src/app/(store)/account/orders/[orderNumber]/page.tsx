@@ -1,5 +1,5 @@
 import { shopWhatsapp } from "@/lib/settings/whatsapp";
-import Link from "next/link";
+import Link from "@/components/ui/link";
 import { notFound } from "next/navigation";
 import { requireUser } from "@/lib/auth/session";
 import { claimGuestOrders } from "@/lib/orders/claim";

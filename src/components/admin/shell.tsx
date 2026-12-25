@@ -1,7 +1,7 @@
 "use client";
 
-import Image from "next/image";
-import Link from "next/link";
+import { Photo } from "@/components/ui/photo";
+import Link from "@/components/ui/link";
 import { usePathname } from "next/navigation";
 import { useState, type ReactNode } from "react";
 import {
@@ -160,7 +160,7 @@ export function AdminShell({
     <div className="min-h-dvh bg-cream lg:grid lg:grid-cols-[16rem_1fr]">
       <aside className="sticky top-0 hidden h-dvh flex-col gap-6 overflow-y-auto border-r border-line bg-paper px-4 py-6 lg:flex">
         <Link href="/admin" className="block w-36 px-2">
-          <Image src={logoUrl} alt="UNAR dashboard" width={960} height={307} className="h-auto w-full" priority />
+          <Photo src={logoUrl} alt="UNAR dashboard" width={960} height={307} sizes="200px" className="h-auto w-full" priority />
         </Link>
         <div className="flex-1">
           <NavList nav={nav} pathname={pathname} />
@@ -179,7 +179,7 @@ export function AdminShell({
             <Menu className="size-5" aria-hidden="true" />
           </button>
           <Link href="/admin" className="w-28">
-            <Image src={logoUrl} alt="UNAR dashboard" width={960} height={307} className="h-auto w-full" />
+            <Photo src={logoUrl} alt="UNAR dashboard" width={960} height={307} sizes="200px" className="h-auto w-full" />
           </Link>
         </header>
         <main id="main" className="min-w-0 flex-1 px-4 py-6 sm:px-6 lg:px-10 lg:py-10">

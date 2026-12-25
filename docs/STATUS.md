@@ -5,6 +5,13 @@ was run for real — in a browser against a local MySQL/MariaDB database, or
 by the automated tests in `tests/` — not just written. The live Hostinger
 site itself could not be opened or tested from the development session.
 
+## New on 25 December 2026 (tested locally)
+
+- **Photos appear at once.** Before, each photo size was made on the spot for every visitor (up to 2.5 s on the live server) and thrown away with each deploy. Now every size is made once and kept in the database (new table `photo_sizes`, additive; deleted together with its photo). Uploads are prepared right after they are saved; anything missing is prepared in the background when the server starts. Sizes have plain addresses (`/photo/<width>/…webp`) that browsers and Hostinger's CDN keep. Code: `src/lib/photos`, `src/app/photo`, `src/components/ui/photo.tsx` (used everywhere instead of `next/image`).
+- **Product gallery and full-screen viewer rebuilt.** Swiping is the browser's own scrolling, so photos follow the finger even before the scripts have loaded. A small copy shows until the sharp photo arrives and the neighbouring photos are fetched ahead, so there is no empty box. Pinch, double tap, mouse wheel and the +/− buttons zoom up to 4×; the original file is only fetched when zooming in. Arrow keys work on the page too.
+- **Pages open faster.** The product, shop and menu pages a visitor is likely to open next are fetched ahead (the whole page, once); other links only when a mouse points at them, and never for cart, checkout, account, orders or admin. A thin line at the top shows when a page needs longer.
+- **Nothing is hidden while scripts load.** Scroll effects are CSS now (`src/components/motion`, "Scroll effects" in `globals.css`); the `motion` package is gone. Browsers without scroll animations, and visitors who prefer less motion, simply see the content.
+
 ## New on 24 December 2026 (tested locally)
 
 - **Speed and security check:** home page product-card photos no longer load as "urgent", so only the main hero photo and logo are fetched first (the hero was competing with two other large photos). Next.js updated 16.5.0 → 16.5.3 and mysql2 3.26.4 → 3.27.0 (patch releases); npm audit shows 0 known vulnerabilities. Live security headers, private files and the closed setup page checked.

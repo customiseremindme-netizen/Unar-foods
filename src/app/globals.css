@@ -80,6 +80,40 @@
     from { background-position: -200% 0; }
     to { background-position: 200% 0; }
   }
+
+  /* Hero photos settling into place. */
+  --animate-settle: settle 1.4s var(--ease-leaf) both;
+  --animate-tuck: tuck 1s var(--ease-leaf) 0.3s both;
+  /* A button label or icon that has just changed. */
+  --animate-swap: swap 0.25s var(--ease-out-soft) both;
+  --animate-pop: pop 0.35s cubic-bezier(0.34, 1.7, 0.5, 1) both;
+  /* Quick start, then ever slower: it never claims to be finished. */
+  --animate-page-loading: page-loading 9s cubic-bezier(0.1, 0.75, 0.15, 1) 0.12s both;
+
+  @keyframes settle {
+    from { transform: translate3d(0, 12px, 0) scale(1.05); }
+  }
+  @keyframes tuck {
+    from { opacity: 0; transform: translate3d(0, 30px, 0) rotate(-1deg); }
+    to { opacity: 1; transform: rotate(-4deg); }
+  }
+  @keyframes swap {
+    from { opacity: 0; transform: translate3d(0, 14px, 0); }
+  }
+  @keyframes pop {
+    from { opacity: 0; transform: scale(0.5); }
+  }
+  @keyframes page-loading {
+    from { transform: scaleX(0); }
+    to { transform: scaleX(0.94); }
+  }
+}
+
+/* Cuts off decoration at a section's edge. Unlike overflow-hidden it doesn't make the
+   section its own scroll area, which would switch off the scroll effects inside it. */
+@utility no-spill {
+  overflow: hidden;
+  overflow: clip;
 }
 
 @layer base {
@@ -135,6 +169,76 @@
       animation-duration: 0.01ms !important;
       animation-iteration-count: 1 !important;
       transition-duration: 0.01ms !important;
+    }
+  }
+}
+
+/*
+ * Scroll effects (components/motion/motion.tsx, components/brand/botanical.tsx).
+ * Tied to the scroll position by the browser itself: no script, no delay, and content is
+ * fully visible unless the browser can run the effect. Moving and fading happen on the
+ * graphics chip; the heavier effects (masks, line drawing) are for large screens only.
+ */
+@keyframes reveal {
+  from { opacity: 0; transform: translate3d(0, 22px, 0); }
+}
+@keyframes icon-pop {
+  from { transform: scale(0.7) rotate(-10deg); }
+}
+@keyframes drift {
+  from { transform: translate3d(0, var(--drift), 0); }
+  to { transform: translate3d(0, calc(var(--drift) * -1), 0); }
+}
+@keyframes unmask {
+  from { opacity: 0.4; clip-path: inset(16% 6% 16% 6% round 2.5rem); }
+  to { opacity: 1; clip-path: inset(0% 0% 0% 0% round 2.5rem); }
+}
+@keyframes draw {
+  from { opacity: 0; stroke-dasharray: 0 1; }
+  8% { opacity: 1; }
+  to { opacity: 1; stroke-dasharray: 1 0; }
+}
+@media screen and (prefers-reduced-motion: no-preference) {
+  @supports (animation-timeline: view()) {
+    /* Starts just before the element appears and is done once it is 60px into the screen. */
+    .reveal {
+      animation-name: reveal;
+      animation-timing-function: linear;
+      animation-fill-mode: both;
+      animation-timeline: view();
+      animation-range: entry calc(var(--late, 0) * 18px - 40px) entry calc(var(--late, 0) * 18px + 60px);
+    }
+    .icon-pop {
+      animation-name: icon-pop;
+      animation-timing-function: linear;
+      animation-fill-mode: both;
+      animation-timeline: view();
+      animation-range: entry 0px entry 120px;
+    }
+    @media (min-width: 640px) {
+      .stagger > :nth-child(4n + 2) { --late: 1; }
+      .stagger > :nth-child(4n + 3) { --late: 2; }
+      .stagger > :nth-child(4n + 4) { --late: 3; }
+    }
+    @media (min-width: 1024px) {
+      .drift {
+        animation-name: drift;
+        animation-timing-function: linear;
+        animation-fill-mode: both;
+        animation-timeline: view();
+      }
+      .unmask {
+        animation-name: unmask;
+        animation-range: entry 0% cover 38%;
+      }
+      .draw { view-timeline-name: --draw; }
+      .draw path {
+        animation-name: draw;
+        animation-timing-function: linear;
+        animation-fill-mode: both;
+        animation-timeline: --draw;
+        animation-range: entry calc(var(--late, 0) * 5%) cover calc(30% + var(--late, 0) * 2%);
+      }
     }
   }
 }

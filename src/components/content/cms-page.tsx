@@ -1,4 +1,4 @@
-import Image from "next/image";
+import { Photo } from "@/components/ui/photo";
 import type { ReactNode } from "react";
 import { TriangleAlert } from "lucide-react";
 import type { CmsPage } from "@/lib/data/content";
@@ -45,7 +45,7 @@ export function CmsPageView({ page, crumbs, eyebrow, after }: { page: CmsPage; c
         ) : null}
         {page.cover_image_url ? (
           <div className="relative mb-12 aspect-[16/9] overflow-hidden rounded-[2rem] bg-cream-deep">
-            <Image src={page.cover_image_url} alt={page.cover_image_alt ?? ""} fill sizes="(min-width: 1024px) 896px, 100vw" className="object-cover" priority />
+            <Photo src={page.cover_image_url} alt={page.cover_image_alt ?? ""} fill sizes="(min-width: 1024px) 896px, 100vw" className="object-cover" priority />
           </div>
         ) : null}
         <Markdown className="max-w-3xl">{page.body_md}</Markdown>

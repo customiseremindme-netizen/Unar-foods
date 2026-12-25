@@ -1,6 +1,6 @@
 "use client";
 
-import Image from "next/image";
+import { Photo } from "@/components/ui/photo";
 import { useRef, useState, type ReactNode } from "react";
 import { Copy, Plus, Trash2, Upload } from "lucide-react";
 import {
@@ -339,7 +339,7 @@ export function InstagramManager({ posts }: { posts: InstagramPost[] }) {
             ) : (
               <li key={post.id} className="overflow-hidden rounded-[1.25rem] border border-line bg-paper">
                 <div className="relative aspect-square bg-cream-deep">
-                  <Image src={post.image_url} alt={post.image_alt} fill sizes="300px" className="object-cover" />
+                  <Photo src={post.image_url} alt={post.image_alt} fill sizes="300px" className="object-cover" />
                 </div>
                 <div className="flex items-center justify-between gap-2 p-3">
                   {post.is_published ? <Badge tone="success">Shown</Badge> : <Badge tone="muted">Hidden</Badge>}
@@ -397,7 +397,7 @@ function MediaItem({ m }: { m: Media }) {
   return (
     <li className="overflow-hidden rounded-[1.25rem] border border-line bg-paper">
       <div className="relative aspect-square bg-cream-deep">
-        <Image src={m.url} alt={m.alt} fill sizes="240px" className="object-contain" unoptimized={m.mime_type === "image/svg+xml"} />
+        <Photo src={m.url} alt={m.alt} fill sizes="240px" className="object-contain" />
       </div>
       <div className="grid gap-2 p-3">
         <p className="text-[0.72rem] text-muted">
@@ -518,7 +518,7 @@ export function MediaLibrary({ items, bundled }: { items: Media[]; bundled: Bund
           {bundled.map((b) => (
             <li key={b.url} className="overflow-hidden rounded-xl border border-line bg-paper">
               <div className="relative aspect-square bg-cream-deep">
-                <Image src={b.url} alt={b.alt} fill sizes="140px" className="object-contain" />
+                <Photo src={b.url} alt={b.alt} fill sizes="140px" className="object-contain" />
               </div>
               <div className="p-2">
                 <CopyButton text={b.url} />

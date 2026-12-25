@@ -1,6 +1,6 @@
 "use client";
 
-import Image from "next/image";
+import { Photo } from "@/components/ui/photo";
 import { useEffect, useRef, useState } from "react";
 import { ImageIcon, Upload, X } from "lucide-react";
 import { listMediaAction, uploadMediaAction } from "@/app/admin/_actions/media";
@@ -85,7 +85,7 @@ export function MediaPicker({ open, onClose, onPick }: { open: boolean; onClose:
                   className="relative block aspect-square w-full overflow-hidden rounded-xl bg-cream-deep ring-1 ring-line hover:ring-2 hover:ring-forest"
                   aria-label={`Use image ${m.alt || m.url.split("/").pop()}`}
                 >
-                  <Image src={m.url} alt="" fill sizes="160px" className="object-cover" />
+                  <Photo src={m.url} alt="" fill sizes="160px" className="object-cover" />
                 </button>
               </li>
             ))}
@@ -127,7 +127,7 @@ export function ImageField({
       <div className="flex flex-wrap items-start gap-4">
         <div className={cn("relative grid size-28 shrink-0 place-items-center overflow-hidden rounded-xl bg-cream-deep ring-1 ring-line")}>
           {value ? (
-            <Image src={value} alt="" fill sizes="112px" className="object-contain" unoptimized={isSvg} />
+            <Photo src={value} alt="" fill sizes="112px" className="object-contain" />
           ) : (
             <ImageIcon className="size-6 text-muted" aria-hidden="true" />
           )}
