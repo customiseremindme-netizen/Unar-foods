@@ -28,7 +28,8 @@ export function Logo({
       width={logo.width}
       height={logo.height}
       priority={priority}
-      sizes="(min-width: 1024px) 190px, (min-width: 640px) 170px, 150px"
+      // Phones show it 150px wide; asking for a little less gets them the 15 KB file instead of the 34 KB one.
+      sizes="(min-width: 1024px) 190px, (min-width: 640px) 170px, 128px"
       className={cn("h-auto w-full", className)}
     />
   );

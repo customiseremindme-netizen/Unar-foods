@@ -12,10 +12,16 @@ export type PhotoWidth = (typeof PHOTO_WIDTHS)[number];
 export const THUMB_WIDTH: PhotoWidth = 256;
 
 /**
+ * Photos on phones are about 90% of the screen wide. Asking for a little less makes phones
+ * take the 828 px file: still over two dots per pixel, for 40% less data than the next size up.
+ */
+export const ON_PHONES = "68vw";
+
+/**
  * How wide a product photo is on screen. Cards, the product page and the quick view share
  * this, so they ask for the same file: a photo seen on one page is already there on the next.
  */
-export const PRODUCT_PHOTO_SIZES = "(min-width: 1024px) 42vw, (min-width: 640px) 50vw, 90vw";
+export const PRODUCT_PHOTO_SIZES = `(min-width: 1024px) 42vw, (min-width: 640px) 50vw, ${ON_PHONES}`;
 
 /** Uploaded in the dashboard: /media/<id>.webp */
 const UPLOAD = /^\/media\/([0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12})\.webp$/i;

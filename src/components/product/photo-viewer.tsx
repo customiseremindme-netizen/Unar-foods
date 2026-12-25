@@ -3,14 +3,16 @@
 import { useEffect, useEffectEvent, useLayoutEffect, useRef, useState, type KeyboardEvent, type PointerEvent } from "react";
 import { ChevronLeft, ChevronRight, Minus, Plus, X } from "lucide-react";
 import { Photo } from "@/components/ui/photo";
-import { THUMB_WIDTH } from "@/lib/photos/address";
+import { ON_PHONES, THUMB_WIDTH, photoUrl } from "@/lib/photos/address";
 import { cn } from "@/lib/utils";
 import { InstantPhoto, STRIP, STRIP_SLIDE, lessMotion, useStrip, type GalleryImage } from "./photo-strip";
 
 /** On phones the same as in the gallery, so the photo a visitor taps is already here. */
-const VIEWER_SIZES = "(min-width: 1024px) 60vw, (min-width: 640px) 100vw, 90vw";
-/** Widest ready-made size on a phone; only larger originals are worth fetching when zooming in. */
-const SHARP_ENOUGH = 1200;
+const VIEWER_SIZES = `(min-width: 1024px) 60vw, (min-width: 640px) 100vw, ${ON_PHONES}`;
+/** What phones show at normal size; only photos with more detail than this are fetched again when zooming in. */
+const SHARP_ENOUGH = 828;
+/** Small print stays readable at 4x in this size, for about half the data of the original. */
+const DETAIL_WIDTH = 1920;
 const ZOOM_STEPS = [1, 2, 4];
 const MAX_ZOOM = 4;
 /** A press that moves less than this is a tap. */
@@ -48,7 +50,7 @@ export function PhotoViewer({
   /** The first photo is sharp: now fetch the others, ready for the next swipe. */
   const [settled, setSettled] = useState(false);
   const [zoomed, setZoomed] = useState<"no" | "some" | "max">("no");
-  /** Photos that were zoomed into: these get the full-size original. */
+  /** Photos that were zoomed into: these get the largest size. */
   const [detailed, setDetailed] = useState<readonly string[]>([]);
 
   const layers = useRef<(HTMLDivElement | null)[]>([]);
@@ -250,9 +252,9 @@ export function PhotoViewer({
                     onReady={() => setSettled(true)}
                   />
                   {detailed.includes(img.id) ? (
-                    // The original file, for reading small print.
+                    // For reading small print.
                     // eslint-disable-next-line @next/next/no-img-element
-                    <img src={img.url} alt="" aria-hidden="true" decoding="async" draggable={false} className="absolute inset-0 size-full object-contain" />
+                    <img src={photoUrl(img.url, DETAIL_WIDTH)} alt="" aria-hidden="true" decoding="async" draggable={false} className="absolute inset-0 size-full object-contain" />
                   ) : null}
                 </div>
               </div>

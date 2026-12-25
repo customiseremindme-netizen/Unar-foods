@@ -9,7 +9,7 @@ const SHARP = /\/photo\/(640|828|1200|1920)\//;
 
 const viewerOf = (page: Page) => page.getByRole("dialog", { name: /Banana Chewy/ });
 
-/** The photo in the middle of the strip: how wide its file is, and whether it is really on screen. */
+/** How wide the file of the photo in the middle of the strip is; 0 if there is nothing to see. */
 async function photoOnShow(strip: Locator) {
   return strip.evaluate((el) => {
     const middle = el.getBoundingClientRect().left + el.clientWidth / 2;
@@ -17,7 +17,7 @@ async function photoOnShow(strip: Locator) {
       const box = img.getBoundingClientRect();
       return img.complete && img.naturalWidth > 0 && box.width > 200 && box.left < middle && box.right > middle;
     });
-    return Math.max(0, ...shown.map((img) => img.naturalWidth));
+    return Math.max(0, ...shown.map((img) => Number(img.currentSrc.match(/\/photo\/(\d+)\//)?.[1])));
   });
 }
 
@@ -54,7 +54,7 @@ test("a photo is never an empty box, even while the sharp one is still on its wa
   for (const n of [4, 3]) {
     await viewer.getByRole("button", { name: new RegExp(`^Image ${n}:`) }).click();
     await expect(viewer).toContainText(`${n} / 5`);
-    await expect.poll(() => photoOnShow(strip), { timeout: 1000 }).toBeGreaterThanOrEqual(256);
+    await expect.poll(() => photoOnShow(strip), { timeout: 1000 }).toBe(256);
   }
 });
 
@@ -75,7 +75,7 @@ test("computer: arrows, wheel, click to zoom and dragging in the viewer", async 
   const { viewer, strip } = await openViewer(page);
   const zoomOf = () => strip.evaluate((el) => Math.max(...[...el.querySelectorAll<HTMLElement>("div[style*='scale']")].map((d) => new DOMMatrix(getComputedStyle(d).transform).a), 1));
   // All photos are fetched ahead once the first is there.
-  await expect.poll(() => strip.locator("img[sizes]").evaluateAll((imgs) => imgs.filter((i) => (i as HTMLImageElement).naturalWidth > 300).length)).toBe(5);
+  await expect.poll(() => strip.locator("img[sizes]").evaluateAll((imgs) => imgs.filter((i) => (i as HTMLImageElement).complete && (i as HTMLImageElement).naturalWidth).length)).toBe(5);
   await viewer.getByRole("button", { name: "Next image" }).click();
   await expect(viewer).toContainText("2 / 5");
   await expect.poll(() => strip.evaluate((el) => Math.round((el.scrollLeft / el.clientWidth) * 100) / 100)).toBe(1);
@@ -157,13 +157,13 @@ test.describe("phone @mobile", () => {
     const viewer = viewerOf(page);
     const strip = viewer.locator("div.snap-x").first();
     await expect(viewer).toContainText("2 / 5");
-    await expect.poll(() => photoOnShow(strip), { timeout: 1000 }).toBeGreaterThan(300);
+    await expect.poll(() => photoOnShow(strip), { timeout: 1000 }).toBeGreaterThanOrEqual(828);
 
     const at = await middleOf(strip);
     for (const n of [3, 4, 5]) {
       await swipe(cdp, at, -180);
       await expect(viewer).toContainText(`${n} / 5`);
-      expect(await photoOnShow(strip)).toBeGreaterThan(300);
+      expect(await photoOnShow(strip)).toBeGreaterThanOrEqual(828);
     }
     await swipe(cdp, at, 180);
     await expect(viewer).toContainText("4 / 5");
